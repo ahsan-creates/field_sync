@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:field_sync/app/router.dart';
+import 'package:field_sync/core/theme/app_theme.dart';
 
 void main() {
-  runApp(const MainApp());
+  WidgetsFlutterBinding.ensureInitialized();
+
+  runApp(const ProviderScope(child: FieldSyncApp()));
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class FieldSyncApp extends ConsumerWidget {
+  const FieldSyncApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
+      title: 'FieldSync',
+      theme: AppTheme.light,
+      routerConfig: goRouter,
+      debugShowCheckedModeBanner: false,
     );
   }
 }

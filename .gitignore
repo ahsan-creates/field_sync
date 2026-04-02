@@ -1,45 +1,131 @@
-# Miscellaneous
-*.class
-*.log
-*.pyc
-*.swp
-.DS_Store
-.atom/
-.build/
-.buildlog/
-.history
-.svn/
-.swiftpm/
-migrate_working_dir/
+# =========================================
+# Flutter production-ready .gitignore
+# =========================================
 
-# IntelliJ related
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+*.log
+firebase-debug.log
+
+.idea/
 *.iml
 *.ipr
 *.iws
-.idea/
+.vscode/
+.history/
+.project
+.classpath
+.settings/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
-
-# Flutter/Dart/Pub related
-**/doc/api/
-**/ios/Flutter/.last_build_id
 .dart_tool/
-.flutter-plugins-dependencies
-.pub-cache/
+.packages
 .pub/
-/build/
-/coverage/
-
-# Symbolication related
+.pub-cache/
+build/
+coverage/
+.flutter-plugins
+.flutter-plugins-dependencies
+.melos_tool/
+doc/api/
+lib/generated_plugin_registrant.dart
 app.*.symbols
-
-# Obfuscation related
 app.*.map.json
 
-# Android Studio will place build artifacts here
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/.gradle/
+/android/captures/
+/android/local.properties
+
+/ios/Pods/
+/ios/.symlinks/
+/ios/Flutter/ephemeral/
+/ios/Flutter/flutter_export_environment.sh
+/ios/Flutter/Generated.xcconfig
+/ios/Flutter/flutter_lldbinit
+/ios/ServiceDefinitions.json
+
+/macos/Flutter/ephemeral/
+/macos/Flutter/GeneratedPluginRegistrant.swift
+/linux/flutter/ephemeral/
+/windows/flutter/ephemeral/
+
+.fvm/flutter_sdk/
+
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+dart_defines.json
+*.env.json
+*.secret.json
+*.secrets.json
+
+lib/env.dart
+lib/config/env.dart
+lib/secrets.dart
+lib/config/secrets.dart
+lib/config/private_config.dart
+lib/constants/secrets.dart
+lib/constants/private_keys.dart
+lib/firebase_options.dart
+
+!lib/env.example.dart
+!lib/config/env.example.dart
+!lib/secrets.example.dart
+
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+firebase.json.local
+.firebaserc.local
+.firebase/
+
+*.jks
+*.keystore
+key.properties
+android/key.properties
+android/app/key.properties
+android/app/upload-keystore.jks
+android/app/release.keystore
+
+*.p12
+*.p8
+*.mobileprovision
+*.cer
+*.pem
+*.key
+*.csr
+*.pfx
+
+serviceAccountKey.json
+service-account.json
+firebase-service-account.json
+google-service-account.json
+google-credentials.json
+gcp-credentials.json
+credentials.json
+admin-sdk.json
+aws-credentials.json
+supabase-credentials.json
+
+secrets.properties
+secret.properties
+private.properties
+local-secrets.properties
+
+fastlane/.env
+fastlane/*.p12
+fastlane/*.cer
+fastlane/*.mobileprovision
+fastlane/*.json
+fastlane/report.xml
+
+*.bak
+*.tmp
+*.temp

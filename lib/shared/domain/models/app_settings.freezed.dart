@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppSettings {
 
- bool get isOfflineMode; bool get syncOverWifiOnly; ThemeMode get themeMode;
+ bool get isOfflineMode; bool get syncOverWifiOnly; ThemeMode get themeMode; bool get enableNotifications; int get retentionDays; bool get biometricLock;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.isOfflineMode, isOfflineMode) || other.isOfflineMode == isOfflineMode)&&(identical(other.syncOverWifiOnly, syncOverWifiOnly) || other.syncOverWifiOnly == syncOverWifiOnly)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.isOfflineMode, isOfflineMode) || other.isOfflineMode == isOfflineMode)&&(identical(other.syncOverWifiOnly, syncOverWifiOnly) || other.syncOverWifiOnly == syncOverWifiOnly)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.enableNotifications, enableNotifications) || other.enableNotifications == enableNotifications)&&(identical(other.retentionDays, retentionDays) || other.retentionDays == retentionDays)&&(identical(other.biometricLock, biometricLock) || other.biometricLock == biometricLock));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,isOfflineMode,syncOverWifiOnly,themeMode);
+int get hashCode => Object.hash(runtimeType,isOfflineMode,syncOverWifiOnly,themeMode,enableNotifications,retentionDays,biometricLock);
 
 @override
 String toString() {
-  return 'AppSettings(isOfflineMode: $isOfflineMode, syncOverWifiOnly: $syncOverWifiOnly, themeMode: $themeMode)';
+  return 'AppSettings(isOfflineMode: $isOfflineMode, syncOverWifiOnly: $syncOverWifiOnly, themeMode: $themeMode, enableNotifications: $enableNotifications, retentionDays: $retentionDays, biometricLock: $biometricLock)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- bool isOfflineMode, bool syncOverWifiOnly, ThemeMode themeMode
+ bool isOfflineMode, bool syncOverWifiOnly, ThemeMode themeMode, bool enableNotifications, int retentionDays, bool biometricLock
 });
 
 
@@ -65,12 +65,15 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isOfflineMode = null,Object? syncOverWifiOnly = null,Object? themeMode = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isOfflineMode = null,Object? syncOverWifiOnly = null,Object? themeMode = null,Object? enableNotifications = null,Object? retentionDays = null,Object? biometricLock = null,}) {
   return _then(_self.copyWith(
 isOfflineMode: null == isOfflineMode ? _self.isOfflineMode : isOfflineMode // ignore: cast_nullable_to_non_nullable
 as bool,syncOverWifiOnly: null == syncOverWifiOnly ? _self.syncOverWifiOnly : syncOverWifiOnly // ignore: cast_nullable_to_non_nullable
 as bool,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
-as ThemeMode,
+as ThemeMode,enableNotifications: null == enableNotifications ? _self.enableNotifications : enableNotifications // ignore: cast_nullable_to_non_nullable
+as bool,retentionDays: null == retentionDays ? _self.retentionDays : retentionDays // ignore: cast_nullable_to_non_nullable
+as int,biometricLock: null == biometricLock ? _self.biometricLock : biometricLock // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -155,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isOfflineMode,  bool syncOverWifiOnly,  ThemeMode themeMode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isOfflineMode,  bool syncOverWifiOnly,  ThemeMode themeMode,  bool enableNotifications,  int retentionDays,  bool biometricLock)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode);case _:
+return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode,_that.enableNotifications,_that.retentionDays,_that.biometricLock);case _:
   return orElse();
 
 }
@@ -176,10 +179,10 @@ return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isOfflineMode,  bool syncOverWifiOnly,  ThemeMode themeMode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isOfflineMode,  bool syncOverWifiOnly,  ThemeMode themeMode,  bool enableNotifications,  int retentionDays,  bool biometricLock)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode);case _:
+return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode,_that.enableNotifications,_that.retentionDays,_that.biometricLock);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +199,10 @@ return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isOfflineMode,  bool syncOverWifiOnly,  ThemeMode themeMode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isOfflineMode,  bool syncOverWifiOnly,  ThemeMode themeMode,  bool enableNotifications,  int retentionDays,  bool biometricLock)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode);case _:
+return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode,_that.enableNotifications,_that.retentionDays,_that.biometricLock);case _:
   return null;
 
 }
@@ -211,12 +214,15 @@ return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode);case
 @JsonSerializable()
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({this.isOfflineMode = false, this.syncOverWifiOnly = true, this.themeMode = ThemeMode.light});
+  const _AppSettings({this.isOfflineMode = false, this.syncOverWifiOnly = true, this.themeMode = ThemeMode.light, this.enableNotifications = true, this.retentionDays = 30, this.biometricLock = false});
   factory _AppSettings.fromJson(Map<String, dynamic> json) => _$AppSettingsFromJson(json);
 
 @override@JsonKey() final  bool isOfflineMode;
 @override@JsonKey() final  bool syncOverWifiOnly;
 @override@JsonKey() final  ThemeMode themeMode;
+@override@JsonKey() final  bool enableNotifications;
+@override@JsonKey() final  int retentionDays;
+@override@JsonKey() final  bool biometricLock;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +237,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.isOfflineMode, isOfflineMode) || other.isOfflineMode == isOfflineMode)&&(identical(other.syncOverWifiOnly, syncOverWifiOnly) || other.syncOverWifiOnly == syncOverWifiOnly)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.isOfflineMode, isOfflineMode) || other.isOfflineMode == isOfflineMode)&&(identical(other.syncOverWifiOnly, syncOverWifiOnly) || other.syncOverWifiOnly == syncOverWifiOnly)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.enableNotifications, enableNotifications) || other.enableNotifications == enableNotifications)&&(identical(other.retentionDays, retentionDays) || other.retentionDays == retentionDays)&&(identical(other.biometricLock, biometricLock) || other.biometricLock == biometricLock));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,isOfflineMode,syncOverWifiOnly,themeMode);
+int get hashCode => Object.hash(runtimeType,isOfflineMode,syncOverWifiOnly,themeMode,enableNotifications,retentionDays,biometricLock);
 
 @override
 String toString() {
-  return 'AppSettings(isOfflineMode: $isOfflineMode, syncOverWifiOnly: $syncOverWifiOnly, themeMode: $themeMode)';
+  return 'AppSettings(isOfflineMode: $isOfflineMode, syncOverWifiOnly: $syncOverWifiOnly, themeMode: $themeMode, enableNotifications: $enableNotifications, retentionDays: $retentionDays, biometricLock: $biometricLock)';
 }
 
 
@@ -251,7 +257,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- bool isOfflineMode, bool syncOverWifiOnly, ThemeMode themeMode
+ bool isOfflineMode, bool syncOverWifiOnly, ThemeMode themeMode, bool enableNotifications, int retentionDays, bool biometricLock
 });
 
 
@@ -268,12 +274,15 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isOfflineMode = null,Object? syncOverWifiOnly = null,Object? themeMode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isOfflineMode = null,Object? syncOverWifiOnly = null,Object? themeMode = null,Object? enableNotifications = null,Object? retentionDays = null,Object? biometricLock = null,}) {
   return _then(_AppSettings(
 isOfflineMode: null == isOfflineMode ? _self.isOfflineMode : isOfflineMode // ignore: cast_nullable_to_non_nullable
 as bool,syncOverWifiOnly: null == syncOverWifiOnly ? _self.syncOverWifiOnly : syncOverWifiOnly // ignore: cast_nullable_to_non_nullable
 as bool,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
-as ThemeMode,
+as ThemeMode,enableNotifications: null == enableNotifications ? _self.enableNotifications : enableNotifications // ignore: cast_nullable_to_non_nullable
+as bool,retentionDays: null == retentionDays ? _self.retentionDays : retentionDays // ignore: cast_nullable_to_non_nullable
+as int,biometricLock: null == biometricLock ? _self.biometricLock : biometricLock // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

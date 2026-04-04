@@ -10,6 +10,9 @@ abstract class AppSettings with _$AppSettings {
     @Default(false) bool isOfflineMode,
     @Default(true) bool syncOverWifiOnly,
     @Default(ThemeMode.light) ThemeMode themeMode,
+    @Default(true) bool enableNotifications,
+    @Default(30) int retentionDays,
+    @Default(false) bool biometricLock,
   }) = _AppSettings;
 
   factory AppSettings.fromJson(Map<String, dynamic> json) =>

@@ -5,6 +5,7 @@ abstract class SyncRepository {
   Future<void> addSyncItem(SyncItem item);
   Future<void> removeSyncItem(String id);
   Future<void> retrySync(String id);
+  Future<void> retryAll();
 }
 
 class MockSyncRepository implements SyncRepository {
@@ -47,6 +48,12 @@ class MockSyncRepository implements SyncRepository {
   @override
   Future<void> retrySync(String id) async {
     // TODO: Implement mock retry logic
+    await Future.delayed(const Duration(seconds: 2));
+  }
+
+  @override
+  Future<void> retryAll() async {
+    // TODO: Implement mock batch retry logic
     await Future.delayed(const Duration(seconds: 2));
   }
 }

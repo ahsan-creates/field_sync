@@ -74,19 +74,24 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.padding,
     this.color,
+    this.borderSide,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? padding;
   final Color? color;
+  final BorderSide? borderSide;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 0,
       color: color ?? Theme.of(context).cardColor,
-      shape: const RoundedRectangleBorder(borderRadius: AppSpacing.radiusMd),
+      shape: RoundedRectangleBorder(
+        borderRadius: AppSpacing.radiusMd,
+        side: borderSide ?? BorderSide.none,
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -98,3 +103,4 @@ class AppCard extends StatelessWidget {
     );
   }
 }
+

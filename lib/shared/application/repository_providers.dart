@@ -1,0 +1,28 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import 'package:field_sync/shared/data/repositories/auth_repository.dart';
+import 'package:field_sync/shared/data/repositories/observation_repository.dart';
+import 'package:field_sync/shared/data/repositories/project_repository.dart';
+import 'package:field_sync/shared/data/repositories/sync_repository.dart';
+
+part 'repository_providers.g.dart';
+
+@riverpod
+AuthRepository authRepository(Ref ref) {
+  return MockAuthRepository();
+}
+
+@riverpod
+ProjectRepository projectRepository(Ref ref) {
+  return MockProjectRepository();
+}
+
+@riverpod
+ObservationRepository observationRepository(Ref ref) {
+  return MockObservationRepository();
+}
+
+@riverpod
+SyncRepository syncRepository(Ref ref) {
+  return MockSyncRepository();
+}

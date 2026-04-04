@@ -39,7 +39,7 @@ class RecentActivityList extends ConsumerWidget {
           child: CircularProgressIndicator(),
         ),
       ),
-      error: (_, __) => const Center(
+      error: (_, _) => const Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 20),
           child: Text('Failed to load recent activity.'),

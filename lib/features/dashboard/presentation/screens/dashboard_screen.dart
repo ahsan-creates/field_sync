@@ -1,16 +1,17 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/features/dashboard/presentation/widgets/active_project_card.dart';
+import 'package:field_sync/features/dashboard/presentation/widgets/recent_activity_list.dart';
+import 'package:field_sync/features/dashboard/presentation/widgets/sync_health_card.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/dashboard_stats_provider.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
-import 'package:field_sync/features/dashboard/presentation/widgets/sync_health_card.dart';
-import 'package:field_sync/features/dashboard/presentation/widgets/active_project_card.dart';
-import 'package:field_sync/features/dashboard/presentation/widgets/recent_activity_list.dart';
+import 'package:field_sync/shared/application/sync_queue_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -61,7 +62,7 @@ class DashboardScreen extends ConsumerWidget {
                             )
                           : const SizedBox.shrink(),
                       loading: () => const _ShimmerPlaceholder(height: 140),
-                      error: (_, __) => const SizedBox.shrink(),
+                      error: (_, _) => const SizedBox.shrink(),
                     ),
                     const SizedBox(height: AppSpacing.xl),
 
@@ -111,23 +112,33 @@ class DashboardScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Text(
                 'Select Active Project',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
-            ...projects.map((project) => ListTile(
-                  leading: const Icon(Icons.folder_open, color: AppColors.primary),
-                  title: Text(project.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text(project.location),
-                  onTap: () {
-                    ref.read(activeProjectProvider.notifier).selectProject(project);
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Switched to ${project.name}')),
-                    );
-                  },
-                )),
+            ...projects.map(
+              (project) => ListTile(
+                leading: const Icon(
+                  Icons.folder_open,
+                  color: AppColors.primary,
+                ),
+                title: Text(
+                  project.name,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(project.location),
+                onTap: () {
+                  ref
+                      .read(activeProjectProvider.notifier)
+                      .selectProject(project);
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Switched to ${project.name}')),
+                  );
+                },
+              ),
+            ),
             const SizedBox(height: 20),
           ],
         ),
@@ -152,31 +163,37 @@ class DashboardScreen extends ConsumerWidget {
             label: 'Force Sync',
             icon: Icons.sync,
             color: AppColors.accent,
-            onPressed: () {
-              // Mock feedback for sync
+            onPressed: () async {
+              // Call the batch retry logic
+              await ref.read(syncQueueProvider.notifier).retryAll();
+
+              if (!context.mounted) return;
+
+              // Mock feedback for sync completion
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Row(
                     children: [
-                      SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      ),
+                      Icon(Icons.check_circle_outline, color: Colors.white),
                       SizedBox(width: 16),
-                      Text('Syncing data with cloud services...'),
+                      Expanded(
+                        child: Text('Sync completed for all pending research logs.'),
+                      ),
                     ],
                   ),
-                  duration: Duration(seconds: 2),
+                  backgroundColor: AppColors.success,
+                  duration: Duration(seconds: 3),
                 ),
               );
+              
+              // Refresh dashboard stats after sync
+              ref.invalidate(dashboardStatsProvider);
             },
           ),
         ),
       ],
     );
   }
-
 
   Widget _buildStatsGrid(dynamic stats) {
     return Row(
@@ -229,7 +246,10 @@ class DashboardScreen extends ConsumerWidget {
             onPressed: onAction,
             style: TextButton.styleFrom(
               foregroundColor: AppColors.primary,
-              textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+              textStyle: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
             ),
             child: const Text('View All'),
           ),
@@ -260,7 +280,7 @@ class _QuickActionButton extends StatelessWidget {
         foregroundColor: color,
         side: BorderSide(color: color.withValues(alpha: 0.5)),
         padding: const EdgeInsets.symmetric(vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: AppSpacing.radiusMd),
+        shape: const RoundedRectangleBorder(borderRadius: AppSpacing.radiusMd),
       ),
       icon: Icon(icon, size: 20),
       label: Text(
@@ -295,4 +315,3 @@ class _ShimmerPlaceholder extends StatelessWidget {
     );
   }
 }
-

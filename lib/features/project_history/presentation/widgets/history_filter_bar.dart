@@ -70,7 +70,7 @@ class _FilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activeColor = color ?? AppColors.primary;
-    
+
     return ChoiceChip(
       label: Text(
         label,
@@ -85,7 +85,9 @@ class _FilterChip extends StatelessWidget {
       backgroundColor: Colors.grey.shade100,
       showCheckmark: false,
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      side: isSelected ? BorderSide.none : BorderSide(color: Colors.grey.shade300),
+      side: isSelected
+          ? BorderSide.none
+          : BorderSide(color: Colors.grey.shade300),
     );
   }
 }

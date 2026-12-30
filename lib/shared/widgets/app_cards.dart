@@ -103,4 +103,3 @@ class AppCard extends StatelessWidget {
     );
   }
 }
-

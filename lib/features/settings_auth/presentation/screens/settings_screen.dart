@@ -16,17 +16,14 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Settings'), centerTitle: true),
       body: authAsync.when(
         data: (user) => ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
             _buildProfileCard(context, ref, user),
             const SizedBox(height: AppSpacing.lg),
-            
+
             SettingsSection(
               title: 'Synchronization',
               children: [
@@ -57,11 +54,15 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.history_rounded,
                   title: 'Data Retention',
                   subtitle: 'Keep records for ${settings.retentionDays} days',
-                  onTap: () => _showRetentionDialog(context, ref, settings.retentionDays),
+                  onTap: () => _showRetentionDialog(
+                    context,
+                    ref,
+                    settings.retentionDays,
+                  ),
                 ),
               ],
             ),
-            
+
             SettingsSection(
               title: 'Security & Notifications',
               children: [
@@ -91,7 +92,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            
+
             SettingsSection(
               title: 'App Details',
               children: [
@@ -118,7 +119,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            
+
             const SizedBox(height: AppSpacing.xl),
             _buildSignOutButton(context, ref, user.isAuthenticated),
             const SizedBox(height: AppSpacing.xxxl),
@@ -181,14 +182,14 @@ class SettingsScreen extends ConsumerWidget {
                   Text(
                     user.name,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   Text(
                     user.email,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Container(
@@ -223,7 +224,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSignOutButton(BuildContext context, WidgetRef ref, bool isAuthenticated) {
+  Widget _buildSignOutButton(
+    BuildContext context,
+    WidgetRef ref,
+    bool isAuthenticated,
+  ) {
     return Column(
       children: [
         SizedBox(
@@ -238,13 +243,17 @@ class SettingsScreen extends ConsumerWidget {
                     .signIn('researcher@field-sync.io', 'pass123');
               }
             },
-            icon: Icon(isAuthenticated ? Icons.logout_rounded : Icons.login_rounded),
+            icon: Icon(
+              isAuthenticated ? Icons.logout_rounded : Icons.login_rounded,
+            ),
             label: Text(
               isAuthenticated ? 'Sign Out' : 'Sign In as Researcher',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             style: FilledButton.styleFrom(
-              backgroundColor: isAuthenticated ? AppColors.failed : AppColors.primary,
+              backgroundColor: isAuthenticated
+                  ? AppColors.failed
+                  : AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
@@ -258,16 +267,20 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               'Session will be cleared upon logout',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
           ),
       ],
     );
   }
 
-  void _showRetentionDialog(BuildContext context, WidgetRef ref, int currentDays) {
+  void _showRetentionDialog(
+    BuildContext context,
+    WidgetRef ref,
+    int currentDays,
+  ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -288,10 +301,12 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ...[7, 30, 90, 180].map((days) => RadioListTile<int>(
-                        title: Text('$days days'),
-                        value: days,
-                      )),
+                  ...[7, 30, 90, 180].map(
+                    (days) => RadioListTile<int>(
+                      title: Text('$days days'),
+                      value: days,
+                    ),
+                  ),
                 ],
               ),
             ),

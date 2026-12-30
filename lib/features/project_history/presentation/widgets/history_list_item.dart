@@ -6,11 +6,7 @@ import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 
 class HistoryListItem extends StatelessWidget {
-  const HistoryListItem({
-    super.key,
-    required this.observation,
-    this.onTap,
-  });
+  const HistoryListItem({super.key, required this.observation, this.onTap});
 
   final Observation observation;
   final VoidCallback? onTap;

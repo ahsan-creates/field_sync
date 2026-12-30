@@ -29,7 +29,11 @@ class GPSSensorCard extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.gps_fixed, color: AppColors.primary, size: 28),
+            child: const Icon(
+              Icons.gps_fixed,
+              color: AppColors.primary,
+              size: 28,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(

@@ -5,12 +5,32 @@ abstract class ObservationRepository {
   Future<void> saveObservation(Observation observation);
 }
 
+/// In-memory stand-in for local storage. Changes last until the app closes.
 class MockObservationRepository implements ObservationRepository {
+  final List<Observation> _observations = _seed();
+
   @override
   Future<List<Observation>> getObservations({String? projectId}) async {
     // TODO: Replace with Amplify.DataStore.query(Observation.classType)
     await Future.delayed(const Duration(milliseconds: 1200));
-    final observations = [
+    return [
+      for (final observation in _observations)
+        if (projectId == null || observation.projectId == projectId)
+          observation,
+    ];
+  }
+
+  @override
+  Future<void> saveObservation(Observation observation) async {
+    // TODO: Replace with Amplify.DataStore.save(observation)
+    await Future.delayed(const Duration(milliseconds: 500));
+    _observations
+      ..removeWhere((saved) => saved.id == observation.id)
+      ..add(observation);
+  }
+
+  static List<Observation> _seed() {
+    return [
       Observation(
         id: 'o1',
         projectId: 'p1',
@@ -116,16 +136,5 @@ class MockObservationRepository implements ObservationRepository {
         status: ObservationStatus.synced,
       ),
     ];
-
-    if (projectId != null) {
-      return observations.where((obs) => obs.projectId == projectId).toList();
-    }
-    return observations;
-  }
-
-  @override
-  Future<void> saveObservation(Observation observation) async {
-    // TODO: Replace with Amplify.DataStore.save(observation)
-    await Future.delayed(const Duration(milliseconds: 500));
   }
 }

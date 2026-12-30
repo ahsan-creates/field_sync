@@ -114,7 +114,7 @@ final class ObservationRepositoryProvider
         argument: null,
         retry: null,
         name: r'observationRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -143,7 +143,7 @@ final class ObservationRepositoryProvider
 }
 
 String _$observationRepositoryHash() =>
-    r'f9594b7c7154da281c956d9c9d31d6655687a723';
+    r'2691e17de1f9e1ee41f956abdd5f4a913e36f17a';
 
 @ProviderFor(syncRepository)
 final syncRepositoryProvider = SyncRepositoryProvider._();

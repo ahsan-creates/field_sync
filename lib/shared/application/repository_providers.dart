@@ -17,7 +17,8 @@ ProjectRepository projectRepository(Ref ref) {
   return MockProjectRepository();
 }
 
-@riverpod
+// Kept alive: the mock holds saved observations in memory.
+@Riverpod(keepAlive: true)
 ObservationRepository observationRepository(Ref ref) {
   return MockObservationRepository();
 }

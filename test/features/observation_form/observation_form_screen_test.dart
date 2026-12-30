@@ -1,0 +1,96 @@
+import 'package:field_sync/features/observation_form/presentation/screens/observation_form_screen.dart';
+import 'package:field_sync/shared/application/active_project_provider.dart';
+import 'package:field_sync/shared/application/repository_providers.dart';
+import 'package:field_sync/shared/data/repositories/observation_repository.dart';
+import 'package:field_sync/shared/domain/models/observation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+class _RecordingRepository extends MockObservationRepository {
+  _RecordingRepository({this.fails = false});
+
+  final bool fails;
+  int saves = 0;
+
+  @override
+  Future<void> saveObservation(Observation observation) async {
+    saves++;
+    await super.saveObservation(observation);
+    if (fails) throw Exception('disk full');
+  }
+}
+
+void main() {
+  Future<void> openForm(
+    WidgetTester tester,
+    ObservationRepository repository,
+  ) async {
+    // Tall enough for the whole form, so Submit is on screen.
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final container = ProviderContainer(
+      overrides: [observationRepositoryProvider.overrideWithValue(repository)],
+    );
+    addTearDown(container.dispose);
+    container.listen(activeProjectProvider, (_, _) {});
+    await tester.pump(const Duration(seconds: 2));
+
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const Scaffold()),
+        GoRoute(path: '/new', builder: (_, _) => const ObservationFormScreen()),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp.router(routerConfig: router),
+      ),
+    );
+    router.push('/new');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Orchid');
+  }
+
+  Future<void> finish(WidgetTester tester) async {
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(seconds: 5));
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('saves once, then closes', (tester) async {
+    final repository = _RecordingRepository();
+    await openForm(tester, repository);
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump();
+    await tester.tap(find.byType(FilledButton), warnIfMissed: false);
+    expect(find.text('Observation queued for synchronization.'), findsNothing);
+    await finish(tester);
+
+    expect(repository.saves, 1);
+    expect(find.byType(ObservationFormScreen), findsNothing);
+  });
+
+  testWidgets('stays open with the input when saving fails', (tester) async {
+    await openForm(tester, _RecordingRepository(fails: true));
+
+    await tester.tap(find.byType(FilledButton));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.byType(ObservationFormScreen), findsOneWidget);
+    expect(find.text('Orchid'), findsOneWidget);
+    expect(
+      find.text('Could not submit the observation. Try again.'),
+      findsOneWidget,
+    );
+    await finish(tester);
+  });
+}

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
-import 'package:field_sync/shared/application/repository_providers.dart';
+import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 
@@ -12,8 +12,7 @@ class RecentActivityList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // We use a future to get the latest observations
-    final observationsAsync = ref.watch(_recentObservationsProvider(itemCount));
+    final observationsAsync = ref.watch(observationsProvider);
 
     return observationsAsync.when(
       data: (observations) {
@@ -30,7 +29,10 @@ class RecentActivityList extends ConsumerWidget {
         }
 
         return Column(
-          children: observations.map((obs) => _ActivityItem(observation: obs)).toList(),
+          children: observations
+              .take(itemCount)
+              .map((obs) => _ActivityItem(observation: obs))
+              .toList(),
         );
       },
       loading: () => const Center(
@@ -59,7 +61,10 @@ class _ActivityItem extends StatelessWidget {
     return Column(
       children: [
         ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 4,
+            vertical: 2,
+          ),
           leading: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -86,9 +91,9 @@ class _ActivityItem extends StatelessWidget {
             padding: const EdgeInsets.only(top: 4.0),
             child: Text(
               '${observation.projectId} • ${AppUtils.formatDateTime(observation.timestamp)}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
           ),
           trailing: _StatusIndicator(status: observation.status),
@@ -139,13 +144,3 @@ class _StatusIndicator extends StatelessWidget {
     );
   }
 }
-
-// Local provider for the activity list
-final _recentObservationsProvider = FutureProvider.family<List<Observation>, int>((ref, count) async {
-  final repository = ref.watch(observationRepositoryProvider);
-  final all = await repository.getObservations();
-  
-  // Sort by timestamp desc and take requested count
-  all.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-  return all.take(count).toList();
-});

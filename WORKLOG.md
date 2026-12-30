@@ -54,8 +54,9 @@ The repositories are meant to be replaced with AWS Amplify (see the `TODO` comme
 
 ## Known issues
 
-Found by reading the code; not yet reproduced on a device.
+The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). None has been checked on a device.
 
+- **Android release build fails.** The Gradle version is too old for Flutter 3.50.3.
 - **Outbox can stay on the loading spinner.** In `sync_queue_provider.dart`, `retrySync`, `retryAll`, `remove` and `addObservation` set the state to loading but never assign the result back to `state`.
 - **Submitted observations are lost.** The form adds a sync queue item but never calls `saveObservation`, and the mock `addSyncItem` stores nothing.
 - **No tests.** There is no `test/` folder.
@@ -63,6 +64,12 @@ Found by reading the code; not yet reproduced on a device.
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-30: project audit
+
+- Audited the whole project and added `docs/`; start at [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md). No source code changed.
+- Found that the Android release build fails (Gradle 8.14 is older than Flutter 3.50.3 accepts).
+- The plan is waiting for approval; see [docs/PROGRESS_TRACKER.md](docs/PROGRESS_TRACKER.md).
 
 ### 2026-12-30: build fix and Material migration
 

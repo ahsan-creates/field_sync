@@ -30,9 +30,8 @@ Swap implementations in `shared/application/repository_providers.dart`.
 ## Current weaknesses
 
 - `dashboard_screen.dart` calls the project repository directly.
-- `history_screen.dart` and `recent_activity_list.dart` declare their own observation providers, so screens can drift apart.
-- Nothing is a single source of truth linking observations to the sync queue.
-- Only the mock sync repository keeps state (in memory). Observation writes still have no effect.
+- Observations and the sync queue are separate stores, so retry or discard does not change an observation's status.
+- The mock observation and sync repositories keep state in memory only.
 
 ## Decisions
 
@@ -40,6 +39,7 @@ Swap implementations in `shared/application/repository_providers.dart`.
 |---|---|
 | Keep the feature-first layout and Riverpod | Sound for this size; no rewrite needed |
 | The sync queue and its repository are kept alive | Actions start from screens that do not watch the queue |
+| `observationsProvider` is the shared source for observations; submit goes through it | One refresh reaches History and the dashboard |
 | No separate use-case layer for now | It would add indirection without removing any problem found |
 
 ## Proposed, needs approval

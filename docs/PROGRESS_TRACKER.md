@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-P0 (A1 to A9) is approved. A1 to A3 are done. Next is A4 (save on submit): propose a branch name and wait for it to be created.
+P0 (A1 to A9) is approved. A1 to A4 are done. Next is A5 (endless spinner): propose a branch name and wait for it to be created.
 
 ## Tasks
 
@@ -14,7 +14,7 @@ P0 (A1 to A9) is approved. A1 to A3 are done. Next is A4 (save on submit): propo
 | A1 | Android build upgrade | Completed | Branch `fix/android-build`; debug and release APKs build |
 | A2 | `INTERNET` permission | Completed | Branch `fix/android-internet-permission`; checked in the release APK |
 | A3 | Outbox states | Completed | Branch `fix/outbox-states`; 7 tests |
-| A4 | Save on submit | Pending | |
+| A4 | Save on submit | Completed | Branch `fix/save-observation`; kept until the app closes |
 | A5 | Endless spinner | Pending | |
 | A6 | Keep selected project | Pending | |
 | A7 | Truthful messages and confirmations | Pending | A3 added a Force Sync failure message (BUG-09); it still needs a test |
@@ -28,7 +28,7 @@ P0 (A1 to A9) is approved. A1 to A3 are done. Next is A4 (save on submit): propo
 | B6 | Sync engine | Blocked | Backend decision |
 | B7 | Release identity and signing | Blocked | Owner's values |
 | B8 | Crash reporting and environments | Blocked | Choice of service |
-| C1–C7 | Quality tasks | Pending | |
+| C1–C7 | Quality tasks | Pending | C3 (data providers out of widgets) was done as part of A4 |
 | D1–D7 | New features | Requires Approval | |
 
 ## External blockers

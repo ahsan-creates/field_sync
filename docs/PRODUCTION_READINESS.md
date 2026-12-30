@@ -21,7 +21,8 @@
 
 ## Function and data
 
-- [ ] No data loss on submit (A4) or restart (B1)
+- [x] No data loss on submit while the app is open (A4)
+- [ ] No data loss on restart (B1)
 - [ ] Real GPS and photos (B2, B3)
 - [ ] Real authentication and sync (B5, B6)
 - [ ] No mock data in production flows

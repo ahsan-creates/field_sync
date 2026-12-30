@@ -5,7 +5,8 @@ import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/observation_draft_provider.dart';
-import 'package:field_sync/shared/application/sync_queue_provider.dart';
+import 'package:field_sync/shared/application/observations_provider.dart';
+import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/inputs.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/form_section.dart';
@@ -15,12 +16,14 @@ class ObservationFormScreen extends ConsumerStatefulWidget {
   const ObservationFormScreen({super.key});
 
   @override
-  ConsumerState<ObservationFormScreen> createState() => _ObservationFormScreenState();
+  ConsumerState<ObservationFormScreen> createState() =>
+      _ObservationFormScreenState();
 }
 
 class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _summaryController = TextEditingController();
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -47,6 +50,11 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    // Leaving is blocked while saving, so the outcome is always reported.
+    return PopScope(canPop: !_isSubmitting, child: _buildForm(context, draft));
+  }
+
+  Widget _buildForm(BuildContext context, Observation draft) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -54,62 +62,78 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
-            onPressed: () => _handleCancel(context),
+            onPressed: _isSubmitting ? null : () => _handleCancel(context),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          children: [
-            FormSection(
-              title: 'Location & Timing',
-              child: GPSSensorCard(latitude: draft.latitude, longitude: draft.longitude),
-            ),
-            FormSection(
-              title: 'Primary Data',
-              child: AppCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  children: [
-                    AppTextField(
-                      label: 'Observation Title',
-                      hint: 'e.g. Unusual Water Sample',
-                      controller: _titleController,
-                      onChanged: (val) => ref.read(observationDraftProvider.notifier).updateTitle(val),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    AppTextField(
-                      label: 'Summary / Field Notes',
-                      hint: 'Describe the observation details...',
-                      maxLines: 4,
-                      controller: _summaryController,
-                      onChanged: (val) => ref.read(observationDraftProvider.notifier).updateSummary(val),
-                    ),
-                  ],
+      body: AbsorbPointer(
+        absorbing: _isSubmitting,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            children: [
+              FormSection(
+                title: 'Location & Timing',
+                child: GPSSensorCard(
+                  latitude: draft.latitude,
+                  longitude: draft.longitude,
                 ),
               ),
-            ),
-            FormSection(
-              title: 'Metric Classification',
-              trailing: Text(
-                '${(draft.specimenHealth * 100).toInt()}% Health',
-                style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
+              FormSection(
+                title: 'Primary Data',
+                child: AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    children: [
+                      AppTextField(
+                        label: 'Observation Title',
+                        hint: 'e.g. Unusual Water Sample',
+                        controller: _titleController,
+                        onChanged: (val) => ref
+                            .read(observationDraftProvider.notifier)
+                            .updateTitle(val),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      AppTextField(
+                        label: 'Summary / Field Notes',
+                        hint: 'Describe the observation details...',
+                        maxLines: 4,
+                        controller: _summaryController,
+                        onChanged: (val) => ref
+                            .read(observationDraftProvider.notifier)
+                            .updateSummary(val),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              child: _buildSpecimenHealthCard(context, draft.specimenHealth),
-            ),
-            FormSection(
-              title: 'Media Attachments',
-              trailing: Text(
-                '${draft.photos.length}/6',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              FormSection(
+                title: 'Metric Classification',
+                trailing: Text(
+                  '${(draft.specimenHealth * 100).toInt()}% Health',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+                child: _buildSpecimenHealthCard(context, draft.specimenHealth),
               ),
-              child: _buildAttachmentsGrid(context, draft.photos),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            _buildSubmitButton(context, ref),
-            const SizedBox(height: AppSpacing.xxl),
-          ],
+              FormSection(
+                title: 'Media Attachments',
+                trailing: Text(
+                  '${draft.photos.length}/6',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                child: _buildAttachmentsGrid(context, draft.photos),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              _buildSubmitButton(context, ref),
+              const SizedBox(height: AppSpacing.xxl),
+            ],
+          ),
         ),
       ),
     );
@@ -144,7 +168,9 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                     value: value,
                     min: 0.0,
                     max: 1.0,
-                    onChanged: (val) => ref.read(observationDraftProvider.notifier).updateHealth(val),
+                    onChanged: (val) => ref
+                        .read(observationDraftProvider.notifier)
+                        .updateHealth(val),
                   ),
                 ),
               ),
@@ -156,9 +182,24 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('CRITICAL', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
-                Text('STABLE', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
-                Text('PRISTINE', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
+                Text(
+                  'CRITICAL',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  'STABLE',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  'PRISTINE',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+                ),
               ],
             ),
           ),
@@ -189,21 +230,29 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                     color: Colors.grey.shade200,
                     border: Border.all(color: Colors.grey.shade300),
                   ),
-                  child: const Center(child: Icon(Icons.image, color: Colors.grey)),
+                  child: const Center(
+                    child: Icon(Icons.image, color: Colors.grey),
+                  ),
                 ),
               ),
               Positioned(
                 top: 4,
                 right: 4,
                 child: InkWell(
-                  onTap: () => ref.read(observationDraftProvider.notifier).removePhoto(index),
+                  onTap: () => ref
+                      .read(observationDraftProvider.notifier)
+                      .removePhoto(index),
                   child: Container(
                     padding: const EdgeInsets.all(4),
                     decoration: const BoxDecoration(
                       color: Colors.black54,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.close, size: 12, color: Colors.white),
+                    child: const Icon(
+                      Icons.close,
+                      size: 12,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -211,14 +260,23 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
           );
         }
         return InkWell(
-          onTap: () => ref.read(observationDraftProvider.notifier).addPhoto('mock_img_${index + 1}'),
+          onTap: () => ref
+              .read(observationDraftProvider.notifier)
+              .addPhoto('mock_img_${index + 1}'),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.grey.shade50,
               borderRadius: AppSpacing.radiusMd,
-              border: Border.all(color: Colors.grey.shade300, style: BorderStyle.solid),
+              border: Border.all(
+                color: Colors.grey.shade300,
+                style: BorderStyle.solid,
+              ),
             ),
-            child: Icon(Icons.add_a_photo_outlined, color: Colors.grey.shade400, size: 28),
+            child: Icon(
+              Icons.add_a_photo_outlined,
+              color: Colors.grey.shade400,
+              size: 28,
+            ),
           ),
         );
       },
@@ -230,46 +288,66 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       width: double.infinity,
       height: 60,
       child: FilledButton(
-        onPressed: () => _handleSubmit(context, ref),
+        onPressed: _isSubmitting ? null : () => _handleSubmit(context, ref),
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
-          shape: const RoundedRectangleBorder(borderRadius: AppSpacing.radiusMd),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppSpacing.radiusMd,
+          ),
           elevation: 4,
         ),
-        child: const Text(
-          'SUBMIT RESEARCH LOG',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.2,
-            fontSize: 16,
-          ),
-        ),
+        child: _isSubmitting
+            ? const SizedBox.square(
+                dimension: 24,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Text(
+                'SUBMIT RESEARCH LOG',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                  fontSize: 16,
+                ),
+              ),
       ),
     );
   }
 
-  void _handleSubmit(BuildContext context, WidgetRef ref) {
+  Future<void> _handleSubmit(BuildContext context, WidgetRef ref) async {
     final draft = ref.read(observationDraftProvider);
     if (draft == null || draft.title.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error: Observations require at least a title.')),
+        const SnackBar(
+          content: Text('Error: Observations require at least a title.'),
+        ),
       );
       return;
     }
 
-    // Mock sumbit: Add to sync queue
-    ref.read(syncQueueProvider.notifier).addObservation(draft);
-    ref.read(observationDraftProvider.notifier).reset();
-    
-    // UI Feedback
-    ScaffoldMessenger.of(context).showSnackBar(
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isSubmitting = true);
+    try {
+      await ref.read(observationsProvider.notifier).submit(draft);
+    } on Exception {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Could not submit the observation. Try again.'),
+        ),
+      );
+      return;
+    }
+
+    messenger.showSnackBar(
       const SnackBar(
-        content: Text('Observation secured locally and queued for synchronization.'),
+        content: Text('Observation queued for synchronization.'),
         backgroundColor: AppColors.primary,
       ),
     );
-    
-    context.pop();
+    // The draft is disposed with the screen; resetting it here would replace
+    // the form with a spinner while it closes.
+    if (context.mounted) context.pop();
   }
 
   void _handleCancel(BuildContext context) {
@@ -277,4 +355,3 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     context.pop();
   }
 }
-

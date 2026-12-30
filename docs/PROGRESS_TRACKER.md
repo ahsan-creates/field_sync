@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-P0 (A1 to A9) is approved. A1 to A4 are done. Next is A5 (endless spinner): propose a branch name and wait for it to be created.
+P0 (A1 to A9) is approved. A1 to A5 are done. Next is A6 (keep the selected project): propose a branch name and wait for it to be created.
 
 ## Tasks
 
@@ -15,7 +15,7 @@ P0 (A1 to A9) is approved. A1 to A4 are done. Next is A5 (endless spinner): prop
 | A2 | `INTERNET` permission | Completed | Branch `fix/android-internet-permission`; checked in the release APK |
 | A3 | Outbox states | Completed | Branch `fix/outbox-states`; 7 tests |
 | A4 | Save on submit | Completed | Branch `fix/save-observation`; kept until the app closes |
-| A5 | Endless spinner | Pending | |
+| A5 | Endless spinner | Completed | Branch `fix/form-endless-spinner` |
 | A6 | Keep selected project | Pending | |
 | A7 | Truthful messages and confirmations | Pending | A3 added a Force Sync failure message (BUG-09); it still needs a test |
 | A8 | "Synced today" and History header | Pending | |

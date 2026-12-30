@@ -1,0 +1,8 @@
+#!/bin/sh
+# Block pushes to main. Changes reach main through a pull request.
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Blocked: do not push to main. Push your branch and open a pull request." >&2
+    exit 1
+  fi
+done

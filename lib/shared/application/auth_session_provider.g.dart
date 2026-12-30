@@ -39,7 +39,7 @@ abstract class _$AuthSession extends $AsyncNotifier<UserSession> {
   FutureOr<UserSession> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<UserSession>, UserSession>;
     final element =
         ref.element
@@ -49,6 +49,6 @@ abstract class _$AuthSession extends $AsyncNotifier<UserSession> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

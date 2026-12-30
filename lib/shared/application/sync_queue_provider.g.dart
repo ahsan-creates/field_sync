@@ -39,7 +39,7 @@ abstract class _$SyncQueue extends $AsyncNotifier<List<SyncItem>> {
   FutureOr<List<SyncItem>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<AsyncValue<List<SyncItem>>, List<SyncItem>>;
     final element =
         ref.element
@@ -49,6 +49,6 @@ abstract class _$SyncQueue extends $AsyncNotifier<List<SyncItem>> {
               Object?,
               Object?
             >;
-    element.handleCreate(ref, build);
+    return element.handleCreate(ref, build);
   }
 }

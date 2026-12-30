@@ -9,7 +9,7 @@ import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:field_sync/shared/application/sync_queue_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 

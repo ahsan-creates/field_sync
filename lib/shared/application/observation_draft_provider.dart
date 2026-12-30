@@ -50,8 +50,4 @@ class ObservationDraft extends _$ObservationDraft {
       state = state?.copyWith(photos: currentPhotos);
     }
   }
-
-  void reset() {
-    state = null;
-  }
 }

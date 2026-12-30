@@ -8,6 +8,7 @@ import 'package:field_sync/shared/application/observation_draft_provider.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
+import 'package:field_sync/shared/widgets/confirm_dialog.dart';
 import 'package:field_sync/shared/widgets/inputs.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/form_section.dart';
@@ -26,6 +27,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   final TextEditingController _summaryController = TextEditingController();
   bool _isSubmitting = false;
   bool _hasDraft = false;
+  double? _initialHealth;
 
   @override
   void initState() {
@@ -44,6 +46,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       if (project == null || _hasDraft) return;
       _hasDraft = true;
       ref.read(observationDraftProvider.notifier).init(project.id);
+      _initialHealth = ref.read(observationDraftProvider)?.specimenHealth;
     }, fireImmediately: true);
   }
 
@@ -59,8 +62,31 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     final draft = ref.watch(observationDraftProvider);
     if (draft == null) return _buildWaiting(context);
 
-    // Leaving is blocked while saving, so the outcome is always reported.
-    return PopScope(canPop: !_isSubmitting, child: _buildForm(context, draft));
+    // Leaving is blocked while saving, so the outcome is always reported, and
+    // when there is input, so that it is not lost by accident.
+    return PopScope(
+      canPop: !_isSubmitting && !_hasInput(draft),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !_isSubmitting) _confirmLeave();
+      },
+      child: _buildForm(context, draft),
+    );
+  }
+
+  bool _hasInput(Observation draft) =>
+      draft.title.trim().isNotEmpty ||
+      draft.summary.trim().isNotEmpty ||
+      draft.photos.isNotEmpty ||
+      draft.specimenHealth != _initialHealth;
+
+  Future<void> _confirmLeave() async {
+    final confirmed = await confirmDiscard(
+      context,
+      title: 'Discard observation?',
+      message: 'What you entered will be lost.',
+    );
+    // Popping directly is not blocked by the PopScope.
+    if (confirmed && mounted) context.pop();
   }
 
   /// Shown until the draft exists. Always offers a way back.
@@ -393,8 +419,6 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     if (context.mounted) context.pop();
   }
 
-  void _handleCancel(BuildContext context) {
-    ref.read(observationDraftProvider.notifier).reset();
-    context.pop();
-  }
+  // maybePop, unlike pop, lets the PopScope ask first.
+  void _handleCancel(BuildContext context) => Navigator.of(context).maybePop();
 }

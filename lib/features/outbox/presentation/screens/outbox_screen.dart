@@ -4,6 +4,7 @@ import 'package:field_sync/features/outbox/presentation/widgets/sync_queue_item.
 import 'package:field_sync/shared/application/sync_queue_provider.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
+import 'package:field_sync/shared/widgets/confirm_dialog.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,9 +32,8 @@ class OutboxScreen extends ConsumerWidget {
         data: (items) {
           if (items.isEmpty) {
             return const EmptyStateView(
-              title: 'All Data Synchronized',
-              message:
-                  'Your field research logs are securely backed up to the cloud.',
+              title: 'Outbox is empty',
+              message: 'There is nothing waiting to upload.',
               icon: Icons.cloud_done_outlined,
             );
           }
@@ -155,41 +155,59 @@ class OutboxScreen extends ConsumerWidget {
 
   void _handleRetry(BuildContext context, WidgetRef ref, String id) {
     _run(
-      context,
+      ScaffoldMessenger.of(context),
       ref.read(syncQueueProvider.notifier).retrySync(id),
-      'Attempting to re-synchronize record...',
+      pending: 'Attempting to re-synchronize record...',
     );
   }
 
-  void _handleRemove(BuildContext context, WidgetRef ref, String id) {
-    _run(
+  Future<void> _handleRemove(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final queue = ref.read(syncQueueProvider.notifier);
+    final confirmed = await confirmDiscard(
       context,
-      ref.read(syncQueueProvider.notifier).remove(id),
-      'Record draft discarded from outbox.',
+      title: 'Discard upload?',
+      message:
+          'This record will not be uploaded. '
+          'The observation stays in History.',
+    );
+    if (!confirmed) return;
+    await _run(
+      messenger,
+      queue.remove(id),
+      done: 'Removed from the upload queue.',
     );
   }
 
   void _handleRetryAll(BuildContext context, WidgetRef ref) {
     _run(
-      context,
+      ScaffoldMessenger.of(context),
       ref.read(syncQueueProvider.notifier).retryAll(),
-      'Retrying all failed research logs...',
+      pending: 'Retrying all failed research logs...',
     );
   }
 
+  /// [pending] is shown while [action] runs, [done] only once it has succeeded.
   Future<void> _run(
-    BuildContext context,
-    Future<void> action,
-    String message,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessengerState messenger,
+    Future<void> action, {
+    String? pending,
+    String? done,
+  }) async {
+    void show(String message) =>
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+
+    if (pending != null) show(pending);
     try {
       await action;
     } on Exception {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Could not update the outbox.')),
-      );
+      show('Could not update the outbox.');
+      return;
     }
+    if (done != null) show(done);
   }
 }

@@ -10,11 +10,15 @@ class ActiveProjectCard extends StatelessWidget {
   const ActiveProjectCard({
     super.key,
     required this.project,
+    this.syncStatus,
     this.onTap,
     this.onSwitch,
   });
 
   final Project project;
+
+  /// Null when there is nothing to report, and then no badge is shown.
+  final StatusType? syncStatus;
   final VoidCallback? onTap;
   final VoidCallback? onSwitch;
 
@@ -44,7 +48,10 @@ class ActiveProjectCard extends StatelessWidget {
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     foregroundColor: AppColors.primary,
-                    textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    textStyle: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
             ],
@@ -66,25 +73,27 @@ class ActiveProjectCard extends StatelessWidget {
                       children: [
                         Text(
                           project.name,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'ID: ${project.id}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
-                            fontFamily: 'monospace',
-                          ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontFamily: 'monospace',
+                              ),
                         ),
                       ],
                     ),
                   ),
-                  const StatusBadge(type: StatusType.synced),
+                  if (syncStatus case final status?) StatusBadge(type: status),
                 ],
               ),
               const Divider(height: 24, thickness: 1),
@@ -128,4 +137,3 @@ class ActiveProjectCard extends StatelessWidget {
     );
   }
 }
-

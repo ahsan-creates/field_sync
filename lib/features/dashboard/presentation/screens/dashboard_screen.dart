@@ -5,6 +5,8 @@ import 'package:field_sync/features/dashboard/presentation/widgets/recent_activi
 import 'package:field_sync/features/dashboard/presentation/widgets/sync_health_card.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/dashboard_stats_provider.dart';
+import 'package:field_sync/shared/application/observations_provider.dart';
+import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
@@ -20,6 +22,7 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final statsAsync = ref.watch(dashboardStatsProvider);
     final activeProjectAsync = ref.watch(activeProjectProvider);
+    final observations = ref.watch(observationsProvider).value ?? [];
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -58,6 +61,7 @@ class DashboardScreen extends ConsumerWidget {
                       data: (project) => project != null
                           ? ActiveProjectCard(
                               project: project,
+                              syncStatus: _syncStatus(observations, project.id),
                               onSwitch: () => _showProjectPicker(context, ref),
                             )
                           : const SizedBox.shrink(),
@@ -91,6 +95,18 @@ class DashboardScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// The least synced state among the project's observations.
+  StatusType? _syncStatus(List<Observation> observations, String projectId) {
+    final statuses = {
+      for (final observation in observations)
+        if (observation.projectId == projectId) observation.status,
+    };
+    if (statuses.isEmpty) return null;
+    if (statuses.contains(ObservationStatus.failed)) return StatusType.failed;
+    if (statuses.contains(ObservationStatus.pending)) return StatusType.pending;
+    return StatusType.synced;
   }
 
   void _showProjectPicker(BuildContext context, WidgetRef ref) async {
@@ -176,18 +192,13 @@ class DashboardScreen extends ConsumerWidget {
 
               if (!context.mounted) return;
 
-              // Mock feedback for sync completion
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Row(
                     children: [
                       Icon(Icons.check_circle_outline, color: Colors.white),
                       SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          'Sync completed for all pending research logs.',
-                        ),
-                      ),
+                      Expanded(child: Text('Nothing left in the outbox.')),
                     ],
                   ),
                   backgroundColor: AppColors.success,

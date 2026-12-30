@@ -55,6 +55,7 @@ void main() {
     router.push('/new');
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Orchid');
+    await tester.pump();
   }
 
   Future<void> finish(WidgetTester tester) async {
@@ -92,5 +93,43 @@ void main() {
       findsOneWidget,
     );
     await finish(tester);
+  });
+
+  testWidgets('closing asks before discarding input', (tester) async {
+    await openForm(tester, _RecordingRepository());
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.text('Discard observation?'), findsOneWidget);
+    await tester.tap(find.text('Keep'));
+    await tester.pumpAndSettle();
+    expect(find.text('Orchid'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ObservationFormScreen), findsNothing);
+  });
+
+  testWidgets('system back asks too', (tester) async {
+    await openForm(tester, _RecordingRepository());
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discard observation?'), findsOneWidget);
+    expect(find.byType(ObservationFormScreen), findsOneWidget);
+  });
+
+  testWidgets('an untouched form closes without asking', (tester) async {
+    await openForm(tester, _RecordingRepository());
+    await tester.enterText(find.byType(TextField).first, '');
+    await tester.pump();
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ObservationFormScreen), findsNothing);
   });
 }

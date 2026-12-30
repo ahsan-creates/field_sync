@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'observation.dart';
@@ -9,6 +9,7 @@ part of 'observation.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $ObservationCopyWith<Observation> get copyWith => _$ObservationCopyWithImpl<Obse
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Observation&&(identical(other.id, id) || other.id == id)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.status, status) || other.status == status)&&(identical(other.weather, weather) || other.weather == weather)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.photos, photos)&&(identical(other.specimenHealth, specimenHealth) || other.specimenHealth == specimenHealth));
+  final _this = this as Observation;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Observation&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.projectId, _this.projectId) || other.projectId == _this.projectId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.timestamp, _this.timestamp) || other.timestamp == _this.timestamp)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.weather, _this.weather) || other.weather == _this.weather)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&const DeepCollectionEquality().equals(other.photos, _this.photos)&&(identical(other.specimenHealth, _this.specimenHealth) || other.specimenHealth == _this.specimenHealth));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,projectId,title,summary,timestamp,latitude,longitude,status,weather,notes,const DeepCollectionEquality().hash(photos),specimenHealth);
+int get hashCode {
+  final _this = this as Observation;
+  return Object.hash(runtimeType,_this.id,_this.projectId,_this.title,_this.summary,_this.timestamp,_this.latitude,_this.longitude,_this.status,_this.weather,_this.notes,const DeepCollectionEquality().hash(_this.photos),_this.specimenHealth);
+}
 
 @override
 String toString() {
-  return 'Observation(id: $id, projectId: $projectId, title: $title, summary: $summary, timestamp: $timestamp, latitude: $latitude, longitude: $longitude, status: $status, weather: $weather, notes: $notes, photos: $photos, specimenHealth: $specimenHealth)';
+  final _this = this as Observation;
+  return 'Observation(id: ${_this.id}, projectId: ${_this.projectId}, title: ${_this.title}, summary: ${_this.summary}, timestamp: ${_this.timestamp}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, status: ${_this.status}, weather: ${_this.weather}, notes: ${_this.notes}, photos: ${_this.photos}, specimenHealth: ${_this.specimenHealth})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ObservationCopyWithImpl<$Res>
 /// Create a copy of Observation
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? projectId = null,Object? title = null,Object? summary = null,Object? timestamp = null,Object? latitude = null,Object? longitude = null,Object? status = null,Object? weather = null,Object? notes = null,Object? photos = null,Object? specimenHealth = null,}) {
-  return _then(_self.copyWith(
+  return _then(Observation(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,projectId: null == projectId ? _self.projectId : projectId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -220,7 +226,7 @@ return $default(_that.id,_that.projectId,_that.title,_that.summary,_that.timesta
 @JsonSerializable()
 
 class _Observation implements Observation {
-  const _Observation({required this.id, required this.projectId, required this.title, required this.summary, required this.timestamp, required this.latitude, required this.longitude, this.status = ObservationStatus.pending, this.weather = '', this.notes = '', final  List<String> photos = const [], this.specimenHealth = 0.5}): _photos = photos;
+  const _Observation({required this.id, required this.projectId, required this.title, required this.summary, required this.timestamp, required this.latitude, required this.longitude, this.status = ObservationStatus.pending, this.weather = '', this.notes = '',  List<String> photos = const [], this.specimenHealth = 0.5}): _photos = photos;
   factory _Observation.fromJson(Map<String, dynamic> json) => _$ObservationFromJson(json);
 
 @override final  String id;
@@ -255,16 +261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Observation&&(identical(other.id, id) || other.id == id)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.status, status) || other.status == status)&&(identical(other.weather, weather) || other.weather == weather)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other._photos, _photos)&&(identical(other.specimenHealth, specimenHealth) || other.specimenHealth == specimenHealth));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Observation&&(identical(other.id, id) || other.id == id)&&(identical(other.projectId, projectId) || other.projectId == projectId)&&(identical(other.title, title) || other.title == title)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.status, status) || other.status == status)&&(identical(other.weather, weather) || other.weather == weather)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.photos, _photos)&&(identical(other.specimenHealth, specimenHealth) || other.specimenHealth == specimenHealth));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,projectId,title,summary,timestamp,latitude,longitude,status,weather,notes,const DeepCollectionEquality().hash(_photos),specimenHealth);
+int get hashCode {
+    return Object.hash(runtimeType,id,projectId,title,summary,timestamp,latitude,longitude,status,weather,notes,const DeepCollectionEquality().hash(_photos),specimenHealth);
+}
 
 @override
 String toString() {
-  return 'Observation(id: $id, projectId: $projectId, title: $title, summary: $summary, timestamp: $timestamp, latitude: $latitude, longitude: $longitude, status: $status, weather: $weather, notes: $notes, photos: $photos, specimenHealth: $specimenHealth)';
+    return 'Observation(id: $id, projectId: $projectId, title: $title, summary: $summary, timestamp: $timestamp, latitude: $latitude, longitude: $longitude, status: $status, weather: $weather, notes: $notes, photos: $photos, specimenHealth: $specimenHealth)';
 }
 
 

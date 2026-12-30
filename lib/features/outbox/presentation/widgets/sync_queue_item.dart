@@ -4,7 +4,7 @@ import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SyncQueueItem extends StatelessWidget {
   const SyncQueueItem({

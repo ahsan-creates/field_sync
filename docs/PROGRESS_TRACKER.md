@@ -4,22 +4,22 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-The owner approves the P0 batch (A1 to A9). Then propose a branch name and wait for it to be created.
+P0 (A1 to A9) is approved. A1 is done. Next is A2 (`INTERNET` permission): propose a branch name and wait for it to be created.
 
 ## Tasks
 
 | ID | Task | Status | Note |
 |---|---|---|---|
 | AUDIT | Audit, plan and docs | Completed | Branch `docs/project-audit` |
-| A1 | Android build upgrade | Requires Approval | |
-| A2 | `INTERNET` permission | Requires Approval | |
-| A3 | Outbox states | Requires Approval | |
-| A4 | Save on submit | Requires Approval | |
-| A5 | Endless spinner | Requires Approval | |
-| A6 | Keep selected project | Requires Approval | |
-| A7 | Truthful messages and confirmations | Requires Approval | |
-| A8 | "Synced today" and History header | Requires Approval | |
-| A9 | Tests and CI | Requires Approval | |
+| A1 | Android build upgrade | Completed | Branch `fix/android-build`; debug and release APKs build |
+| A2 | `INTERNET` permission | Pending | |
+| A3 | Outbox states | Pending | |
+| A4 | Save on submit | Pending | |
+| A5 | Endless spinner | Pending | |
+| A6 | Keep selected project | Pending | |
+| A7 | Truthful messages and confirmations | Pending | |
+| A8 | "Synced today" and History header | Pending | |
+| A9 | Tests and CI | Pending | |
 | B1 | Local database | Requires Approval | New dependency |
 | B2 | Real GPS | Pending | After B1 |
 | B3 | Real photos | Pending | After B1 |
@@ -35,4 +35,8 @@ The owner approves the P0 batch (A1 to A9). Then propose a branch name and wait 
 
 - No backend, API contract or credentials.
 - CocoaPods on the audit machine is broken, so iOS builds cannot be verified there.
-- The audit machine's default Java (25) is too new for the current Gradle; JDK 21 is installed at `/opt/homebrew/opt/openjdk@21`.
+
+## Follow-ups noticed
+
+- `package_info_plus` (pulled in by `geolocator`) still applies the Kotlin Gradle plugin; a future Flutter will refuse to build it. Check when updating `geolocator` in B2.
+- `android.newDsl=false` and `android.builtInKotlin=false` come from the Flutter template and are temporary. Revisit on a future Flutter upgrade.

@@ -4,7 +4,7 @@
 
 ## Build and identity
 
-- [ ] Android release builds (A1)
+- [x] Android release builds (A1; still signed with debug keys)
 - [ ] iOS release builds (not yet verified)
 - [ ] Real app ID in place of `com.example.*` (B7)
 - [ ] App icon and launch screen in place of Flutter defaults (B7)

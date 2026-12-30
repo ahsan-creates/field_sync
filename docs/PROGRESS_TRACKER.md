@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-P0 (A1 to A9) is approved. P0 (A1 to A9) is complete. Next is P1, starting with B1 (local database), which needs the owner's approval of Drift.: propose a branch name and wait for it to be created.
+B1 is done on `feat/local-database`; its restart behaviour still needs a check on a device. Next is B2 (real GPS): propose a branch name and wait for it to be created.
 
 ## Tasks
 
@@ -20,10 +20,10 @@ P0 (A1 to A9) is approved. P0 (A1 to A9) is complete. Next is P1, starting with 
 | A7 | Truthful messages and confirmations | Completed | Branch `fix/status-messages`; BUG-08 to BUG-10 |
 | A8 | "Synced today" and History header | Completed | Branch `fix/stats-and-history-header` |
 | A9 | Tests and CI | Completed | Pull request #11; checks passed |
-| B1 | Local database | Requires Approval | New dependency |
-| B2 | Real GPS | Pending | After B1 |
-| B3 | Real photos | Pending | After B1 |
-| B4 | Detail and edit | Pending | After B1 |
+| B1 | Local database | Completed | Drift; tested on the host, not yet on a device |
+| B2 | Real GPS | Pending | |
+| B3 | Real photos | Pending | |
+| B4 | Detail and edit | Pending | |
 | B5 | Authentication | Blocked | Backend decision |
 | B6 | Sync engine | Blocked | Backend decision |
 | B7 | Release identity and signing | Blocked | Owner's values |
@@ -38,6 +38,9 @@ P0 (A1 to A9) is approved. P0 (A1 to A9) is complete. Next is P1, starting with 
 
 ## Follow-ups noticed
 
+- Remove `sample_data.dart` once a backend supplies projects (B5, B6).
+- Decide on Android backup and database encryption before release: the database holds positions.
+- B6 must upload the queued items; until then Retry and Force Sync only re-queue them.
 - "Synced today" counts observations captured today, because there is no sync time to use. Record one with the sync engine (B6).
 - `package_info_plus` (pulled in by `geolocator`) still applies the Kotlin Gradle plugin; a future Flutter will refuse to build it. Check when updating `geolocator` in B2.
 - `android.newDsl=false` and `android.builtInKotlin=false` come from the Flutter template and are temporary. Revisit on a future Flutter upgrade.

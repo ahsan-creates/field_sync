@@ -1,13 +1,13 @@
 name: CI
 
-# Documentation-only changes cannot break the build, so they run nothing.
+# Each change is checked once, on its pull request. Documentation-only changes
+# cannot break the build, so they run nothing. "Run workflow" on the Actions tab
+# checks everything, including the APK.
 on:
   pull_request:
     branches: [main]
     paths-ignore: ['**.md']
-  push:
-    branches: [main]
-    paths-ignore: ['**.md']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 2
 
       # The APK build is the slowest step. A pull request runs it only when it
-      # touches what the build depends on; main always runs it.
+      # touches what the build depends on; a manual run always does.
       - name: Decide whether to build Android
         id: android
         run: |
@@ -46,7 +46,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable

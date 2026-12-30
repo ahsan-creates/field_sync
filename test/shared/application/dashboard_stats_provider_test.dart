@@ -5,8 +5,10 @@ import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FixedObservationRepository extends MockObservationRepository {
-  _FixedObservationRepository(this.observations);
+import '../../support/test_database.dart';
+
+class _FixedObservationRepository extends DriftObservationRepository {
+  _FixedObservationRepository(super.database, this.observations);
 
   final List<Observation> observations;
 
@@ -31,10 +33,12 @@ void main() {
     tester,
   ) async {
     final now = DateTime.now();
+    final database = testDatabase();
     final container = ProviderContainer(
       overrides: [
+        appDatabaseProvider.overrideWithValue(database),
         observationRepositoryProvider.overrideWithValue(
-          _FixedObservationRepository([
+          _FixedObservationRepository(database, [
             _synced('today', now),
             _synced('last year', DateTime(now.year - 1, now.month, now.day)),
             // Every month has a day 1 to 28 to compare against.

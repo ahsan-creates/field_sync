@@ -1,38 +1,45 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:field_sync/shared/domain/models/app_settings.dart';
+import 'package:field_sync/shared/application/repository_providers.dart';
 
 part 'settings_provider.g.dart';
 
-@riverpod
+// Kept alive so that a change can finish saving after leaving the screen.
+@Riverpod(keepAlive: true)
 class Settings extends _$Settings {
   @override
-  AppSettings build() {
-    // Initial mock state
-    return const AppSettings();
-  }
+  FutureOr<AppSettings> build() =>
+      ref.watch(settingsRepositoryProvider).getSettings();
 
-  void toggleOfflineMode(bool value) {
-    state = state.copyWith(isOfflineMode: value);
-  }
+  Future<void> toggleOfflineMode(bool value) =>
+      _save((settings) => settings.copyWith(isOfflineMode: value));
 
-  void toggleWifiOnly(bool value) {
-    state = state.copyWith(syncOverWifiOnly: value);
-  }
+  Future<void> toggleWifiOnly(bool value) =>
+      _save((settings) => settings.copyWith(syncOverWifiOnly: value));
 
-  void setThemeMode(ThemeMode mode) {
-    state = state.copyWith(themeMode: mode);
-  }
+  Future<void> setThemeMode(ThemeMode mode) =>
+      _save((settings) => settings.copyWith(themeMode: mode));
 
-  void toggleNotifications(bool value) {
-    state = state.copyWith(enableNotifications: value);
-  }
+  Future<void> toggleNotifications(bool value) =>
+      _save((settings) => settings.copyWith(enableNotifications: value));
 
-  void toggleBiometricLock(bool value) {
-    state = state.copyWith(biometricLock: value);
-  }
+  Future<void> toggleBiometricLock(bool value) =>
+      _save((settings) => settings.copyWith(biometricLock: value));
 
-  void setRetentionDays(int value) {
-    state = state.copyWith(retentionDays: value);
+  Future<void> setRetentionDays(int value) =>
+      _save((settings) => settings.copyWith(retentionDays: value));
+
+  Future<void> _save(AppSettings Function(AppSettings current) change) async {
+    await future;
+    final previous = state.requireValue;
+    final next = change(previous);
+    state = AsyncData(next);
+    try {
+      await ref.read(settingsRepositoryProvider).saveSettings(next);
+    } on Exception {
+      // The control flips back, so an unsaved choice never looks saved.
+      state = AsyncData(previous);
+    }
   }
 }

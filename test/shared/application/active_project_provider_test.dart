@@ -1,11 +1,16 @@
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
+import 'package:field_sync/shared/data/local/app_database.dart';
 import 'package:field_sync/shared/data/repositories/project_repository.dart';
 import 'package:field_sync/shared/domain/models/project.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _ShrinkingProjectRepository extends MockProjectRepository {
+import '../../support/test_database.dart';
+
+class _ShrinkingProjectRepository extends DriftProjectRepository {
+  _ShrinkingProjectRepository(super.database);
+
   bool removeSecond = false;
 
   @override
@@ -18,7 +23,7 @@ class _ShrinkingProjectRepository extends MockProjectRepository {
   }
 }
 
-/// Longer than the mock repository's delay.
+/// Long enough for the database to answer.
 const _mockDelay = Duration(seconds: 2);
 
 final _second = Project(
@@ -29,9 +34,13 @@ final _second = Project(
 );
 
 void main() {
-  ProviderContainer createContainer([ProjectRepository? repository]) {
+  ProviderContainer createContainer({
+    AppDatabase? database,
+    ProjectRepository? repository,
+  }) {
     final container = ProviderContainer(
       overrides: [
+        appDatabaseProvider.overrideWithValue(database ?? testDatabase()),
         if (repository != null)
           projectRepositoryProvider.overrideWithValue(repository),
       ],
@@ -83,8 +92,12 @@ void main() {
   });
 
   testWidgets('falls back when the selected project is gone', (tester) async {
-    final repository = _ShrinkingProjectRepository();
-    final container = createContainer(repository);
+    final database = testDatabase();
+    final repository = _ShrinkingProjectRepository(database);
+    final container = createContainer(
+      database: database,
+      repository: repository,
+    );
     container.listen(activeProjectProvider, (_, _) {});
     await tester.pump(_mockDelay);
     container.read(activeProjectProvider.notifier).selectProject(_second);

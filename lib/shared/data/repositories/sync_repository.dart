@@ -1,63 +1,66 @@
+import 'package:drift/drift.dart';
+import 'package:field_sync/shared/data/local/app_database.dart';
+import 'package:field_sync/shared/data/local/mappers.dart';
+import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
 
 abstract class SyncRepository {
   Future<List<SyncItem>> getSyncQueue();
-  Future<void> addSyncItem(SyncItem item);
   Future<void> removeSyncItem(String id);
   Future<void> retrySync(String id);
   Future<void> retryAll();
 }
 
-/// In-memory stand-in for the upload service. Changes last until the app closes.
-class MockSyncRepository implements SyncRepository {
-  final List<SyncItem> _queue = [
-    SyncItem(
-      id: 's1',
-      recordId: 'o2',
-      type: SyncItemType.observation,
-      status: SyncStatus.pending,
-      createdAt: DateTime.now().subtract(const Duration(minutes: 30)),
-    ),
-    SyncItem(
-      id: 's2',
-      recordId: 'o3',
-      type: SyncItemType.observation,
-      status: SyncStatus.failed,
-      createdAt: DateTime.now().subtract(const Duration(days: 1)),
-      errorMessage: 'Invalid GPS coordinates',
-      retryCount: 2,
-    ),
-  ];
+/// The upload queue on this device. There is no server yet, so a retry puts
+/// items back to pending; it never drops them as if they had been uploaded.
+class DriftSyncRepository implements SyncRepository {
+  DriftSyncRepository(this._database);
+
+  final AppDatabase _database;
 
   @override
   Future<List<SyncItem>> getSyncQueue() async {
-    // TODO: Replace with Amplify.Storage logic or local Drift DB
-    await Future.delayed(const Duration(milliseconds: 500));
-    return List.unmodifiable(_queue);
-  }
-
-  @override
-  Future<void> addSyncItem(SyncItem item) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _queue.add(item);
+    final query = _database.select(_database.syncItems)
+      ..orderBy([(item) => OrderingTerm.desc(item.createdAt)]);
+    return [for (final row in await query.get()) row.toModel()];
   }
 
   @override
   Future<void> removeSyncItem(String id) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _queue.removeWhere((item) => item.id == id);
-  }
-
-  // A retried item always uploads here, so it leaves the outbox.
-  @override
-  Future<void> retrySync(String id) async {
-    await Future.delayed(const Duration(seconds: 2));
-    _queue.removeWhere((item) => item.id == id);
+    await (_database.delete(
+      _database.syncItems,
+    )..where((row) => row.id.equals(id))).go();
   }
 
   @override
-  Future<void> retryAll() async {
-    await Future.delayed(const Duration(seconds: 2));
-    _queue.clear();
+  Future<void> retrySync(String id) => _requeue(id: id);
+
+  @override
+  Future<void> retryAll() => _requeue();
+
+  /// Resets the failed item [id], or every failed item, and its observation.
+  Future<void> _requeue({String? id}) {
+    return _database.transaction(() async {
+      final query = _database.select(_database.syncItems)
+        ..where((row) => row.status.equalsValue(SyncStatus.failed));
+      if (id != null) query.where((row) => row.id.equals(id));
+
+      for (final item in await query.get()) {
+        await (_database.update(
+          _database.syncItems,
+        )..where((row) => row.id.equals(item.id))).write(
+          SyncItemsCompanion(
+            status: const Value(SyncStatus.pending),
+            retryCount: Value(item.retryCount + 1),
+            errorMessage: const Value(null),
+          ),
+        );
+        await (_database.update(
+          _database.observations,
+        )..where((row) => row.id.equals(item.recordId))).write(
+          const ObservationsCompanion(status: Value(ObservationStatus.pending)),
+        );
+      }
+    });
   }
 }

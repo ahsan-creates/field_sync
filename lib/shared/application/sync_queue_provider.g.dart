@@ -33,7 +33,7 @@ final class SyncQueueProvider
   SyncQueue create() => SyncQueue();
 }
 
-String _$syncQueueHash() => r'fabb5b65ed50c95e8bb3bade9b1bc7998d15cc56';
+String _$syncQueueHash() => r'4c720711371248450b330f33f6641e0b088967ea';
 
 abstract class _$SyncQueue extends $AsyncNotifier<List<SyncItem>> {
   FutureOr<List<SyncItem>> build();

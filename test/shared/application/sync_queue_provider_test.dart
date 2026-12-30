@@ -1,110 +1,93 @@
+import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/application/sync_queue_provider.dart';
 import 'package:field_sync/shared/data/repositories/sync_repository.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
+import 'package:field_sync/shared/domain/models/sync_item.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _FailingSyncRepository extends MockSyncRepository {
+import '../../support/test_database.dart';
+
+class _FailingSyncRepository extends DriftSyncRepository {
+  _FailingSyncRepository(super.database);
+
   @override
-  Future<void> removeSyncItem(String id) async => throw Exception('offline');
+  Future<void> removeSyncItem(String id) async => throw Exception('disk full');
 }
 
-/// Longer than any delay in the mock repository.
-const _mockDelay = Duration(seconds: 5);
-
 void main() {
-  Future<ProviderContainer> loadQueue(
-    WidgetTester tester, {
-    SyncRepository? repository,
-  }) async {
+  Future<ProviderContainer> loadQueue({bool failing = false}) async {
+    final database = testDatabase();
     final container = ProviderContainer(
       overrides: [
-        if (repository != null)
-          syncRepositoryProvider.overrideWithValue(repository),
+        appDatabaseProvider.overrideWithValue(database),
+        if (failing)
+          syncRepositoryProvider.overrideWithValue(
+            _FailingSyncRepository(database),
+          ),
       ],
     );
     addTearDown(container.dispose);
     container.listen(syncQueueProvider, (_, _) {});
-    await tester.pump(_mockDelay);
+    await container.read(syncQueueProvider.future);
     return container;
   }
 
-  Future<void> finish(WidgetTester tester, Future<void> action) async {
-    await tester.pump(_mockDelay);
-    await tester.pump(_mockDelay);
-    await action;
-  }
-
-  List<String> recordIds(ProviderContainer container) {
-    final state = container.read(syncQueueProvider);
-    expect(state.isLoading, isFalse);
-    return [for (final item in state.requireValue) item.recordId];
-  }
+  Map<String, SyncStatus> statuses(ProviderContainer container) => {
+    for (final item in container.read(syncQueueProvider).requireValue)
+      item.recordId: item.status,
+  };
 
   SyncQueue queue(ProviderContainer container) =>
       container.read(syncQueueProvider.notifier);
 
-  testWidgets('remove drops only that item', (tester) async {
-    final container = await loadQueue(tester);
+  test('remove drops only that item', () async {
+    final container = await loadQueue();
 
-    await finish(tester, queue(container).remove('s1'));
+    await queue(container).remove('s1');
 
-    expect(recordIds(container), ['o3']);
+    expect(statuses(container).keys, ['o3']);
   });
 
-  testWidgets('retrySync uploads only that item', (tester) async {
-    final container = await loadQueue(tester);
+  test(
+    'retry keeps the item and marks it and its observation pending',
+    () async {
+      final container = await loadQueue();
 
-    await finish(tester, queue(container).retrySync('s2'));
+      await queue(container).retrySync('s2');
 
-    expect(recordIds(container), ['o2']);
+      final item = container
+          .read(syncQueueProvider)
+          .requireValue
+          .singleWhere((item) => item.id == 's2');
+      expect(item.status, SyncStatus.pending);
+      expect(item.errorMessage, isNull);
+      expect(item.retryCount, 3);
+      final observations = await container.read(observationsProvider.future);
+      expect(
+        observations.singleWhere((o) => o.id == 'o3').status,
+        ObservationStatus.pending,
+      );
+    },
+  );
+
+  test('retryAll drops nothing', () async {
+    final container = await loadQueue();
+
+    await queue(container).retryAll();
+
+    expect(statuses(container), {
+      'o2': SyncStatus.pending,
+      'o3': SyncStatus.pending,
+    });
   });
 
-  testWidgets('retryAll empties the queue', (tester) async {
-    final container = await loadQueue(tester);
-
-    await finish(tester, queue(container).retryAll());
-
-    expect(recordIds(container), isEmpty);
-  });
-
-  testWidgets('addObservation queues the record', (tester) async {
-    final container = await loadQueue(tester);
-    final observation = Observation(
-      id: 'new',
-      projectId: 'p1',
-      title: 'Title',
-      summary: '',
-      timestamp: DateTime(2026),
-      latitude: 0,
-      longitude: 0,
-    );
-
-    await finish(tester, queue(container).addObservation(observation));
-
-    expect(recordIds(container), ['o2', 'o3', 'new']);
-  });
-
-  testWidgets('an action finishes when nothing watches the queue', (
-    tester,
-  ) async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-
-    await finish(tester, queue(container).retryAll());
-
-    expect(recordIds(container), isEmpty);
-  });
-
-  testWidgets('a failed action throws and keeps the list', (tester) async {
-    final container = await loadQueue(
-      tester,
-      repository: _FailingSyncRepository(),
-    );
+  test('a failed action throws and keeps the list', () async {
+    final container = await loadQueue(failing: true);
 
     await expectLater(queue(container).remove('s1'), throwsException);
 
-    expect(recordIds(container), ['o2', 'o3']);
+    expect(statuses(container).keys, ['o2', 'o3']);
   });
 }

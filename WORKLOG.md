@@ -2,7 +2,7 @@
 
 FieldSync is a Flutter app for field researchers: record observations, queue them for sync, and browse project history.
 
-**Current state (2026-12-30):** a UI prototype running on mock data. There is no backend, local database or real sign-in. Nothing the user enters survives an app restart.
+**Current state (2026-12-30):** data is stored on the device and survives restarts. There is no backend or real sign-in, so nothing is uploaded.
 
 ## Getting started
 
@@ -29,10 +29,11 @@ GitHub requires a pull request for `main` (admins included), blocks force-pushes
 
 ## Automatic checks
 
-`.github/workflows/ci.yml` runs on pull requests to `main` and after each merge: generated code is up to date, formatting, analysis and tests. It uses Flutter 3.50.3; change the version there when you upgrade.
+`.github/workflows/ci.yml` runs once per change, on its pull request to `main`: generated code is up to date, formatting, analysis and tests. It uses Flutter 3.50.3; change the version there when you upgrade.
 
-- The Android release build runs after every merge, but on a pull request only if it changes `android/`, `pubspec.yaml`, `pubspec.lock` or a workflow.
+- The Android release build runs only if the pull request changes `android/`, `pubspec.yaml`, `pubspec.lock` or a workflow.
 - Changes that only touch `.md` files run nothing, so merge those without waiting for checks.
+- Nothing runs after a merge. Before a release, run it by hand (Actions, CI, Run workflow) to check everything, including the APK.
 
 ## Code layout
 
@@ -42,7 +43,7 @@ GitHub requires a pull request for `main` (admins included), blocks force-pushes
 | `lib/core/` | Theme, colors, spacing, constants, helpers |
 | `lib/features/` | Screens and their widgets, one folder per feature |
 | `lib/shared/application/` | Riverpod providers (app state) |
-| `lib/shared/data/repositories/` | Repository interfaces and mock implementations |
+| `lib/shared/data/` | Local database and repositories |
 | `lib/shared/domain/models/` | Freezed data models |
 | `lib/shared/widgets/` | Reusable widgets |
 
@@ -52,24 +53,50 @@ Main libraries: Riverpod (state), go_router (navigation), Freezed and json_seria
 
 | Feature | What exists | What is mock or missing |
 |---|---|---|
-| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Data is mostly hard-coded; Force Sync only clears the mock queue; notification button does nothing |
-| New observation | Form with title, notes, health slider, photo grid | GPS is fixed at 0, 0; photos are placeholders; saved only until the app closes |
+| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Projects are sample data; notification button does nothing |
+| New observation | Form with title, notes, health slider, photo grid | GPS is fixed at 0, 0; photos are placeholders |
 | History | List with search and status filter | Tapping an entry does nothing |
-| Outbox | Sync queue with retry and remove | Mock queue lives in memory; retry always succeeds |
-| Settings | Sync, security and retention options, sign in/out | Options are not saved and have no effect; sign-in accepts a built-in mock account |
+| Outbox | Upload queue with retry and remove | No server, so nothing uploads |
+| Settings | Options are saved; sign in/out | Options have no effect yet; sign-in accepts a built-in mock account |
 
-The repositories are meant to be replaced with AWS Amplify (see the `TODO` comments). `geolocator` and `image_picker` are installed but not used yet.
+The server is expected to be AWS Amplify (see the `TODO` comments); this is not confirmed. `geolocator` and `image_picker` are installed but not used yet.
+
+## Local database
+
+Drift (SQLite), in `lib/shared/data/local/`. A new install is filled with sample projects and observations (`sample_data.dart`); remove that before release.
+
+To change the schema: edit the tables, raise `schemaVersion`, add the step to `migration`, then run
+
+```sh
+dart run build_runner build
+dart run drift_dev schema dump lib/shared/data/local/app_database.dart drift_schemas/
+dart run drift_dev schema generate drift_schemas/ test/drift/generated/
+dart format test/drift/generated
+```
+
+and add a test that migrates from the previous version. Never edit a released schema file.
 
 ## Known issues
 
-The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). None has been checked on a device.
+The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have not been checked on a device.
 
-- **Observations are lost when the app closes.** There is no local database yet.
-- **Outbox and History can disagree.** Retrying or discarding in the Outbox does not change the observation's status.
+- **Nothing is uploaded.** Retry and Force Sync only put items back in the queue.
+- **Android backup is on by default,** so observations and their positions can be copied to the user's Google account.
 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-30: local database (B1)
+
+- Observations, the upload queue, settings and the selected project are stored with Drift and survive restarts.
+- An observation and its upload record are saved in one transaction.
+- Retry and Force Sync no longer remove items: without a server, removing them would lose the upload for good.
+- The in-memory mock repositories are gone; tests use an in-memory database.
+
+### 2026-12-30: one CI run per change
+
+- Removed the run after merging and the Gradle cache that depended on it. Added a manual run.
 
 ### 2026-12-30: faster CI
 

@@ -12,6 +12,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class OutboxScreen extends ConsumerWidget {
   const OutboxScreen({super.key});
 
+  static const String _requeuedMessage =
+      'Queued again. Nothing uploads until a server is connected.';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final syncQueueAsync = ref.watch(syncQueueProvider);
@@ -157,7 +160,7 @@ class OutboxScreen extends ConsumerWidget {
     _run(
       ScaffoldMessenger.of(context),
       ref.read(syncQueueProvider.notifier).retrySync(id),
-      pending: 'Attempting to re-synchronize record...',
+      done: _requeuedMessage,
     );
   }
 
@@ -187,27 +190,25 @@ class OutboxScreen extends ConsumerWidget {
     _run(
       ScaffoldMessenger.of(context),
       ref.read(syncQueueProvider.notifier).retryAll(),
-      pending: 'Retrying all failed research logs...',
+      done: _requeuedMessage,
     );
   }
 
-  /// [pending] is shown while [action] runs, [done] only once it has succeeded.
+  /// [done] is shown only once [action] has succeeded.
   Future<void> _run(
     ScaffoldMessengerState messenger,
     Future<void> action, {
-    String? pending,
-    String? done,
+    required String done,
   }) async {
     void show(String message) =>
         messenger.showSnackBar(SnackBar(content: Text(message)));
 
-    if (pending != null) show(pending);
     try {
       await action;
     } on Exception {
       show('Could not update the outbox.');
       return;
     }
-    if (done != null) show(done);
+    show(done);
   }
 }

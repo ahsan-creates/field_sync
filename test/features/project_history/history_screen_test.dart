@@ -1,7 +1,10 @@
 import 'package:field_sync/features/project_history/presentation/screens/history_screen.dart';
+import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../support/test_database.dart';
 
 void main() {
   testWidgets('the header leaves the title bar its full height', (
@@ -11,7 +14,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: HistoryScreen())),
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(testDatabase())],
+        child: const MaterialApp(home: HistoryScreen()),
+      ),
     );
     await tester.pumpAndSettle(const Duration(seconds: 2));
 

@@ -51,7 +51,7 @@ D1 to D7 are described in [FEATURE_ROADMAP.md](FEATURE_ROADMAP.md). Each needs i
 
 ## Rules for implementation
 
-- Ask the owner to create a branch before starting, and wait.
+- Ask the owner to create a branch from `dev` before starting, and wait. Pull requests target `dev`; `dev` goes to `main` when a batch is complete.
 - Never commit, push or deploy. List commit messages and files for the owner.
 - Run format, analyze and tests after each task; update the tracker and `WORKLOG.md`.
 - Ask before architectural changes, destructive migrations, new dependencies or work outside the plan.

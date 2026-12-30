@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:field_sync/shared/data/local/sample_data.dart';
+import 'package:field_sync/shared/data/local/schema_versions.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/domain/models/project.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
@@ -39,13 +40,14 @@ class Observations extends Table {
   TextColumn get title => text()();
   TextColumn get summary => text()();
   DateTimeColumn get timestamp => dateTime()();
-  RealColumn get latitude => real()();
-  RealColumn get longitude => real()();
+  RealColumn get latitude => real().nullable()();
+  RealColumn get longitude => real().nullable()();
   TextColumn get status => textEnum<ObservationStatus>()();
   TextColumn get weather => text()();
   TextColumn get notes => text()();
   TextColumn get photos => text().map(const StringListConverter())();
   RealColumn get specimenHealth => real()();
+  RealColumn get accuracy => real().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -82,7 +84,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump on every schema change, and add a step to [migration].
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -90,5 +92,17 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createAll();
       await insertSampleData(this);
     },
+    onUpgrade: stepByStep(
+      // Adds accuracy and lets an observation have no position. Rebuilding the
+      // table keeps every row.
+      from1To2: (migrator, schema) async {
+        await migrator.alterTable(
+          TableMigration(
+            schema.observations,
+            newColumns: [schema.observations.accuracy],
+          ),
+        );
+      },
+    ),
   );
 }

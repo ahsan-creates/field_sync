@@ -41,7 +41,7 @@ final class ObservationDraftProvider
   }
 }
 
-String _$observationDraftHash() => r'68306158854664202189aa56ea863d6592219f4d';
+String _$observationDraftHash() => r'29beef98a866e5450b793b3f656739893ab77faf';
 
 abstract class _$ObservationDraft extends $Notifier<Observation?> {
   Observation? build();

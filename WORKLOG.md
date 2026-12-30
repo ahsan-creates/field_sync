@@ -64,6 +64,12 @@ The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.m
 
 Newest first. Add an entry after each feature or fix.
 
+### 2026-12-30: honest messages and discard confirmation (A7)
+
+- Removed claims that data is secured or backed up. Messages now describe only what the app did.
+- The project card badge now follows the project's observations instead of always saying "Synced".
+- Discarding an upload, and leaving a form with input (close or back), asks first. On iOS the swipe-back gesture is disabled while the form has input.
+
 ### 2026-12-30: keep the selected project (A6)
 
 - Refreshing the dashboard switched back to the first project. The chosen project is now kept until the app closes.

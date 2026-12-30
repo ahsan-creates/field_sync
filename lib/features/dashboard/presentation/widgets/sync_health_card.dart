@@ -3,11 +3,7 @@ import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 
 class SyncHealthCard extends StatelessWidget {
-  const SyncHealthCard({
-    super.key,
-    required this.percentage,
-    this.onTap,
-  });
+  const SyncHealthCard({super.key, required this.percentage, this.onTap});
 
   final double percentage;
   final VoidCallback? onTap;
@@ -15,10 +11,10 @@ class SyncHealthCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Determine status message based on percentage
-    final statusMsg = percentage >= 1.0 
-        ? 'All systems operational. Local data is secured.'
-        : 'Some observations are pending sync.';
-    
+    final statusMsg = percentage >= 1.0
+        ? 'All observations are marked as synced.'
+        : 'Some observations are not synced yet.';
+
     return AppCard(
       color: AppColors.primary,
       onTap: onTap,

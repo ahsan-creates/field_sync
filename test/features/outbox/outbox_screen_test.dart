@@ -14,6 +14,8 @@ void main() {
     expect(find.text('Record: o2'), findsOneWidget);
 
     await tester.tap(find.text('Discard').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Discard').last);
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
@@ -21,5 +23,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Record: o2'), findsNothing);
     expect(find.text('Record: o3'), findsOneWidget);
+  });
+
+  testWidgets('keeping an item leaves it in the list', (tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: OutboxScreen())),
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    await tester.tap(find.text('Discard').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Discard upload?'), findsOneWidget);
+    await tester.tap(find.text('Keep'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    expect(find.text('Record: o2'), findsOneWidget);
   });
 }

@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-P0 (A1 to A9) is approved. A1 to A6 are done. Next is A7 (truthful messages and confirmations): propose a branch name and wait for it to be created.
+P0 (A1 to A9) is approved. A1 to A7 are done. Next is A8 ("synced today" and History header): propose a branch name and wait for it to be created.
 
 ## Tasks
 
@@ -17,7 +17,7 @@ P0 (A1 to A9) is approved. A1 to A6 are done. Next is A7 (truthful messages and 
 | A4 | Save on submit | Completed | Branch `fix/save-observation`; kept until the app closes |
 | A5 | Endless spinner | Completed | Branch `fix/form-endless-spinner` |
 | A6 | Keep selected project | Completed | Branch `fix/keep-selected-project`; not kept across restarts (B1) |
-| A7 | Truthful messages and confirmations | Pending | A3 added a Force Sync failure message (BUG-09); it still needs a test |
+| A7 | Truthful messages and confirmations | Completed | Branch `fix/status-messages`; BUG-08 to BUG-10 |
 | A8 | "Synced today" and History header | Pending | |
 | A9 | Tests and CI | Pending | |
 | B1 | Local database | Requires Approval | New dependency |

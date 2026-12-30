@@ -437,9 +437,9 @@ class $ObservationsTable extends Observations
   late final GeneratedColumn<double> latitude = GeneratedColumn<double>(
     'latitude',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _longitudeMeta = const VerificationMeta(
     'longitude',
@@ -448,9 +448,9 @@ class $ObservationsTable extends Observations
   late final GeneratedColumn<double> longitude = GeneratedColumn<double>(
     'longitude',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   @override
   late final GeneratedColumnWithTypeConverter<ObservationStatus, String>
@@ -501,6 +501,17 @@ class $ObservationsTable extends Observations
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _accuracyMeta = const VerificationMeta(
+    'accuracy',
+  );
+  @override
+  late final GeneratedColumn<double> accuracy = GeneratedColumn<double>(
+    'accuracy',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -515,6 +526,7 @@ class $ObservationsTable extends Observations
     notes,
     photos,
     specimenHealth,
+    accuracy,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -570,16 +582,12 @@ class $ObservationsTable extends Observations
         _latitudeMeta,
         latitude.isAcceptableOrUnknown(data['latitude']!, _latitudeMeta),
       );
-    } else if (isInserting) {
-      context.missing(_latitudeMeta);
     }
     if (data.containsKey('longitude')) {
       context.handle(
         _longitudeMeta,
         longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
       );
-    } else if (isInserting) {
-      context.missing(_longitudeMeta);
     }
     if (data.containsKey('weather')) {
       context.handle(
@@ -607,6 +615,12 @@ class $ObservationsTable extends Observations
       );
     } else if (isInserting) {
       context.missing(_specimenHealthMeta);
+    }
+    if (data.containsKey('accuracy')) {
+      context.handle(
+        _accuracyMeta,
+        accuracy.isAcceptableOrUnknown(data['accuracy']!, _accuracyMeta),
+      );
     }
     return context;
   }
@@ -640,11 +654,11 @@ class $ObservationsTable extends Observations
       latitude: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}latitude'],
-      )!,
+      ),
       longitude: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}longitude'],
-      )!,
+      ),
       status: $ObservationsTable.$converterstatus.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -669,6 +683,10 @@ class $ObservationsTable extends Observations
         DriftSqlType.double,
         data['${effectivePrefix}specimen_health'],
       )!,
+      accuracy: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}accuracy'],
+      ),
     );
   }
 
@@ -691,26 +709,28 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
   final String title;
   final String summary;
   final DateTime timestamp;
-  final double latitude;
-  final double longitude;
+  final double? latitude;
+  final double? longitude;
   final ObservationStatus status;
   final String weather;
   final String notes;
   final List<String> photos;
   final double specimenHealth;
+  final double? accuracy;
   const ObservationRow({
     required this.id,
     required this.projectId,
     required this.title,
     required this.summary,
     required this.timestamp,
-    required this.latitude,
-    required this.longitude,
+    this.latitude,
+    this.longitude,
     required this.status,
     required this.weather,
     required this.notes,
     required this.photos,
     required this.specimenHealth,
+    this.accuracy,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -720,8 +740,12 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     map['title'] = Variable<String>(title);
     map['summary'] = Variable<String>(summary);
     map['timestamp'] = Variable<DateTime>(timestamp);
-    map['latitude'] = Variable<double>(latitude);
-    map['longitude'] = Variable<double>(longitude);
+    if (!nullToAbsent || latitude != null) {
+      map['latitude'] = Variable<double>(latitude);
+    }
+    if (!nullToAbsent || longitude != null) {
+      map['longitude'] = Variable<double>(longitude);
+    }
     {
       map['status'] = Variable<String>(
         $ObservationsTable.$converterstatus.toSql(status),
@@ -735,6 +759,9 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       );
     }
     map['specimen_health'] = Variable<double>(specimenHealth);
+    if (!nullToAbsent || accuracy != null) {
+      map['accuracy'] = Variable<double>(accuracy);
+    }
     return map;
   }
 
@@ -745,13 +772,20 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       title: Value(title),
       summary: Value(summary),
       timestamp: Value(timestamp),
-      latitude: Value(latitude),
-      longitude: Value(longitude),
+      latitude: latitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(latitude),
+      longitude: longitude == null && nullToAbsent
+          ? const Value.absent()
+          : Value(longitude),
       status: Value(status),
       weather: Value(weather),
       notes: Value(notes),
       photos: Value(photos),
       specimenHealth: Value(specimenHealth),
+      accuracy: accuracy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accuracy),
     );
   }
 
@@ -766,8 +800,8 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       title: serializer.fromJson<String>(json['title']),
       summary: serializer.fromJson<String>(json['summary']),
       timestamp: serializer.fromJson<DateTime>(json['timestamp']),
-      latitude: serializer.fromJson<double>(json['latitude']),
-      longitude: serializer.fromJson<double>(json['longitude']),
+      latitude: serializer.fromJson<double?>(json['latitude']),
+      longitude: serializer.fromJson<double?>(json['longitude']),
       status: $ObservationsTable.$converterstatus.fromJson(
         serializer.fromJson<String>(json['status']),
       ),
@@ -775,6 +809,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       notes: serializer.fromJson<String>(json['notes']),
       photos: serializer.fromJson<List<String>>(json['photos']),
       specimenHealth: serializer.fromJson<double>(json['specimenHealth']),
+      accuracy: serializer.fromJson<double?>(json['accuracy']),
     );
   }
   @override
@@ -786,8 +821,8 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       'title': serializer.toJson<String>(title),
       'summary': serializer.toJson<String>(summary),
       'timestamp': serializer.toJson<DateTime>(timestamp),
-      'latitude': serializer.toJson<double>(latitude),
-      'longitude': serializer.toJson<double>(longitude),
+      'latitude': serializer.toJson<double?>(latitude),
+      'longitude': serializer.toJson<double?>(longitude),
       'status': serializer.toJson<String>(
         $ObservationsTable.$converterstatus.toJson(status),
       ),
@@ -795,6 +830,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       'notes': serializer.toJson<String>(notes),
       'photos': serializer.toJson<List<String>>(photos),
       'specimenHealth': serializer.toJson<double>(specimenHealth),
+      'accuracy': serializer.toJson<double?>(accuracy),
     };
   }
 
@@ -804,26 +840,28 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     String? title,
     String? summary,
     DateTime? timestamp,
-    double? latitude,
-    double? longitude,
+    Value<double?> latitude = const Value.absent(),
+    Value<double?> longitude = const Value.absent(),
     ObservationStatus? status,
     String? weather,
     String? notes,
     List<String>? photos,
     double? specimenHealth,
+    Value<double?> accuracy = const Value.absent(),
   }) => ObservationRow(
     id: id ?? this.id,
     projectId: projectId ?? this.projectId,
     title: title ?? this.title,
     summary: summary ?? this.summary,
     timestamp: timestamp ?? this.timestamp,
-    latitude: latitude ?? this.latitude,
-    longitude: longitude ?? this.longitude,
+    latitude: latitude.present ? latitude.value : this.latitude,
+    longitude: longitude.present ? longitude.value : this.longitude,
     status: status ?? this.status,
     weather: weather ?? this.weather,
     notes: notes ?? this.notes,
     photos: photos ?? this.photos,
     specimenHealth: specimenHealth ?? this.specimenHealth,
+    accuracy: accuracy.present ? accuracy.value : this.accuracy,
   );
   ObservationRow copyWithCompanion(ObservationsCompanion data) {
     return ObservationRow(
@@ -841,6 +879,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       specimenHealth: data.specimenHealth.present
           ? data.specimenHealth.value
           : this.specimenHealth,
+      accuracy: data.accuracy.present ? data.accuracy.value : this.accuracy,
     );
   }
 
@@ -858,7 +897,8 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
           ..write('weather: $weather, ')
           ..write('notes: $notes, ')
           ..write('photos: $photos, ')
-          ..write('specimenHealth: $specimenHealth')
+          ..write('specimenHealth: $specimenHealth, ')
+          ..write('accuracy: $accuracy')
           ..write(')'))
         .toString();
   }
@@ -877,6 +917,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     notes,
     photos,
     specimenHealth,
+    accuracy,
   );
   @override
   bool operator ==(Object other) =>
@@ -893,7 +934,8 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
           other.weather == this.weather &&
           other.notes == this.notes &&
           other.photos == this.photos &&
-          other.specimenHealth == this.specimenHealth);
+          other.specimenHealth == this.specimenHealth &&
+          other.accuracy == this.accuracy);
 }
 
 class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
@@ -902,13 +944,14 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
   final Value<String> title;
   final Value<String> summary;
   final Value<DateTime> timestamp;
-  final Value<double> latitude;
-  final Value<double> longitude;
+  final Value<double?> latitude;
+  final Value<double?> longitude;
   final Value<ObservationStatus> status;
   final Value<String> weather;
   final Value<String> notes;
   final Value<List<String>> photos;
   final Value<double> specimenHealth;
+  final Value<double?> accuracy;
   final Value<int> rowid;
   const ObservationsCompanion({
     this.id = const Value.absent(),
@@ -923,6 +966,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     this.notes = const Value.absent(),
     this.photos = const Value.absent(),
     this.specimenHealth = const Value.absent(),
+    this.accuracy = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ObservationsCompanion.insert({
@@ -931,21 +975,20 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     required String title,
     required String summary,
     required DateTime timestamp,
-    required double latitude,
-    required double longitude,
+    this.latitude = const Value.absent(),
+    this.longitude = const Value.absent(),
     required ObservationStatus status,
     required String weather,
     required String notes,
     required List<String> photos,
     required double specimenHealth,
+    this.accuracy = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        projectId = Value(projectId),
        title = Value(title),
        summary = Value(summary),
        timestamp = Value(timestamp),
-       latitude = Value(latitude),
-       longitude = Value(longitude),
        status = Value(status),
        weather = Value(weather),
        notes = Value(notes),
@@ -964,6 +1007,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     Expression<String>? notes,
     Expression<String>? photos,
     Expression<double>? specimenHealth,
+    Expression<double>? accuracy,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -979,6 +1023,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
       if (notes != null) 'notes': notes,
       if (photos != null) 'photos': photos,
       if (specimenHealth != null) 'specimen_health': specimenHealth,
+      if (accuracy != null) 'accuracy': accuracy,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -989,13 +1034,14 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     Value<String>? title,
     Value<String>? summary,
     Value<DateTime>? timestamp,
-    Value<double>? latitude,
-    Value<double>? longitude,
+    Value<double?>? latitude,
+    Value<double?>? longitude,
     Value<ObservationStatus>? status,
     Value<String>? weather,
     Value<String>? notes,
     Value<List<String>>? photos,
     Value<double>? specimenHealth,
+    Value<double?>? accuracy,
     Value<int>? rowid,
   }) {
     return ObservationsCompanion(
@@ -1011,6 +1057,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
       notes: notes ?? this.notes,
       photos: photos ?? this.photos,
       specimenHealth: specimenHealth ?? this.specimenHealth,
+      accuracy: accuracy ?? this.accuracy,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1058,6 +1105,9 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     if (specimenHealth.present) {
       map['specimen_health'] = Variable<double>(specimenHealth.value);
     }
+    if (accuracy.present) {
+      map['accuracy'] = Variable<double>(accuracy.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1079,6 +1129,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
           ..write('notes: $notes, ')
           ..write('photos: $photos, ')
           ..write('specimenHealth: $specimenHealth, ')
+          ..write('accuracy: $accuracy, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2012,13 +2063,14 @@ typedef $$ObservationsTableCreateCompanionBuilder =
       required String title,
       required String summary,
       required DateTime timestamp,
-      required double latitude,
-      required double longitude,
+      Value<double?> latitude,
+      Value<double?> longitude,
       required ObservationStatus status,
       required String weather,
       required String notes,
       required List<String> photos,
       required double specimenHealth,
+      Value<double?> accuracy,
       Value<int> rowid,
     });
 typedef $$ObservationsTableUpdateCompanionBuilder =
@@ -2028,13 +2080,14 @@ typedef $$ObservationsTableUpdateCompanionBuilder =
       Value<String> title,
       Value<String> summary,
       Value<DateTime> timestamp,
-      Value<double> latitude,
-      Value<double> longitude,
+      Value<double?> latitude,
+      Value<double?> longitude,
       Value<ObservationStatus> status,
       Value<String> weather,
       Value<String> notes,
       Value<List<String>> photos,
       Value<double> specimenHealth,
+      Value<double?> accuracy,
       Value<int> rowid,
     });
 
@@ -2108,6 +2161,11 @@ class $$ObservationsTableFilterComposer
     column: $table.specimenHealth,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<double> get accuracy => $composableBuilder(
+    column: $table.accuracy,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ObservationsTableOrderingComposer
@@ -2178,6 +2236,11 @@ class $$ObservationsTableOrderingComposer
     column: $table.specimenHealth,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get accuracy => $composableBuilder(
+    column: $table.accuracy,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ObservationsTableAnnotationComposer
@@ -2226,6 +2289,9 @@ class $$ObservationsTableAnnotationComposer
     column: $table.specimenHealth,
     builder: (column) => column,
   );
+
+  GeneratedColumn<double> get accuracy =>
+      $composableBuilder(column: $table.accuracy, builder: (column) => column);
 }
 
 class $$ObservationsTableTableManager
@@ -2264,13 +2330,14 @@ class $$ObservationsTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String> summary = const Value.absent(),
                 Value<DateTime> timestamp = const Value.absent(),
-                Value<double> latitude = const Value.absent(),
-                Value<double> longitude = const Value.absent(),
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
                 Value<ObservationStatus> status = const Value.absent(),
                 Value<String> weather = const Value.absent(),
                 Value<String> notes = const Value.absent(),
                 Value<List<String>> photos = const Value.absent(),
                 Value<double> specimenHealth = const Value.absent(),
+                Value<double?> accuracy = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ObservationsCompanion(
                 id: id,
@@ -2285,6 +2352,7 @@ class $$ObservationsTableTableManager
                 notes: notes,
                 photos: photos,
                 specimenHealth: specimenHealth,
+                accuracy: accuracy,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2294,13 +2362,14 @@ class $$ObservationsTableTableManager
                 required String title,
                 required String summary,
                 required DateTime timestamp,
-                required double latitude,
-                required double longitude,
+                Value<double?> latitude = const Value.absent(),
+                Value<double?> longitude = const Value.absent(),
                 required ObservationStatus status,
                 required String weather,
                 required String notes,
                 required List<String> photos,
                 required double specimenHealth,
+                Value<double?> accuracy = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ObservationsCompanion.insert(
                 id: id,
@@ -2315,6 +2384,7 @@ class $$ObservationsTableTableManager
                 notes: notes,
                 photos: photos,
                 specimenHealth: specimenHealth,
+                accuracy: accuracy,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

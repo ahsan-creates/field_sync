@@ -12,8 +12,9 @@ _Observation _$ObservationFromJson(Map<String, dynamic> json) => _Observation(
   title: json['title'] as String,
   summary: json['summary'] as String,
   timestamp: DateTime.parse(json['timestamp'] as String),
-  latitude: (json['latitude'] as num).toDouble(),
-  longitude: (json['longitude'] as num).toDouble(),
+  latitude: (json['latitude'] as num?)?.toDouble(),
+  longitude: (json['longitude'] as num?)?.toDouble(),
+  accuracy: (json['accuracy'] as num?)?.toDouble(),
   status:
       $enumDecodeNullable(_$ObservationStatusEnumMap, json['status']) ??
       ObservationStatus.pending,
@@ -34,6 +35,7 @@ Map<String, dynamic> _$ObservationToJson(_Observation instance) =>
       'timestamp': instance.timestamp.toIso8601String(),
       'latitude': instance.latitude,
       'longitude': instance.longitude,
+      'accuracy': instance.accuracy,
       'status': _$ObservationStatusEnumMap[instance.status]!,
       'weather': instance.weather,
       'notes': instance.notes,

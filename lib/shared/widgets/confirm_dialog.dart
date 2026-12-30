@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Asks before something is thrown away. Dismissing the dialog means no.
-Future<bool> confirmDiscard(
+/// Asks a yes or no question. Dismissing the dialog means no.
+Future<bool> confirmAction(
   BuildContext context, {
   required String title,
   required String message,
+  required String confirmLabel,
+  required String cancelLabel,
+  bool isDestructive = false,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -14,17 +17,33 @@ Future<bool> confirmDiscard(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Keep'),
+          child: Text(cancelLabel),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
-          style: TextButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.error,
-          ),
-          child: const Text('Discard'),
+          style: isDestructive
+              ? TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                )
+              : null,
+          child: Text(confirmLabel),
         ),
       ],
     ),
   );
   return confirmed ?? false;
 }
+
+/// Asks before something is thrown away.
+Future<bool> confirmDiscard(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) => confirmAction(
+  context,
+  title: title,
+  message: message,
+  confirmLabel: 'Discard',
+  cancelLabel: 'Keep',
+  isDestructive: true,
+);

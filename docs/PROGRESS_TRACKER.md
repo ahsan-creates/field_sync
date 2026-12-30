@@ -4,7 +4,9 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-B1 is done on `feat/local-database`; its restart behaviour still needs a check on a device. Next is B2 (real GPS): propose a branch name and wait for it to be created.
+B1 and B2 are done; both still need a check on a device. Next is B3 (real photos): propose a branch name and wait for it to be created.
+
+Branches start from `dev`. Merge `dev` into `main` when B1 to B4 are done (B5 to B8 wait on the owner's decisions).
 
 ## Tasks
 
@@ -21,7 +23,7 @@ B1 is done on `feat/local-database`; its restart behaviour still needs a check o
 | A8 | "Synced today" and History header | Completed | Branch `fix/stats-and-history-header` |
 | A9 | Tests and CI | Completed | Pull request #11. The Android build was later removed from CI at the owner's request |
 | B1 | Local database | Completed | Drift; tested on the host, not yet on a device |
-| B2 | Real GPS | Pending | |
+| B2 | Real GPS | Completed | Branch `feat/gps-location`; not yet on a physical device or iOS |
 | B3 | Real photos | Pending | |
 | B4 | Detail and edit | Pending | |
 | B5 | Authentication | Blocked | Backend decision |

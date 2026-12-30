@@ -1,5 +1,6 @@
 import 'package:field_sync/features/observation_form/presentation/screens/observation_form_screen.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
+import 'package:field_sync/shared/application/location_provider.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/data/local/app_database.dart';
 import 'package:field_sync/shared/data/repositories/project_repository.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/fake_location_service.dart';
 import '../../support/test_database.dart';
 
 class _SlowProjectRepository extends DriftProjectRepository {
@@ -56,6 +58,7 @@ void main() {
       retry: (_, _) => null,
       overrides: [
         appDatabaseProvider.overrideWithValue(database),
+        locationServiceProvider.overrideWithValue(FakeLocationService()),
         projectRepositoryProvider.overrideWithValue(
           (repository ?? _SlowProjectRepository.new)(database),
         ),

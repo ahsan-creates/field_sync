@@ -1,33 +1,35 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
+import 'package:field_sync/shared/domain/models/location_fix.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GPSSensorCard extends StatelessWidget {
   const GPSSensorCard({
     super.key,
-    required this.latitude,
-    required this.longitude,
-    this.accuracy = 4.2,
+    required this.location,
+    required this.onRefresh,
+    required this.onOpenSettings,
   });
 
-  final double latitude;
-  final double longitude;
-  final double accuracy;
+  final AsyncValue<LocationFix> location;
+  final VoidCallback onRefresh;
+  final ValueChanged<LocationFailureReason> onOpenSettings;
 
   @override
   Widget build(BuildContext context) {
-    // Basic Forest Green layout with high contrast metrics
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppSpacing.radiusMd,
             ),
             child: const Icon(
               Icons.gps_fixed,
@@ -35,35 +37,21 @@ class GPSSensorCard extends StatelessWidget {
               size: 28,
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'SATELLITE POSITION',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.0,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    _AccuracyChip(accuracy: accuracy),
-                  ],
-                ),
-                const SizedBox(height: 8),
                 Text(
-                  AppUtils.formatLocation(latitude, longitude),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontFamily: 'monospace',
+                  'SATELLITE POSITION',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                    fontSize: 18,
+                    letterSpacing: 1.0,
+                    color: AppColors.textSecondary,
                   ),
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                ..._content(context),
               ],
             ),
           ),
@@ -71,23 +59,100 @@ class GPSSensorCard extends StatelessWidget {
       ),
     );
   }
+
+  List<Widget> _content(BuildContext context) {
+    // While reading again, show progress rather than the previous result.
+    if (location.isLoading) {
+      return const [
+        Row(
+          children: [
+            SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: AppSpacing.sm),
+            Flexible(child: Text('Finding your position...')),
+          ],
+        ),
+      ];
+    }
+
+    if (location.hasError) {
+      final error = location.error;
+      final reason = error is LocationFailure
+          ? error.reason
+          : LocationFailureReason.unavailable;
+      return [
+        Text(_message(reason)),
+        Wrap(
+          spacing: AppSpacing.sm,
+          children: [
+            TextButton(onPressed: onRefresh, child: const Text('Try again')),
+            if (reason != LocationFailureReason.unavailable)
+              TextButton(
+                onPressed: () => onOpenSettings(reason),
+                child: const Text('Open settings'),
+              ),
+          ],
+        ),
+      ];
+    }
+
+    final fix = location.requireValue;
+    return [
+      Text(
+        AppUtils.formatLocation(fix.latitude, fix.longitude),
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontFamily: 'monospace',
+          fontWeight: FontWeight.bold,
+          color: AppColors.textPrimary,
+          fontSize: 18,
+        ),
+      ),
+      Row(
+        children: [
+          _AccuracyChip(accuracy: fix.accuracy),
+          const Spacer(),
+          IconButton(
+            onPressed: onRefresh,
+            tooltip: 'Update position',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  String _message(LocationFailureReason reason) => switch (reason) {
+    LocationFailureReason.serviceDisabled => 'Location is turned off.',
+    LocationFailureReason.permissionDenied =>
+      'Location permission was not given.',
+    LocationFailureReason.permissionDeniedForever =>
+      'Location permission is blocked. Allow it in settings.',
+    LocationFailureReason.unavailable =>
+      'Could not find your position. Try again in the open.',
+  };
 }
 
 class _AccuracyChip extends StatelessWidget {
   const _AccuracyChip({required this.accuracy});
 
+  /// Above this, the position is flagged as imprecise.
+  static const double _goodAccuracyMetres = 10;
+
   final double accuracy;
 
   @override
   Widget build(BuildContext context) {
-    final isGood = accuracy < 10;
-    final color = isGood ? AppColors.success : AppColors.accent;
+    final color = accuracy < _goodAccuracyMetres
+        ? AppColors.success
+        : AppColors.accent;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: AppSpacing.radiusSm,
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(

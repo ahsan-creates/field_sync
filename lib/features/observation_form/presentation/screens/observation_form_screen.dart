@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
+import 'package:field_sync/shared/application/location_provider.dart';
 import 'package:field_sync/shared/application/observation_draft_provider.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
@@ -144,8 +145,10 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
               FormSection(
                 title: 'Location & Timing',
                 child: GPSSensorCard(
-                  latitude: draft.latitude,
-                  longitude: draft.longitude,
+                  location: ref.watch(currentLocationProvider),
+                  onRefresh: () => ref.invalidate(currentLocationProvider),
+                  onOpenSettings: (reason) =>
+                      ref.read(locationServiceProvider).openSettings(reason),
                 ),
               ),
               FormSection(
@@ -393,10 +396,34 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       return;
     }
 
+    final location = ref.read(currentLocationProvider);
+    // A value kept from before a failed or unfinished reading is not used.
+    final fix = location.isLoading || location.hasError ? null : location.value;
+    if (fix == null) {
+      final submitAnyway = await confirmAction(
+        context,
+        title: 'Submit without a position?',
+        message: location.isLoading
+            ? 'Your position has not been found yet.'
+            : 'No position could be recorded for this observation.',
+        confirmLabel: 'Submit anyway',
+        cancelLabel: 'Go back',
+      );
+      if (!submitAnyway || !context.mounted) return;
+    }
+
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _isSubmitting = true);
     try {
-      await ref.read(observationsProvider.notifier).submit(draft);
+      await ref
+          .read(observationsProvider.notifier)
+          .submit(
+            draft.copyWith(
+              latitude: fix?.latitude,
+              longitude: fix?.longitude,
+              accuracy: fix?.accuracy,
+            ),
+          );
     } on Exception {
       if (!mounted) return;
       setState(() => _isSubmitting = false);

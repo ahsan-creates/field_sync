@@ -16,8 +16,6 @@ class ObservationDraft extends _$ObservationDraft {
       title: '',
       summary: '',
       timestamp: DateTime.now(),
-      latitude: 0.0,
-      longitude: 0.0,
     );
   }
 
@@ -27,10 +25,6 @@ class ObservationDraft extends _$ObservationDraft {
 
   void updateSummary(String summary) {
     state = state?.copyWith(summary: summary);
-  }
-
-  void updateLocation(double lat, double lng) {
-    state = state?.copyWith(latitude: lat, longitude: lng);
   }
 
   void updateHealth(double health) {

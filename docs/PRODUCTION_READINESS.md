@@ -30,7 +30,7 @@
 
 ## Operations
 
-- [ ] CI (A9)
+- [x] CI (A9; Android only)
 - [ ] Development, staging and production environments (B8)
 - [ ] Crash reporting and logging (B8)
 - [ ] Analytics, if wanted (no decision yet)

@@ -19,7 +19,7 @@ B1 is done on `feat/local-database`; its restart behaviour still needs a check o
 | A6 | Keep selected project | Completed | Branch `fix/keep-selected-project`; not kept across restarts (B1) |
 | A7 | Truthful messages and confirmations | Completed | Branch `fix/status-messages`; BUG-08 to BUG-10 |
 | A8 | "Synced today" and History header | Completed | Branch `fix/stats-and-history-header` |
-| A9 | Tests and CI | Completed | Pull request #11; checks passed |
+| A9 | Tests and CI | Completed | Pull request #11. The Android build was later removed from CI at the owner's request |
 | B1 | Local database | Completed | Drift; tested on the host, not yet on a device |
 | B2 | Real GPS | Pending | |
 | B3 | Real photos | Pending | |

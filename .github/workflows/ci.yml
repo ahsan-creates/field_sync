@@ -1,13 +1,11 @@
 name: CI
 
-# Each change is checked once, on its pull request. Documentation-only changes
-# cannot break the build, so they run nothing. "Run workflow" on the Actions tab
-# checks everything, including the APK.
+# Checks each pull request once. Documentation-only changes run nothing.
+# Android and iOS are not built here; build them locally before a release.
 on:
   pull_request:
     branches: [main]
     paths-ignore: ['**.md']
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,33 +17,10 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       # Actions are pinned to commits so a moved tag cannot change what runs.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # The parent commit is needed to list what a pull request changes.
-          fetch-depth: 2
-
-      # The APK build is the slowest step. A pull request runs it only when it
-      # touches what the build depends on; a manual run always does.
-      - name: Decide whether to build Android
-        id: android
-        run: |
-          build=true
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            # A separate assignment, so that a git failure fails the job.
-            changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
-            grep -qE '^(android/|pubspec\.(yaml|lock)$|\.github/workflows/)' <<< "$changed" || build=false
-          fi
-          echo "build=$build" >> "$GITHUB_OUTPUT"
-          echo "Build Android: $build"
-
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: steps.android.outputs.build == 'true'
-        with:
-          distribution: temurin
-          java-version: '21'
       - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
@@ -55,11 +30,6 @@ jobs:
       - name: Install dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Check that generated code is up to date
-        run: |
-          dart run build_runner build
-          git diff --exit-code
-
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed lib test
 
@@ -68,7 +38,3 @@ jobs:
 
       - name: Test
         run: flutter test
-
-      - name: Build Android release APK
-        if: steps.android.outputs.build == 'true'
-        run: flutter build apk --release

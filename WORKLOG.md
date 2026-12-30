@@ -64,6 +64,11 @@ The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.m
 
 Newest first. Add an entry after each feature or fix.
 
+### 2026-12-30: keep the selected project (A6)
+
+- Refreshing the dashboard switched back to the first project. The chosen project is now kept until the app closes.
+- If the chosen project no longer exists, the first one is used.
+
 ### 2026-12-30: observation form loading (A5)
 
 - Opening the form before the project had loaded left a spinner with no way out. The form now waits for the project, then opens.

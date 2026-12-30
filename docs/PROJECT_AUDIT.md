@@ -1,6 +1,6 @@
 # Project audit, 2026-12-30
 
-Audited at commit `4d93133`. Line numbers refer to that commit.
+Audited at commit `4d93133`. Line numbers refer to that commit. This records the state at audit time; see [PROGRESS_TRACKER.md](PROGRESS_TRACKER.md) for what has been fixed since.
 
 ## Checks run
 
@@ -30,7 +30,7 @@ Run in a temporary copy of the repository with Flutter 3.50.3.
 | BUG-08 | UI says data is secured or backed up to the cloud when nothing is stored | `outbox_screen.dart:36`, `sync_health_card.dart:19`, `observation_form_screen.dart:268` | Read in code | A7 |
 | BUG-09 | Force Sync reports success even if the sync failed | `dashboard_screen.dart:166-190` | Read in code | A7 |
 | BUG-10 | Discard, close and back delete work without confirmation | `sync_queue_item.dart:98`, `observation_form_screen.dart:276` | Read in code | A7 |
-| BUG-11 | Release manifest has no `INTERNET` permission; the plugins checked do not add it | `android/app/src/main/AndroidManifest.xml` | Read in manifests; built manifest not inspected | A2 |
+| BUG-11 | Release manifest has no `INTERNET` permission; the plugins checked do not add it | `android/app/src/main/AndroidManifest.xml` | Confirmed 2026-12-30 during A1: the installed release app has no such permission and failed to download its font | A2 |
 
 ## Feature completion
 

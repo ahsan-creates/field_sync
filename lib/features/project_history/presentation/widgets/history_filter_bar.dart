@@ -9,13 +9,15 @@ class HistoryFilterBar extends StatelessWidget {
     required this.onStatusChanged,
   });
 
+  static const double height = 48;
+
   final ObservationStatus? selectedStatus;
   final ValueChanged<ObservationStatus?> onStatusChanged;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 48,
+      height: height,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: ListView(
         scrollDirection: Axis.horizontal,

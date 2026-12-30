@@ -17,11 +17,12 @@ Future<DashboardStats> dashboardStats(Ref ref) async {
   final pending = syncQueue
       .where((item) => item.status != SyncStatus.completed)
       .length;
+  final now = DateTime.now();
   final syncedToday = observations
       .where(
         (obs) =>
             obs.status == ObservationStatus.synced &&
-            obs.timestamp.day == DateTime.now().day,
+            _isSameDay(obs.timestamp, now),
       )
       .length;
 
@@ -37,3 +38,6 @@ Future<DashboardStats> dashboardStats(Ref ref) async {
               observations.length),
   );
 }
+
+bool _isSameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;

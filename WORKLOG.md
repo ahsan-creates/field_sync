@@ -64,6 +64,11 @@ The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.m
 
 Newest first. Add an entry after each feature or fix.
 
+### 2026-12-30: "synced today" and History header (A8)
+
+- "Synced today" counted any month's same day; it now compares the whole date.
+- The History header reserved less height than it needed and squeezed the title bar.
+
 ### 2026-12-30: honest messages and discard confirmation (A7)
 
 - Removed claims that data is secured or backed up. Messages now describe only what the app did.

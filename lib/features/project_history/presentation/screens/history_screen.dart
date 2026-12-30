@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
+import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
@@ -15,6 +16,16 @@ class HistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
+  static const double _searchHeight = 56;
+
+  /// The search field with its padding, the filter chips and the gap below.
+  static const double _headerHeight =
+      AppSpacing.sm +
+      _searchHeight +
+      AppSpacing.sm +
+      HistoryFilterBar.height +
+      AppSpacing.sm;
+
   String _searchQuery = '';
   ObservationStatus? _selectedStatus;
 
@@ -28,15 +39,18 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       appBar: AppBar(
         title: const Text('Research History'),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(115),
+          preferredSize: const Size.fromHeight(_headerHeight),
           child: Column(
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm,
                 ),
                 child: SearchBar(
+                  constraints: const BoxConstraints.tightFor(
+                    height: _searchHeight,
+                  ),
                   hintText: 'Search Observations...',
                   onChanged: (value) => setState(() => _searchQuery = value),
                   leading: const Icon(Icons.search, size: 20),
@@ -59,7 +73,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 onStatusChanged: (status) =>
                     setState(() => _selectedStatus = status),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
             ],
           ),
         ),

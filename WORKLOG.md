@@ -29,11 +29,14 @@ GitHub requires a pull request for `main` (admins included), blocks force-pushes
 
 ## Automatic checks
 
-`.github/workflows/ci.yml` runs once per change, on its pull request to `main`: generated code is up to date, formatting, analysis and tests. It uses Flutter 3.50.3; change the version there when you upgrade.
+`.github/workflows/ci.yml` runs on each pull request to `main`: formatting, analysis and tests. It uses Flutter 3.50.3; change the version there when you upgrade. Changes that only touch `.md` files run nothing.
 
-- The Android release build runs only if the pull request changes `android/`, `pubspec.yaml`, `pubspec.lock` or a workflow.
-- Changes that only touch `.md` files run nothing, so merge those without waiting for checks.
-- Nothing runs after a merge. Before a release, run it by hand (Actions, CI, Run workflow) to check everything, including the APK.
+CI does not build the app or check generated code, so do both locally:
+
+```sh
+dart run build_runner build   # after changing models, providers or tables
+flutter build apk --release   # after changing android/ or packages, and before a release
+```
 
 ## Code layout
 
@@ -86,6 +89,10 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-30: simpler CI
+
+- CI now only checks formatting, analysis and tests. The APK build, the generated-code check and the manual run are gone, to keep it fast.
 
 ### 2026-12-30: local database (B1)
 

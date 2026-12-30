@@ -32,7 +32,8 @@
 
 ## Operations
 
-- [x] CI (A9; Android only)
+- [x] CI for format, analyze and test (A9)
+- [ ] Release builds are checked by hand before each release (not in CI)
 - [ ] Development, staging and production environments (B8)
 - [ ] Crash reporting and logging (B8)
 - [ ] Analytics, if wanted (no decision yet)

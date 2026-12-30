@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-P0 (A1 to A9) is approved. A1 to A8 are done. Next is A9 (CI), the last P0 task: propose a branch name and wait for it to be created.
+P0 (A1 to A9) is approved. A1 to A8 are done. A9 (CI) is written and waits for its first run on GitHub; it is the last P0 task.: propose a branch name and wait for it to be created.
 
 ## Tasks
 
@@ -19,7 +19,7 @@ P0 (A1 to A9) is approved. A1 to A8 are done. Next is A9 (CI), the last P0 task:
 | A6 | Keep selected project | Completed | Branch `fix/keep-selected-project`; not kept across restarts (B1) |
 | A7 | Truthful messages and confirmations | Completed | Branch `fix/status-messages`; BUG-08 to BUG-10 |
 | A8 | "Synced today" and History header | Completed | Branch `fix/stats-and-history-header` |
-| A9 | Tests and CI | Pending | |
+| A9 | Tests and CI | In Progress | Branch `chore/ci`; first GitHub run pending |
 | B1 | Local database | Requires Approval | New dependency |
 | B2 | Real GPS | Pending | After B1 |
 | B3 | Real photos | Pending | After B1 |

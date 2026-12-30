@@ -22,7 +22,8 @@ ObservationRepository observationRepository(Ref ref) {
   return MockObservationRepository();
 }
 
-@riverpod
+// Kept alive: the mock holds the queue in memory.
+@Riverpod(keepAlive: true)
 SyncRepository syncRepository(Ref ref) {
   return MockSyncRepository();
 }

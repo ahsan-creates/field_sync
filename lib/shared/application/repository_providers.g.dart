@@ -157,7 +157,7 @@ final class SyncRepositoryProvider
         argument: null,
         retry: null,
         name: r'syncRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -184,4 +184,4 @@ final class SyncRepositoryProvider
   }
 }
 
-String _$syncRepositoryHash() => r'72a5294cd651fa6d804cb530116bfb8a7755df27';
+String _$syncRepositoryHash() => r'ed5bf91a6a0fdabdcd9a5a2c23cff5d178943ed3';

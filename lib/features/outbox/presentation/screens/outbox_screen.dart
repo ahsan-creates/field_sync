@@ -154,23 +154,42 @@ class OutboxScreen extends ConsumerWidget {
   }
 
   void _handleRetry(BuildContext context, WidgetRef ref, String id) {
-    ref.read(syncQueueProvider.notifier).retrySync(id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Attempting to re-synchronize record...')),
+    _run(
+      context,
+      ref.read(syncQueueProvider.notifier).retrySync(id),
+      'Attempting to re-synchronize record...',
     );
   }
 
   void _handleRemove(BuildContext context, WidgetRef ref, String id) {
-    ref.read(syncQueueProvider.notifier).remove(id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Record draft discarded from outbox.')),
+    _run(
+      context,
+      ref.read(syncQueueProvider.notifier).remove(id),
+      'Record draft discarded from outbox.',
     );
   }
 
   void _handleRetryAll(BuildContext context, WidgetRef ref) {
-    ref.read(syncQueueProvider.notifier).retryAll();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Retrying all failed research logs...')),
+    _run(
+      context,
+      ref.read(syncQueueProvider.notifier).retryAll(),
+      'Retrying all failed research logs...',
     );
+  }
+
+  Future<void> _run(
+    BuildContext context,
+    Future<void> action,
+    String message,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+    try {
+      await action;
+    } on Exception {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not update the outbox.')),
+      );
+    }
   }
 }

@@ -12,6 +12,7 @@ Last verified with Flutter 3.50.3 (Dart 3.14.3). The UI packages require Flutter
 git config core.hooksPath .githooks   # once per clone; protects main
 flutter pub get
 dart run build_runner build   # regenerates *.g.dart and *.freezed.dart
+flutter test
 flutter run
 ```
 
@@ -44,10 +45,10 @@ Main libraries: Riverpod (state), go_router (navigation), Freezed and json_seria
 
 | Feature | What exists | What is mock or missing |
 |---|---|---|
-| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Data is hard-coded; Force Sync always reports success; notification button does nothing |
+| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Data is mostly hard-coded; Force Sync only clears the mock queue; notification button does nothing |
 | New observation | Form with title, notes, health slider, photo grid | GPS is fixed at 0, 0; photos are placeholders; submitting does not save to history |
 | History | List with search and status filter | Tapping an entry does nothing |
-| Outbox | Sync queue with retry and remove | Mock queue never changes; see known issues |
+| Outbox | Sync queue with retry and remove | Mock queue lives in memory; retry always succeeds |
 | Settings | Sync, security and retention options, sign in/out | Options are not saved and have no effect; sign-in accepts a built-in mock account |
 
 The repositories are meant to be replaced with AWS Amplify (see the `TODO` comments). `geolocator` and `image_picker` are installed but not used yet.
@@ -56,13 +57,19 @@ The repositories are meant to be replaced with AWS Amplify (see the `TODO` comme
 
 The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). None has been checked on a device.
 
-- **Outbox can stay on the loading spinner.** In `sync_queue_provider.dart`, `retrySync`, `retryAll`, `remove` and `addObservation` set the state to loading but never assign the result back to `state`.
-- **Submitted observations are lost.** The form adds a sync queue item but never calls `saveObservation`, and the mock `addSyncItem` stores nothing.
-- **No tests.** There is no `test/` folder.
+- **Submitted observations are lost.** The form adds a sync queue item but never calls `saveObservation`.
+- **Outbox and History can disagree.** Retrying or discarding in the Outbox does not change the observation's status.
 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-30: Outbox actions (A3)
+
+- Retry, Retry All, Discard and add now update the list; before, the Outbox stayed on a spinner.
+- The mock sync repository keeps its queue in memory, and the queue provider is kept alive.
+- A failed action keeps the list and shows a message; Force Sync no longer reports success when it fails.
+- Added the first tests, in `test/`.
 
 ### 2026-12-30: Android internet permission (A2)
 

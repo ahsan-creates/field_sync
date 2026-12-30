@@ -1,0 +1,89 @@
+# FieldSync Worklog
+
+FieldSync is a Flutter app for field researchers: record observations, queue them for sync, and browse project history.
+
+**Current state (2026-12-30):** a UI prototype running on mock data. There is no backend, local database or real sign-in. Nothing the user enters survives an app restart.
+
+## Getting started
+
+Last verified with Flutter 3.50.3 (Dart 3.14.3). The UI packages require Flutter 3.47 or newer.
+
+```sh
+git config core.hooksPath .githooks   # once per clone; protects main
+flutter pub get
+dart run build_runner build   # regenerates *.g.dart and *.freezed.dart
+flutter run
+```
+
+## Git workflow
+
+`main` only receives merges. Nobody commits or pushes to it directly.
+
+1. Create a branch from an up-to-date `main`: `git switch -c <type>/<name>` (`feat/`, `fix/`, `chore/`, `docs/`).
+2. Commit on the branch and push it: `git push -u origin <branch>`.
+3. Open a pull request and merge it with a merge commit.
+4. Update your local copy: `git switch main && git pull`.
+
+GitHub requires a pull request for `main` (admins included), blocks force-pushes and deletion, and has squash and rebase merging turned off. The hooks in `.githooks/` also stop commits and pushes to `main` on your machine.
+
+## Code layout
+
+| Path | Contents |
+|---|---|
+| `lib/main.dart`, `lib/app/router.dart` | App entry, routes and bottom navigation |
+| `lib/core/` | Theme, colors, spacing, constants, helpers |
+| `lib/features/` | Screens and their widgets, one folder per feature |
+| `lib/shared/application/` | Riverpod providers (app state) |
+| `lib/shared/data/repositories/` | Repository interfaces and mock implementations |
+| `lib/shared/domain/models/` | Freezed data models |
+| `lib/shared/widgets/` | Reusable widgets |
+
+Main libraries: Riverpod (state), go_router (navigation), Freezed and json_serializable (models), material_ui and flex_color_scheme (UI).
+
+## Feature status
+
+| Feature | What exists | What is mock or missing |
+|---|---|---|
+| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Data is hard-coded; Force Sync always reports success; notification button does nothing |
+| New observation | Form with title, notes, health slider, photo grid | GPS is fixed at 0, 0; photos are placeholders; submitting does not save to history |
+| History | List with search and status filter | Tapping an entry does nothing |
+| Outbox | Sync queue with retry and remove | Mock queue never changes; see known issues |
+| Settings | Sync, security and retention options, sign in/out | Options are not saved and have no effect; sign-in accepts a built-in mock account |
+
+The repositories are meant to be replaced with AWS Amplify (see the `TODO` comments). `geolocator` and `image_picker` are installed but not used yet.
+
+## Known issues
+
+Found by reading the code; not yet reproduced on a device.
+
+- **Outbox can stay on the loading spinner.** In `sync_queue_provider.dart`, `retrySync`, `retryAll`, `remove` and `addObservation` set the state to loading but never assign the result back to `state`.
+- **Submitted observations are lost.** The form adds a sync queue item but never calls `saveObservation`, and the mock `addSyncItem` stores nothing.
+- **No tests.** There is no `test/` folder.
+
+## Work log
+
+Newest first. Add an entry after each feature or fix.
+
+### 2026-12-30: build fix and Material migration
+
+- Fixed `flutter pub get` failing on a version conflict: upgraded `freezed` to 4, `json_serializable` to 6.14+ and `json_annotation` to 4.12+.
+- Moved from the deprecated `package:flutter/material.dart` to `package:material_ui`, which needed major upgrades of `flex_color_scheme` (9), `google_fonts` (9) and `go_router` (18).
+- Regenerated code. `flutter analyze` reported no issues and `flutter build bundle` succeeded. Not yet run on a device or simulator.
+- Also in the working tree: Flutter tooling added analyzer exclusions to `analysis_options.yaml`, and the iOS deployment target changed from 13.0 to 15.0.
+- Added this worklog.
+- Protected `main`: pull requests required on GitHub, plus local hooks in `.githooks/`.
+
+### 2026-04-02 to 2026-04-04: initial build (from git history)
+
+- App setup, theme, routing, shared widgets and dashboard.
+- Observation form, outbox, history and settings screens.
+- Providers for sync, active project, auth, observation draft and settings.
+- Data models and mock repositories.
+
+## Working rules
+
+- Before work on a feature starts, the assistant proposes a branch name and waits until the owner has created the branch.
+- The AI assistant does not commit; the project owner makes all commits.
+- After each feature is implemented, the assistant reminds the owner to commit.
+- This file is updated with each feature or fix.
+- When changes need more than one commit, the assistant lists each commit message with its files.

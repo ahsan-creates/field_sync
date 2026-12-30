@@ -9,6 +9,7 @@ import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/inputs.dart';
+import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/form_section.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/gps_sensor_card.dart';
 
@@ -24,16 +25,26 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _summaryController = TextEditingController();
   bool _isSubmitting = false;
+  bool _hasDraft = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final activeProject = ref.read(activeProjectProvider).value;
-      if (activeProject != null) {
-        ref.read(observationDraftProvider.notifier).init(activeProject.id);
-      }
-    });
+    // A draft cannot be created while the tree is building.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startDraft());
+  }
+
+  /// Creates the draft as soon as there is a project to attach it to, which
+  /// may be after the form has opened.
+  void _startDraft() {
+    if (!mounted) return;
+    ref.listenManual(activeProjectProvider, (_, next) {
+      final project = next.value;
+      // Only once: a later project change must not wipe what was typed.
+      if (project == null || _hasDraft) return;
+      _hasDraft = true;
+      ref.read(observationDraftProvider.notifier).init(project.id);
+    }, fireImmediately: true);
   }
 
   @override
@@ -46,12 +57,44 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   @override
   Widget build(BuildContext context) {
     final draft = ref.watch(observationDraftProvider);
-    if (draft == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
+    if (draft == null) return _buildWaiting(context);
 
     // Leaving is blocked while saving, so the outcome is always reported.
     return PopScope(canPop: !_isSubmitting, child: _buildForm(context, draft));
+  }
+
+  /// Shown until the draft exists. Always offers a way back.
+  Widget _buildWaiting(BuildContext context) {
+    final project = ref.watch(activeProjectProvider);
+
+    final Widget body;
+    if (project.hasError && !project.hasValue) {
+      body = ErrorView(
+        message: 'Could not load your projects.',
+        onRetry: () => ref.invalidate(activeProjectProvider),
+      );
+    } else if (project.hasValue && project.value == null) {
+      body = const EmptyStateView(
+        title: 'No project',
+        message: 'You need a project before recording an observation.',
+      );
+    } else {
+      body = const LoadingView(message: 'Loading your project...');
+    }
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Capture Observation'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: () => _handleCancel(context),
+          ),
+        ],
+      ),
+      body: body,
+    );
   }
 
   Widget _buildForm(BuildContext context, Observation draft) {

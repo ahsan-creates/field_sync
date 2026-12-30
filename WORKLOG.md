@@ -64,6 +64,11 @@ The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.m
 
 Newest first. Add an entry after each feature or fix.
 
+### 2026-12-30: observation form loading (A5)
+
+- Opening the form before the project had loaded left a spinner with no way out. The form now waits for the project, then opens.
+- While waiting it has a title and close button, with messages for a load failure (with retry) or no project.
+
 ### 2026-12-30: saving observations (A4)
 
 - A submitted observation now appears in History, the Outbox and the dashboard; before, it was dropped.

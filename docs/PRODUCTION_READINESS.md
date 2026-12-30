@@ -1,0 +1,47 @@
+# Production readiness
+
+**Verdict (2026-12-30): not ready.** Tick an item only after it has been verified.
+
+## Build and identity
+
+- [ ] Android release builds (A1)
+- [ ] iOS release builds (not yet verified)
+- [ ] Real app ID in place of `com.example.*` (B7)
+- [ ] App icon and launch screen in place of Flutter defaults (B7)
+- [ ] Android label in place of `field_sync` (B7)
+- [ ] Release signing for both platforms (B7)
+- [ ] One source for the version number (B7)
+
+## Permissions
+
+- [ ] Android `INTERNET` (A2) and location (B2)
+- [ ] iOS location, camera and photo library usage descriptions (B2, B3). iOS terminates the app if these are missing when first requested.
+- [ ] Permission denial handled (B2, B3)
+
+## Function and data
+
+- [ ] No data loss on submit (A4) or restart (B1)
+- [ ] Real GPS and photos (B2, B3)
+- [ ] Real authentication and sync (B5, B6)
+- [ ] No mock data in production flows
+- [ ] Database migrations tested (B1)
+
+## Operations
+
+- [ ] CI (A9)
+- [ ] Development, staging and production environments (B8)
+- [ ] Crash reporting and logging (B8)
+- [ ] Analytics, if wanted (no decision yet)
+
+## Quality
+
+- [ ] Tests for critical flows (A9 onward)
+- [ ] Run on physical Android and iOS devices
+- [ ] Accessibility pass (C4)
+
+## Stores and privacy
+
+- [ ] Privacy policy
+- [ ] Google Play data safety form and Apple privacy details
+- [ ] Apple privacy manifest checked for app and plugins
+- [ ] Account deletion, if accounts are added

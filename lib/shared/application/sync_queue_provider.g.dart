@@ -20,7 +20,7 @@ final class SyncQueueProvider
         argument: null,
         retry: null,
         name: r'syncQueueProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -33,7 +33,7 @@ final class SyncQueueProvider
   SyncQueue create() => SyncQueue();
 }
 
-String _$syncQueueHash() => r'e5ab607a628cc650727973579ec2277e4a1d58b9';
+String _$syncQueueHash() => r'fabb5b65ed50c95e8bb3bade9b1bc7998d15cc56';
 
 abstract class _$SyncQueue extends $AsyncNotifier<List<SyncItem>> {
   FutureOr<List<SyncItem>> build();

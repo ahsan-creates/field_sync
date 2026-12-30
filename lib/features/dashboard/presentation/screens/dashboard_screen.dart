@@ -164,8 +164,15 @@ class DashboardScreen extends ConsumerWidget {
             icon: Icons.sync,
             color: AppColors.accent,
             onPressed: () async {
-              // Call the batch retry logic
-              await ref.read(syncQueueProvider.notifier).retryAll();
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                await ref.read(syncQueueProvider.notifier).retryAll();
+              } on Exception {
+                messenger.showSnackBar(
+                  const SnackBar(content: Text('Sync failed. Try again.')),
+                );
+                return;
+              }
 
               if (!context.mounted) return;
 
@@ -177,7 +184,9 @@ class DashboardScreen extends ConsumerWidget {
                       Icon(Icons.check_circle_outline, color: Colors.white),
                       SizedBox(width: 16),
                       Expanded(
-                        child: Text('Sync completed for all pending research logs.'),
+                        child: Text(
+                          'Sync completed for all pending research logs.',
+                        ),
                       ),
                     ],
                   ),
@@ -185,9 +194,6 @@ class DashboardScreen extends ConsumerWidget {
                   duration: Duration(seconds: 3),
                 ),
               );
-              
-              // Refresh dashboard stats after sync
-              ref.invalidate(dashboardStatsProvider);
             },
           ),
         ),

@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-P0 (A1 to A9) is approved. A1 and A2 are done. Next is A3 (outbox states): propose a branch name and wait for it to be created.
+P0 (A1 to A9) is approved. A1 to A3 are done. Next is A4 (save on submit): propose a branch name and wait for it to be created.
 
 ## Tasks
 
@@ -13,11 +13,11 @@ P0 (A1 to A9) is approved. A1 and A2 are done. Next is A3 (outbox states): propo
 | AUDIT | Audit, plan and docs | Completed | Branch `docs/project-audit` |
 | A1 | Android build upgrade | Completed | Branch `fix/android-build`; debug and release APKs build |
 | A2 | `INTERNET` permission | Completed | Branch `fix/android-internet-permission`; checked in the release APK |
-| A3 | Outbox states | Pending | |
+| A3 | Outbox states | Completed | Branch `fix/outbox-states`; 7 tests |
 | A4 | Save on submit | Pending | |
 | A5 | Endless spinner | Pending | |
 | A6 | Keep selected project | Pending | |
-| A7 | Truthful messages and confirmations | Pending | |
+| A7 | Truthful messages and confirmations | Pending | A3 added a Force Sync failure message (BUG-09); it still needs a test |
 | A8 | "Synced today" and History header | Pending | |
 | A9 | Tests and CI | Pending | |
 | B1 | Local database | Requires Approval | New dependency |

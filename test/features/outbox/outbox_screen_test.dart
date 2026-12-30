@@ -1,0 +1,25 @@
+import 'package:field_sync/features/outbox/presentation/screens/outbox_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  testWidgets('discarding an item updates the list without a spinner', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: OutboxScreen())),
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(find.text('Record: o2'), findsOneWidget);
+
+    await tester.tap(find.text('Discard').first);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Record: o2'), findsNothing);
+    expect(find.text('Record: o3'), findsOneWidget);
+  });
+}

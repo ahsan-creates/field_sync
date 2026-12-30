@@ -56,7 +56,6 @@ The repositories are meant to be replaced with AWS Amplify (see the `TODO` comme
 
 The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). None has been checked on a device.
 
-- **Release app cannot reach the network.** The Android release manifest has no `INTERNET` permission, so the font download fails.
 - **Outbox can stay on the loading spinner.** In `sync_queue_provider.dart`, `retrySync`, `retryAll`, `remove` and `addObservation` set the state to loading but never assign the result back to `state`.
 - **Submitted observations are lost.** The form adds a sync queue item but never calls `saveObservation`, and the mock `addSyncItem` stores nothing.
 - **No tests.** There is no `test/` folder.
@@ -64,6 +63,11 @@ The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.m
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-30: Android internet permission (A2)
+
+- Added `INTERNET` to the main Android manifest; before, only debug and profile builds had it.
+- Confirmed the release APK declares it. The font download has not been re-checked on a device.
 
 ### 2026-12-30: Android build fix (A1)
 

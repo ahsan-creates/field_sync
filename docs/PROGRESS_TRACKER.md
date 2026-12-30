@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-P0 (A1 to A9) is approved. A1 is done. Next is A2 (`INTERNET` permission): propose a branch name and wait for it to be created.
+P0 (A1 to A9) is approved. A1 and A2 are done. Next is A3 (outbox states): propose a branch name and wait for it to be created.
 
 ## Tasks
 
@@ -12,7 +12,7 @@ P0 (A1 to A9) is approved. A1 is done. Next is A2 (`INTERNET` permission): propo
 |---|---|---|---|
 | AUDIT | Audit, plan and docs | Completed | Branch `docs/project-audit` |
 | A1 | Android build upgrade | Completed | Branch `fix/android-build`; debug and release APKs build |
-| A2 | `INTERNET` permission | Pending | |
+| A2 | `INTERNET` permission | Completed | Branch `fix/android-internet-permission`; checked in the release APK |
 | A3 | Outbox states | Pending | |
 | A4 | Save on submit | Pending | |
 | A5 | Endless spinner | Pending | |

@@ -14,7 +14,8 @@
 
 ## Permissions
 
-- [ ] Android `INTERNET` (A2) and location (B2)
+- [x] Android `INTERNET` (A2)
+- [ ] Android location (B2)
 - [ ] iOS location, camera and photo library usage descriptions (B2, B3). iOS terminates the app if these are missing when first requested.
 - [ ] Permission denial handled (B2, B3)
 

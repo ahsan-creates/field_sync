@@ -1,14 +1,20 @@
 import 'package:field_sync/features/outbox/presentation/screens/outbox_screen.dart';
+import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../support/test_database.dart';
 
 void main() {
   testWidgets('discarding an item updates the list without a spinner', (
     tester,
   ) async {
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: OutboxScreen())),
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(testDatabase())],
+        child: const MaterialApp(home: OutboxScreen()),
+      ),
     );
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.text('Record: o2'), findsOneWidget);
@@ -27,7 +33,10 @@ void main() {
 
   testWidgets('keeping an item leaves it in the list', (tester) async {
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: OutboxScreen())),
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(testDatabase())],
+        child: const MaterialApp(home: OutboxScreen()),
+      ),
     );
     await tester.pumpAndSettle(const Duration(seconds: 1));
 

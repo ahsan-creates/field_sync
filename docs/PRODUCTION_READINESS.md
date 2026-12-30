@@ -22,11 +22,13 @@
 ## Function and data
 
 - [x] No data loss on submit while the app is open (A4)
-- [ ] No data loss on restart (B1)
+- [x] No data loss on restart (B1; tested on the host)
 - [ ] Real GPS and photos (B2, B3)
 - [ ] Real authentication and sync (B5, B6)
 - [ ] No mock data in production flows
-- [ ] Database migrations tested (B1)
+- [x] Database schema verified by test (B1); migration tests start with version 2
+- [ ] Sample data removed
+- [ ] Android backup and database encryption decided
 
 ## Operations
 

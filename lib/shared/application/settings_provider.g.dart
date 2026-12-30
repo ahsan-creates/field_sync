@@ -12,14 +12,15 @@ part of 'settings_provider.dart';
 @ProviderFor(Settings)
 final settingsProvider = SettingsProvider._();
 
-final class SettingsProvider extends $NotifierProvider<Settings, AppSettings> {
+final class SettingsProvider
+    extends $AsyncNotifierProvider<Settings, AppSettings> {
   SettingsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'settingsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -30,29 +31,21 @@ final class SettingsProvider extends $NotifierProvider<Settings, AppSettings> {
   @$internal
   @override
   Settings create() => Settings();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(AppSettings value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<AppSettings>(value),
-    );
-  }
 }
 
-String _$settingsHash() => r'e3a28c4b10600c0c4f96aabc9478b63fcec47a82';
+String _$settingsHash() => r'a28085252c693082aeca41f394ce3c75dfc4a465';
 
-abstract class _$Settings extends $Notifier<AppSettings> {
-  AppSettings build();
+abstract class _$Settings extends $AsyncNotifier<AppSettings> {
+  FutureOr<AppSettings> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AppSettings, AppSettings>;
+    final ref = this.ref as $Ref<AsyncValue<AppSettings>, AppSettings>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AppSettings, AppSettings>,
-              AppSettings,
+              AnyNotifier<AsyncValue<AppSettings>, AppSettings>,
+              AsyncValue<AppSettings>,
               Object?,
               Object?
             >;

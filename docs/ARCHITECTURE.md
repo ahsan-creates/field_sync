@@ -10,7 +10,8 @@ lib/
   features/<name>/     presentation (screens, widgets)
   shared/
     application/       Riverpod providers
-    data/repositories/ abstract repositories and mock implementations
+    data/local/        Drift database, row mappers, sample data
+    data/repositories/ abstract repositories and Drift implementations
     domain/models/     Freezed models
     widgets/           reusable widgets
 ```
@@ -23,25 +24,23 @@ Flutter 3.47 or newer (checked with 3.50.3), Riverpod with code generation, go_r
 
 ## Data flow
 
-Screen → Riverpod provider → repository interface → mock implementation.
+Screen → Riverpod provider → repository interface → Drift database. Sign-in is still a mock.
 
-Swap implementations in `shared/application/repository_providers.dart`.
+Swap implementations in `shared/application/repository_providers.dart`. The database is the source of truth; after a write, the provider that made it invalidates the others.
 
 ## Current weaknesses
 
 - `dashboard_screen.dart` calls the project repository directly.
-- Observations and the sync queue are separate stores, so retry or discard does not change an observation's status.
-- The mock observation and sync repositories keep state in memory only.
+- Screens reload after writes instead of watching database queries, so a new writer must remember to invalidate.
+- There is no sync engine: the queue is stored but never sent.
 
 ## Decisions
 
 | Decision | Reason |
 |---|---|
 | Keep the feature-first layout and Riverpod | Sound for this size; no rewrite needed |
-| The sync queue and its repository are kept alive | Actions start from screens that do not watch the queue |
+| Drift for local storage (approved) | Queries, transactions and testable migrations |
+| Settings and single values are stored as key and value | A new setting needs no migration |
+| Providers that write are kept alive | Actions can outlive the screen that started them |
 | `observationsProvider` is the shared source for observations; submit goes through it | One refresh reaches History and the dashboard |
 | No separate use-case layer for now | It would add indirection without removing any problem found |
-
-## Proposed, needs approval
-
-Local-first storage with Drift: the database is the source of truth, screens watch it, and a sync engine uploads queued records. Saving an observation and queuing it should happen in one transaction.

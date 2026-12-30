@@ -4,6 +4,7 @@ import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
 import 'package:field_sync/shared/application/settings_provider.dart';
+import 'package:field_sync/shared/domain/models/app_settings.dart';
 import 'package:field_sync/features/settings_auth/presentation/widgets/settings_section.dart';
 import 'package:field_sync/features/settings_auth/presentation/widgets/settings_tile.dart';
 
@@ -13,7 +14,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authAsync = ref.watch(authSessionProvider);
-    final settings = ref.watch(settingsProvider);
+    final settings = ref.watch(settingsProvider).value ?? const AppSettings();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings'), centerTitle: true),

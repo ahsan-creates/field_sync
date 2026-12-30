@@ -144,14 +144,19 @@ class DashboardScreen extends ConsumerWidget {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(project.location),
-                onTap: () {
-                  ref
+                onTap: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  final saved = ref
                       .read(activeProjectProvider.notifier)
                       .selectProject(project);
                   Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Switched to ${project.name}')),
-                  );
+                  var message = 'Switched to ${project.name}';
+                  try {
+                    await saved;
+                  } on Exception {
+                    message = 'Switched, but the choice could not be saved.';
+                  }
+                  messenger.showSnackBar(SnackBar(content: Text(message)));
                 },
               ),
             ),
@@ -196,12 +201,15 @@ class DashboardScreen extends ConsumerWidget {
                 const SnackBar(
                   content: Row(
                     children: [
-                      Icon(Icons.check_circle_outline, color: Colors.white),
+                      Icon(Icons.info_outline, color: Colors.white),
                       SizedBox(width: 16),
-                      Expanded(child: Text('Nothing left in the outbox.')),
+                      Expanded(
+                        child: Text(
+                          'No server is connected yet. Items stay in the outbox.',
+                        ),
+                      ),
                     ],
                   ),
-                  backgroundColor: AppColors.success,
                   duration: Duration(seconds: 3),
                 ),
               );

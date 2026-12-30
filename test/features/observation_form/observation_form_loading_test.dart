@@ -1,6 +1,7 @@
 import 'package:field_sync/features/observation_form/presentation/screens/observation_form_screen.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
+import 'package:field_sync/shared/data/local/app_database.dart';
 import 'package:field_sync/shared/data/repositories/project_repository.dart';
 import 'package:field_sync/shared/domain/models/project.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,37 +9,56 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class _EmptyProjectRepository extends MockProjectRepository {
+import '../../support/test_database.dart';
+
+class _SlowProjectRepository extends DriftProjectRepository {
+  _SlowProjectRepository(super.database);
+
+  @override
+  Future<List<Project>> getProjects() async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    return super.getProjects();
+  }
+}
+
+class _EmptyProjectRepository extends DriftProjectRepository {
+  _EmptyProjectRepository(super.database);
+
   @override
   Future<List<Project>> getProjects() async => [];
 }
 
-class _FailingOnceProjectRepository extends MockProjectRepository {
+class _FailingOnceProjectRepository extends DriftProjectRepository {
+  _FailingOnceProjectRepository(super.database);
+
   bool _failed = false;
 
   @override
   Future<List<Project>> getProjects() {
     if (_failed) return super.getProjects();
     _failed = true;
-    return Future.error(Exception('offline'));
+    return Future.error(Exception('disk full'));
   }
 }
 
-/// Longer than the mock repository's delay.
+/// Longer than the slow repository's delay.
 const _mockDelay = Duration(seconds: 2);
 
 void main() {
   /// Opens the form before any project has been loaded.
   Future<ProviderContainer> openForm(
     WidgetTester tester, {
-    ProjectRepository? repository,
+    ProjectRepository Function(AppDatabase)? repository,
   }) async {
+    final database = testDatabase();
     final container = ProviderContainer(
       // Automatic retries would hide the error state under test.
       retry: (_, _) => null,
       overrides: [
-        if (repository != null)
-          projectRepositoryProvider.overrideWithValue(repository),
+        appDatabaseProvider.overrideWithValue(database),
+        projectRepositoryProvider.overrideWithValue(
+          (repository ?? _SlowProjectRepository.new)(database),
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -98,14 +118,14 @@ void main() {
   });
 
   testWidgets('says so when there is no project', (tester) async {
-    await openForm(tester, repository: _EmptyProjectRepository());
+    await openForm(tester, repository: _EmptyProjectRepository.new);
     await tester.pumpAndSettle();
 
     expect(find.text('No project'), findsOneWidget);
   });
 
   testWidgets('offers a retry when projects fail to load', (tester) async {
-    await openForm(tester, repository: _FailingOnceProjectRepository());
+    await openForm(tester, repository: _FailingOnceProjectRepository.new);
     await tester.pump();
     expect(find.text('Could not load your projects.'), findsOneWidget);
 

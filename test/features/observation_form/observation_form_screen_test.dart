@@ -3,37 +3,47 @@ import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/data/repositories/observation_repository.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
+import 'package:field_sync/shared/domain/models/sync_item.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class _RecordingRepository extends MockObservationRepository {
-  _RecordingRepository({this.fails = false});
+import '../../support/test_database.dart';
+
+class _RecordingRepository extends DriftObservationRepository {
+  _RecordingRepository(super.database, {this.fails = false});
 
   final bool fails;
   int saves = 0;
 
   @override
-  Future<void> saveObservation(Observation observation) async {
+  Future<void> saveAndQueue(Observation observation, SyncItem item) async {
     saves++;
-    await super.saveObservation(observation);
+    // Slow enough for the saving state to be seen.
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     if (fails) throw Exception('disk full');
+    await super.saveAndQueue(observation, item);
   }
 }
 
 void main() {
-  Future<void> openForm(
-    WidgetTester tester,
-    ObservationRepository repository,
-  ) async {
+  Future<_RecordingRepository> openForm(
+    WidgetTester tester, {
+    bool fails = false,
+  }) async {
+    final database = testDatabase();
+    final repository = _RecordingRepository(database, fails: fails);
     // Tall enough for the whole form, so Submit is on screen.
     tester.view.physicalSize = const Size(800, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     final container = ProviderContainer(
-      overrides: [observationRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        observationRepositoryProvider.overrideWithValue(repository),
+      ],
     );
     addTearDown(container.dispose);
     container.listen(activeProjectProvider, (_, _) {});
@@ -56,6 +66,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Orchid');
     await tester.pump();
+    return repository;
   }
 
   Future<void> finish(WidgetTester tester) async {
@@ -66,8 +77,7 @@ void main() {
   }
 
   testWidgets('saves once, then closes', (tester) async {
-    final repository = _RecordingRepository();
-    await openForm(tester, repository);
+    final repository = await openForm(tester);
 
     await tester.tap(find.byType(FilledButton));
     await tester.pump();
@@ -80,7 +90,7 @@ void main() {
   });
 
   testWidgets('stays open with the input when saving fails', (tester) async {
-    await openForm(tester, _RecordingRepository(fails: true));
+    await openForm(tester, fails: true);
 
     await tester.tap(find.byType(FilledButton));
     await tester.pump(const Duration(seconds: 1));
@@ -96,7 +106,7 @@ void main() {
   });
 
   testWidgets('closing asks before discarding input', (tester) async {
-    await openForm(tester, _RecordingRepository());
+    await openForm(tester);
 
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
@@ -113,7 +123,7 @@ void main() {
   });
 
   testWidgets('system back asks too', (tester) async {
-    await openForm(tester, _RecordingRepository());
+    await openForm(tester);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -123,7 +133,7 @@ void main() {
   });
 
   testWidgets('an untouched form closes without asking', (tester) async {
-    await openForm(tester, _RecordingRepository());
+    await openForm(tester);
     await tester.enterText(find.byType(TextField).first, '');
     await tester.pump();
 

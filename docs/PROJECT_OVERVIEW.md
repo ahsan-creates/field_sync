@@ -2,7 +2,7 @@
 
 FieldSync is a Flutter app for field researchers: record observations offline, with GPS position and photos, sync them later, and browse project history.
 
-**Stage (2026-12-30):** UI prototype on mock data. No backend, local database or real sign-in. Not ready for production.
+**Stage (2026-12-30):** data is stored on the device. No backend or real sign-in. Not ready for production.
 
 ## Where to start
 
@@ -27,7 +27,7 @@ The intended user is a researcher working where connectivity is poor or absent.
 4. Upload when connectivity allows; retry failures from the Outbox.
 5. Search and review past observations.
 
-Steps 3 to 5 do not work yet.
+Step 4 does not work yet; positions and photos in step 2 are placeholders.
 
 ## Open questions
 
@@ -36,7 +36,6 @@ These are not answered by the code. Do not guess them.
 | Question | Blocks |
 |---|---|
 | Is AWS Amplify (named in `TODO` comments) still the backend, and does one exist? | B5, B6 |
-| Is Drift (SQLite) approved for local storage? | B1 and everything after it |
 | What app ID, app name and platforms? Tablet support? | B7 |
 | Which crash reporting service and environments? | B8 |
 | Single researchers or teams with roles? | D7, data model |

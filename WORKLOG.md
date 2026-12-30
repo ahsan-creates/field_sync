@@ -70,7 +70,8 @@ Newest first. Add an entry after each feature or fix.
 
 ### 2026-12-30: continuous integration (A9)
 
-- Added the CI workflow described above; iOS is not built yet.
+- Added the CI workflow described above; it passed on its pull request. iOS is not built yet.
+- This completes the P0 tasks (A1 to A9).
 - Formatted the seven files that had not been formatted. Layout only, no behaviour change.
 
 ### 2026-12-30: "synced today" and History header (A8)

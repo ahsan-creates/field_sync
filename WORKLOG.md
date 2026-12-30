@@ -27,6 +27,10 @@ flutter run
 
 GitHub requires a pull request for `main` (admins included), blocks force-pushes and deletion, and has squash and rebase merging turned off. The hooks in `.githooks/` also stop commits and pushes to `main` on your machine.
 
+## Automatic checks
+
+`.github/workflows/ci.yml` runs on every pull request to `main` and after each merge: generated code is up to date, formatting, analysis, tests and an Android release build. It uses Flutter 3.50.3; change the version there when you upgrade.
+
 ## Code layout
 
 | Path | Contents |
@@ -63,6 +67,11 @@ The main ones are below; the full list with evidence is in [docs/PROJECT_AUDIT.m
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-30: continuous integration (A9)
+
+- Added the CI workflow described above; iOS is not built yet.
+- Formatted the seven files that had not been formatted. Layout only, no behaviour change.
 
 ### 2026-12-30: "synced today" and History header (A8)
 

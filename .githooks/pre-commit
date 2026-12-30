@@ -1,0 +1,7 @@
+#!/bin/sh
+# Block direct commits on main. Concluding a merge (MERGE_HEAD exists) is allowed.
+if [ "$(git symbolic-ref --quiet --short HEAD)" = "main" ] &&
+   ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+  echo "Blocked: no direct commits on main. Create a branch: git switch -c <type>/<name>" >&2
+  exit 1
+fi

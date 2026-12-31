@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-B1 to B4 are in `main`; B5, B6 and B7 are done. Next is B8 (crash reporting and environments). All still need a check on a device.
+B1 to B4 are in `main`; B5, B6 and B7 are done. B8 is built and set up; it needs a received test crash. All still need a check on a device.
 
 Branches start from `dev`.
 
@@ -29,7 +29,7 @@ Branches start from `dev`.
 | B5 | Authentication | Completed | Branch `feat/auth` here and in `field_sync_api`; server not deployed; not yet on a device |
 | B6 | Sync engine | Completed | Branch `feat/sync` here; server endpoints merged; checked against a local server, not yet on a device |
 | B7 | Release identity | Completed | Branch `feat/app-identity`; signing put off; not yet on a device |
-| B8 | Crash reporting and environments | Pending | Firebase |
+| B8 | Crash reporting and environments | Blocked | Code on `feat/crash-reporting`; Firebase projects set up; needs a received test crash |
 | C1–C7 | Quality tasks | Pending | C3 (data providers out of widgets) was done as part of A4 |
 | D1–D7 | New features | Requires Approval | |
 

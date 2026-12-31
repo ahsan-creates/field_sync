@@ -1,13 +1,24 @@
 import 'package:field_sync/app/router.dart';
 import 'package:field_sync/core/theme/app_theme.dart';
+import 'package:field_sync/shared/application/crash_providers.dart';
 import 'package:field_sync/shared/application/sync_controller.dart';
+import 'package:field_sync/shared/data/services/crash_reporter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  runApp(const ProviderScope(child: FieldSyncApp()));
+  final reporter = await startCrashReporting();
+  reportUnhandledErrors(reporter);
+
+  runApp(
+    ProviderScope(
+      overrides: [crashReporterProvider.overrideWithValue(reporter)],
+      observers: [CrashReportingObserver(reporter)],
+      child: const FieldSyncApp(),
+    ),
+  );
 }
 
 class FieldSyncApp extends ConsumerStatefulWidget {

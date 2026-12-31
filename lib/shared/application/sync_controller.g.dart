@@ -44,7 +44,7 @@ final class SyncControllerProvider
   }
 }
 
-String _$syncControllerHash() => r'a7445e5ecb9546f74df122b415b070f4f5fb680d';
+String _$syncControllerHash() => r'ad230710d2ee68f52028a2676e8faa14038ac6d1';
 
 /// Decides when to sync. Its state is whether a sync is running.
 

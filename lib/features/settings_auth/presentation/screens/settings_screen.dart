@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:field_sync/shared/application/crash_providers.dart';
 import 'package:field_sync/core/config/api_config.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
@@ -104,6 +105,16 @@ class SettingsScreen extends ConsumerWidget {
                       title: 'App Version',
                       trailing: Text(ref.watch(appVersionProvider).value ?? ''),
                     ),
+                    // Only in builds made to check crash reporting.
+                    if (const bool.fromEnvironment('CRASH_TEST'))
+                      SettingsTile(
+                        icon: Icons.bug_report_outlined,
+                        title: 'Send test crash',
+                        subtitle: ref.watch(crashReporterProvider).isEnabled
+                            ? 'Closes the app; reopen it to send'
+                            : 'Crash reporting is not set up in this build',
+                        onTap: () => ref.read(crashReporterProvider).crash(),
+                      ),
                     SettingsTile(
                       icon: Icons.description_outlined,
                       title: 'Legal & Licenses',

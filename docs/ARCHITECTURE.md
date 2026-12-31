@@ -29,6 +29,8 @@ Screen → Riverpod provider → repository interface → Drift database. Sign-i
 
 Sync: `SyncController` decides when to run (new queued item, network change, sign-in, resume, button; backoff from 5 seconds to 5 minutes). `SyncEngine` uploads the queue with photos, downloads changes after a saved cursor, then removes uploaded records older than the retention setting from the phone. The latest edit wins.
 
+Crash reporting: `CrashReporter` sends the type and stack of uncaught errors to Firebase, never messages. The build mode picks the development or production project; without the configuration files nothing is sent.
+
 Swap implementations in `shared/application/repository_providers.dart`. The database is the source of truth; after a write, the provider that made it invalidates the others.
 
 ## Current weaknesses

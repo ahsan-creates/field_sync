@@ -38,8 +38,8 @@
 
 - [x] CI for format, analyze and test (A9)
 - [ ] Release builds are checked by hand before each release (not in CI)
-- [ ] Development and production environments (B8)
-- [ ] Crash reporting and logging (B8)
+- [ ] Development and production environments (B8), built and set up
+- [ ] Crash reporting and logging (B8), built; no report received yet
 - [ ] Analytics, if wanted (no decision yet)
 
 ## Quality

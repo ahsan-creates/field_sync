@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
+import 'package:field_sync/shared/application/crash_providers.dart';
 import 'package:field_sync/shared/application/dashboard_stats_provider.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/photo_providers.dart';
@@ -139,8 +140,9 @@ class SyncController extends _$SyncController {
       return SyncOutcome.unreachable;
     } on SyncCancelled {
       return SyncOutcome.signInNeeded;
-    } on Exception {
+    } on Exception catch (error, stack) {
       // A full disk, for instance. The queue is untouched.
+      unawaited(ref.read(crashReporterProvider).record(error, stack));
       _tryLater();
       return SyncOutcome.someFailed;
     } finally {

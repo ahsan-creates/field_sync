@@ -24,6 +24,28 @@ flutter run --dart-define=API_URL=http://<this computer's IP>:3000
 
 Release builds need `--dart-define=API_URL=https://...`; unencrypted addresses are refused.
 
+## Crash reporting (Firebase)
+
+Debug builds report to the development project and release builds to the production one. Profile builds report nothing on Android and use development on iOS. A build without the files below runs normally and reports nothing.
+
+Set up once, on the free Spark plan:
+
+1. In the [Firebase console](https://console.firebase.google.com) create two projects, such as `fieldsync-dev` and `fieldsync-prod`. Google Analytics is not needed.
+2. In each, add an Android app and an iOS app, both with the ID `com.ahsan.creates.fieldsync`, and download their files. Skip the console's SDK steps; they are done.
+3. Open Crashlytics in each project.
+4. Put the files here (they are not committed):
+
+| File | Development | Production |
+|---|---|---|
+| `google-services.json` | `android/app/src/debug/` | `android/app/src/release/` |
+| `GoogleService-Info.plist` | `ios/firebase/development/` | `ios/firebase/production/` |
+
+Android needs both `google-services.json` files before it reports anything. Release builds then upload symbol files to Firebase, so they need a connection.
+
+To check that reports arrive, run with `--dart-define=CRASH_TEST=true`, close the run, open the app from its icon, tap Settings → Send test crash, and open it again. Crashlytics does not catch crashes while a debugger is attached on iOS.
+
+Reports hold the kind of error, where it happened and device details. Error messages are not sent, so observation text and positions stay on the phone.
+
 ## Git workflow
 
 Work collects on `dev`. `main` receives `dev` only when a planned batch of tasks is complete. Nobody commits or pushes to `main` directly.
@@ -102,6 +124,13 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-31: crash reporting and environments (B8)
+
+- Firebase Crashlytics, with separate development (debug) and production (release) projects. No Flutter flavors.
+- Uncaught errors, failing providers and unexpected sync errors are reported, by type and stack only.
+- Added `firebase_core` and `firebase_crashlytics`, and a "Firebase config" build phase on iOS.
+- Built for Android and iOS without the Firebase files and with made-up ones; without them it starts on an Android emulator. The Firebase projects are set up and Crashlytics starts on an Android emulator. No report has been received yet: that needs a test crash.
 
 ### 2026-12-31: sync in the app (B6)
 

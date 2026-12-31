@@ -81,6 +81,8 @@ lib/firebase_options.dart
 !lib/secrets.example.dart
 
 android/app/google-services.json
+android/app/src/*/google-services.json
+ios/firebase/*/GoogleService-Info.plist
 ios/Runner/GoogleService-Info.plist
 firebase.json.local
 .firebaserc.local

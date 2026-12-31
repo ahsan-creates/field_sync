@@ -2,7 +2,7 @@
 
 FieldSync is a Flutter app for field researchers: record observations, queue them for sync, and browse project history.
 
-**Current state (2026-12-31):** researchers sign in against our own server, projects come from it, and observations are stored on the device. Uploading is not built, so observations stay on the device.
+**Current state (2026-12-31):** researchers sign in against our own server, projects come from it, and observations are stored on the device. They upload to the server, and download to the researcher's other devices. The server is not deployed yet.
 
 ## Getting started
 
@@ -67,7 +67,7 @@ Main libraries: Riverpod (state), go_router (navigation), Freezed and json_seria
 | Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Notification button does nothing |
 | New observation | Form with title, notes, health slider, photo grid | Real GPS position, accuracy and photos (camera or gallery, up to 6) |
 | History | List with search and status filter; entries open a detail screen that can be edited | No delete |
-| Outbox | Upload queue with retry and remove | Uploading is not built (B6) |
+| Outbox and sync | Uploads entries and photos, downloads changes, retries with backoff, Sync now and Force Sync; follows the Wi-Fi only and offline mode settings | Syncs only while the app is open; no background sync |
 | Sign-in | Invite code, password, stays signed in offline, sign-out removes the account's data | Not deployed; works against a development server |
 | Settings | Options are saved; server address; sign out | Options have no effect yet |
 
@@ -93,7 +93,8 @@ and add a test that migrates from the previous version. Never edit a released sc
 
 The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have not been checked on a device.
 
-- **Nothing is uploaded.** Retry and Force Sync only put items back in the queue.
+- **No background sync:** uploads happen while the app is open.
+- "Synced today" counts observations captured today, not uploaded today.
 - **Android backup is on by default,** so observations, positions and photos can be copied to the user's Google account. Backups are limited to 25 MB, so photos could stop the whole backup.
 - **Android may close the app while the camera is open** on a low-memory device. The unsaved form, including that photo, is then lost.
 - A form lost because the app was closed leaves its photo files behind.
@@ -101,6 +102,15 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-31: sync in the app (B6)
+
+- Queued entries and photos upload on their own; changes from the researcher's other devices download. The latest edit wins.
+- Follows the Wi-Fi only and offline mode settings; Sync now and Force Sync say why nothing happened.
+- A refused entry is marked failed with the reason. Connection problems keep it queued and retry after 5 seconds, doubling to 5 minutes.
+- Data retention now works: uploaded records older than the limit are removed from the phone, never unsent ones.
+- Database version 3 adds the edit time. Added `connectivity_plus`. Photos must be JPEG or PNG; title and text lengths are limited to what the server accepts.
+- Tested with a fake server, and two simulated phones synced through a local copy of the real server. Android and iOS build. Not yet tried on a device.
 
 ### 2026-12-31: sign-in in the app (B5)
 

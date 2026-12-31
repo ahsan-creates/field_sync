@@ -47,6 +47,7 @@ class Observations extends Table {
   TextColumn get photos => text().map(const StringListConverter())();
   RealColumn get specimenHealth => real()();
   RealColumn get accuracy => real().nullable()();
+  DateTimeColumn get editedAt => dateTime().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -86,7 +87,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump on every schema change, and add a step to [migration].
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   /// Removes everything, including settings.
   Future<void> clear() {
@@ -112,6 +113,12 @@ class AppDatabase extends _$AppDatabase {
             schema.observations,
             newColumns: [schema.observations.accuracy],
           ),
+        );
+      },
+      from2To3: (migrator, schema) async {
+        await migrator.addColumn(
+          schema.observations,
+          schema.observations.editedAt,
         );
       },
     ),

@@ -12,6 +12,10 @@ abstract class SettingsRepository {
   /// Whose data is on this device. Null before anyone has signed in.
   Future<String?> getOwnerId();
   Future<void> saveOwnerId(String id);
+
+  /// The last server change that has been downloaded.
+  Future<int> getSyncCursor();
+  Future<void> saveSyncCursor(int cursor);
 }
 
 class DriftSettingsRepository implements SettingsRepository {
@@ -20,6 +24,7 @@ class DriftSettingsRepository implements SettingsRepository {
   static const String _settingsKey = 'settings';
   static const String _projectKey = 'selected_project_id';
   static const String _ownerKey = 'owner_user_id';
+  static const String _cursorKey = 'sync_cursor';
 
   final AppDatabase _database;
 
@@ -45,6 +50,13 @@ class DriftSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> saveOwnerId(String id) => _write(_ownerKey, id);
+
+  @override
+  Future<int> getSyncCursor() async =>
+      int.tryParse(await _read(_cursorKey) ?? '') ?? 0;
+
+  @override
+  Future<void> saveSyncCursor(int cursor) => _write(_cursorKey, '$cursor');
 
   Future<String?> _read(String key) async {
     final query = _database.select(_database.preferences)

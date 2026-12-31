@@ -512,6 +512,17 @@ class $ObservationsTable extends Observations
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _editedAtMeta = const VerificationMeta(
+    'editedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> editedAt = GeneratedColumn<DateTime>(
+    'edited_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -527,6 +538,7 @@ class $ObservationsTable extends Observations
     photos,
     specimenHealth,
     accuracy,
+    editedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -622,6 +634,12 @@ class $ObservationsTable extends Observations
         accuracy.isAcceptableOrUnknown(data['accuracy']!, _accuracyMeta),
       );
     }
+    if (data.containsKey('edited_at')) {
+      context.handle(
+        _editedAtMeta,
+        editedAt.isAcceptableOrUnknown(data['edited_at']!, _editedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -687,6 +705,10 @@ class $ObservationsTable extends Observations
         DriftSqlType.double,
         data['${effectivePrefix}accuracy'],
       ),
+      editedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}edited_at'],
+      ),
     );
   }
 
@@ -717,6 +739,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
   final List<String> photos;
   final double specimenHealth;
   final double? accuracy;
+  final DateTime? editedAt;
   const ObservationRow({
     required this.id,
     required this.projectId,
@@ -731,6 +754,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     required this.photos,
     required this.specimenHealth,
     this.accuracy,
+    this.editedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -762,6 +786,9 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     if (!nullToAbsent || accuracy != null) {
       map['accuracy'] = Variable<double>(accuracy);
     }
+    if (!nullToAbsent || editedAt != null) {
+      map['edited_at'] = Variable<DateTime>(editedAt);
+    }
     return map;
   }
 
@@ -786,6 +813,9 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       accuracy: accuracy == null && nullToAbsent
           ? const Value.absent()
           : Value(accuracy),
+      editedAt: editedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(editedAt),
     );
   }
 
@@ -810,6 +840,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       photos: serializer.fromJson<List<String>>(json['photos']),
       specimenHealth: serializer.fromJson<double>(json['specimenHealth']),
       accuracy: serializer.fromJson<double?>(json['accuracy']),
+      editedAt: serializer.fromJson<DateTime?>(json['editedAt']),
     );
   }
   @override
@@ -831,6 +862,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
       'photos': serializer.toJson<List<String>>(photos),
       'specimenHealth': serializer.toJson<double>(specimenHealth),
       'accuracy': serializer.toJson<double?>(accuracy),
+      'editedAt': serializer.toJson<DateTime?>(editedAt),
     };
   }
 
@@ -848,6 +880,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     List<String>? photos,
     double? specimenHealth,
     Value<double?> accuracy = const Value.absent(),
+    Value<DateTime?> editedAt = const Value.absent(),
   }) => ObservationRow(
     id: id ?? this.id,
     projectId: projectId ?? this.projectId,
@@ -862,6 +895,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     photos: photos ?? this.photos,
     specimenHealth: specimenHealth ?? this.specimenHealth,
     accuracy: accuracy.present ? accuracy.value : this.accuracy,
+    editedAt: editedAt.present ? editedAt.value : this.editedAt,
   );
   ObservationRow copyWithCompanion(ObservationsCompanion data) {
     return ObservationRow(
@@ -880,6 +914,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
           ? data.specimenHealth.value
           : this.specimenHealth,
       accuracy: data.accuracy.present ? data.accuracy.value : this.accuracy,
+      editedAt: data.editedAt.present ? data.editedAt.value : this.editedAt,
     );
   }
 
@@ -898,7 +933,8 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
           ..write('notes: $notes, ')
           ..write('photos: $photos, ')
           ..write('specimenHealth: $specimenHealth, ')
-          ..write('accuracy: $accuracy')
+          ..write('accuracy: $accuracy, ')
+          ..write('editedAt: $editedAt')
           ..write(')'))
         .toString();
   }
@@ -918,6 +954,7 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
     photos,
     specimenHealth,
     accuracy,
+    editedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -935,7 +972,8 @@ class ObservationRow extends DataClass implements Insertable<ObservationRow> {
           other.notes == this.notes &&
           other.photos == this.photos &&
           other.specimenHealth == this.specimenHealth &&
-          other.accuracy == this.accuracy);
+          other.accuracy == this.accuracy &&
+          other.editedAt == this.editedAt);
 }
 
 class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
@@ -952,6 +990,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
   final Value<List<String>> photos;
   final Value<double> specimenHealth;
   final Value<double?> accuracy;
+  final Value<DateTime?> editedAt;
   final Value<int> rowid;
   const ObservationsCompanion({
     this.id = const Value.absent(),
@@ -967,6 +1006,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     this.photos = const Value.absent(),
     this.specimenHealth = const Value.absent(),
     this.accuracy = const Value.absent(),
+    this.editedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ObservationsCompanion.insert({
@@ -983,6 +1023,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     required List<String> photos,
     required double specimenHealth,
     this.accuracy = const Value.absent(),
+    this.editedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        projectId = Value(projectId),
@@ -1008,6 +1049,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     Expression<String>? photos,
     Expression<double>? specimenHealth,
     Expression<double>? accuracy,
+    Expression<DateTime>? editedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1024,6 +1066,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
       if (photos != null) 'photos': photos,
       if (specimenHealth != null) 'specimen_health': specimenHealth,
       if (accuracy != null) 'accuracy': accuracy,
+      if (editedAt != null) 'edited_at': editedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1042,6 +1085,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     Value<List<String>>? photos,
     Value<double>? specimenHealth,
     Value<double?>? accuracy,
+    Value<DateTime?>? editedAt,
     Value<int>? rowid,
   }) {
     return ObservationsCompanion(
@@ -1058,6 +1102,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
       photos: photos ?? this.photos,
       specimenHealth: specimenHealth ?? this.specimenHealth,
       accuracy: accuracy ?? this.accuracy,
+      editedAt: editedAt ?? this.editedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1108,6 +1153,9 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
     if (accuracy.present) {
       map['accuracy'] = Variable<double>(accuracy.value);
     }
+    if (editedAt.present) {
+      map['edited_at'] = Variable<DateTime>(editedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1130,6 +1178,7 @@ class ObservationsCompanion extends UpdateCompanion<ObservationRow> {
           ..write('photos: $photos, ')
           ..write('specimenHealth: $specimenHealth, ')
           ..write('accuracy: $accuracy, ')
+          ..write('editedAt: $editedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2071,6 +2120,7 @@ typedef $$ObservationsTableCreateCompanionBuilder =
       required List<String> photos,
       required double specimenHealth,
       Value<double?> accuracy,
+      Value<DateTime?> editedAt,
       Value<int> rowid,
     });
 typedef $$ObservationsTableUpdateCompanionBuilder =
@@ -2088,6 +2138,7 @@ typedef $$ObservationsTableUpdateCompanionBuilder =
       Value<List<String>> photos,
       Value<double> specimenHealth,
       Value<double?> accuracy,
+      Value<DateTime?> editedAt,
       Value<int> rowid,
     });
 
@@ -2166,6 +2217,11 @@ class $$ObservationsTableFilterComposer
     column: $table.accuracy,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<DateTime> get editedAt => $composableBuilder(
+    column: $table.editedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ObservationsTableOrderingComposer
@@ -2241,6 +2297,11 @@ class $$ObservationsTableOrderingComposer
     column: $table.accuracy,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get editedAt => $composableBuilder(
+    column: $table.editedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ObservationsTableAnnotationComposer
@@ -2292,6 +2353,9 @@ class $$ObservationsTableAnnotationComposer
 
   GeneratedColumn<double> get accuracy =>
       $composableBuilder(column: $table.accuracy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get editedAt =>
+      $composableBuilder(column: $table.editedAt, builder: (column) => column);
 }
 
 class $$ObservationsTableTableManager
@@ -2338,6 +2402,7 @@ class $$ObservationsTableTableManager
                 Value<List<String>> photos = const Value.absent(),
                 Value<double> specimenHealth = const Value.absent(),
                 Value<double?> accuracy = const Value.absent(),
+                Value<DateTime?> editedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ObservationsCompanion(
                 id: id,
@@ -2353,6 +2418,7 @@ class $$ObservationsTableTableManager
                 photos: photos,
                 specimenHealth: specimenHealth,
                 accuracy: accuracy,
+                editedAt: editedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2370,6 +2436,7 @@ class $$ObservationsTableTableManager
                 required List<String> photos,
                 required double specimenHealth,
                 Value<double?> accuracy = const Value.absent(),
+                Value<DateTime?> editedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ObservationsCompanion.insert(
                 id: id,
@@ -2385,6 +2452,7 @@ class $$ObservationsTableTableManager
                 photos: photos,
                 specimenHealth: specimenHealth,
                 accuracy: accuracy,
+                editedAt: editedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

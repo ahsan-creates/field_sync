@@ -17,6 +17,78 @@ class FakeServer implements HttpClientAdapter {
   String? _accessToken;
   int _issued = 0;
 
+  /// Stored observations by ID, as sent, and the photo files received.
+  final Map<String, Map<String, Object?>> observations = {};
+  final Map<String, Uint8List> photos = {};
+
+  /// Refuses any upload, with this code.
+  String? rejectsUploads;
+
+  int _changes = 0;
+
+  /// An observation saved by another device.
+  void put(String id, Map<String, Object?> body) =>
+      observations[id] = {...body, 'id': id, 'change': ++_changes};
+
+  Map<String, Object?> _view(Map<String, Object?> stored) => {
+    ...stored,
+    'uploadedPhotos': [
+      for (final name in stored['photos']! as List)
+        if (photos.containsKey('${stored['id']}/$name')) name,
+    ],
+  }..remove('change');
+
+  ResponseBody? _sync(RequestOptions options, Uint8List? bytes) {
+    final parts = options.path.split('?').first.split('/');
+    if (parts[1] != 'observations') return null;
+
+    // /observations
+    if (parts.length == 2) {
+      final after = int.parse(
+        Uri.parse(options.path).queryParameters['after']!,
+      );
+      final changed =
+          observations.values
+              .where((o) => (o['change']! as int) > after)
+              .toList()
+            ..sort((a, b) => (a['change']! as int) - (b['change']! as int));
+      return _json(200, {
+        'observations': [for (final o in changed) _view(o)],
+        'next': changed.isEmpty ? after : changed.last['change'],
+        'hasMore': false,
+      });
+    }
+
+    final id = parts[2];
+    // /observations/{id}/photos/{name}
+    if (parts.length == 5) {
+      final key = '$id/${parts[4]}';
+      if (options.method == 'PUT') {
+        photos[key] = bytes!;
+        return ResponseBody.fromString('', 204);
+      }
+      final data = photos[key];
+      return data == null
+          ? _error(404, 'not_found')
+          : ResponseBody.fromBytes(data, 200);
+    }
+
+    final rejection = rejectsUploads;
+    if (rejection != null) return _error(422, rejection);
+    final body = options.data as Map<String, Object?>;
+    final stored = observations[id];
+    final applied =
+        stored == null ||
+        DateTime.parse(
+          body['editedAt']! as String,
+        ).isAfter(DateTime.parse(stored['editedAt']! as String));
+    if (applied) put(id, body);
+    return _json(200, {
+      'applied': applied,
+      'observation': _view(observations[id]!),
+    });
+  }
+
   int count(String path) => requests.where((r) => r == path).length;
 
   /// As if 15 minutes had passed.
@@ -35,7 +107,14 @@ class FakeServer implements HttpClientAdapter {
         reason: 'offline',
       );
     }
-    final body = options.data as Map<String, Object?>?;
+    final isFile = options.method == 'PUT' && options.path.contains('/photos/');
+    final bytes = isFile && requestStream != null
+        ? Uint8List.fromList(
+            await requestStream.expand((chunk) => chunk).toList(),
+          )
+        : null;
+    final data = options.data;
+    final body = data is Map<String, Object?> ? data : null;
     final signedIn =
         _accessToken != null &&
         options.headers['authorization'] == 'Bearer $_accessToken';
@@ -53,6 +132,8 @@ class FakeServer implements HttpClientAdapter {
         return rejectsRefresh ? _error(401, 'invalid_session') : _tokens();
     }
     if (!signedIn) return _error(401, 'invalid_session');
+    final synced = _sync(options, bytes);
+    if (synced != null) return synced;
     return switch (options.path) {
       '/auth/logout' => ResponseBody.fromString('', 204),
       '/me' => _json(200, {

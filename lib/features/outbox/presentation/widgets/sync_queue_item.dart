@@ -4,9 +4,11 @@ import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SyncQueueItem extends StatelessWidget {
+class SyncQueueItem extends ConsumerWidget {
   const SyncQueueItem({
     super.key,
     required this.item,
@@ -19,7 +21,14 @@ class SyncQueueItem extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final title = ref
+        .watch(observationsProvider)
+        .value
+        ?.where((o) => o.id == item.recordId)
+        .firstOrNull
+        ?.title;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: AppCard(
@@ -30,33 +39,36 @@ class SyncQueueItem extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    _getTypeIcon(item.type),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.type.name.toUpperCase(),
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.5,
-                                color: AppColors.textSecondary,
-                              ),
+                Expanded(
+                  child: Row(
+                    children: [
+                      _getTypeIcon(item.type),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.type.name.toUpperCase(),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                    color: AppColors.textSecondary,
+                                  ),
+                            ),
+                            Text(
+                              title ?? 'Record: ${item.recordId}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                          ],
                         ),
-                        Text(
-                          'Record: ${item.recordId}',
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(
-                                fontFamily: 'monospace',
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
                 StatusBadge(type: _mapStatus(item.status)),
               ],

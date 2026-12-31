@@ -85,11 +85,11 @@ void main() {
 
   test('a new database matches the recorded schema', () async {
     final verifier = SchemaVerifier(GeneratedHelper());
-    final connection = await verifier.startAt(2);
+    final connection = await verifier.startAt(3);
     final database = AppDatabase(connection);
     addTearDown(database.close);
 
-    await verifier.migrateAndValidate(database, 2);
+    await verifier.migrateAndValidate(database, 3);
   });
 
   test('upgrading from version 1 keeps the data', () async {
@@ -105,7 +105,7 @@ void main() {
     final database = AppDatabase(schema.newConnection());
     addTearDown(database.close);
 
-    await verifier.migrateAndValidate(database, 2);
+    await verifier.migrateAndValidate(database, 3);
 
     final observations = await DriftObservationRepository(
       database,
@@ -115,6 +115,26 @@ void main() {
     expect(old.latitude, -3.1);
     expect(old.longitude, -60.0);
     expect(old.accuracy, isNull);
+    expect(old.editedAt, isNull);
+  });
+
+  test('upgrading from version 2 keeps the data', () async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final schema = await verifier.schemaAt(2);
+    schema.rawDatabase.execute(
+      'INSERT INTO observations (id, project_id, title, summary, timestamp, '
+      'status, weather, notes, photos, specimen_health) '
+      "VALUES ('old', 'p1', 'Kept', 'Text', '2026-05-04T03:02:01.000Z', "
+      "'pending', '', '', '[]', 0.5)",
+    );
+    final database = AppDatabase(schema.newConnection());
+    addTearDown(database.close);
+
+    await verifier.migrateAndValidate(database, 3);
+
+    final repository = DriftObservationRepository(database);
+    expect((await repository.getObservations()).single.title, 'Kept');
   });
 
   test('an observation without a position stays without one', () async {

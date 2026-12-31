@@ -17,7 +17,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle(const Duration(seconds: 1));
-    expect(find.text('Record: o2'), findsOneWidget);
+    expect(find.text('Soil pH Measurement'), findsOneWidget);
 
     await tester.tap(find.text('Discard').first);
     await tester.pumpAndSettle();
@@ -27,8 +27,8 @@ void main() {
 
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('Record: o2'), findsNothing);
-    expect(find.text('Record: o3'), findsOneWidget);
+    expect(find.text('Soil pH Measurement'), findsNothing);
+    expect(find.text('Ice Core Breakdown'), findsOneWidget);
   });
 
   testWidgets('keeping an item leaves it in the list', (tester) async {
@@ -46,6 +46,6 @@ void main() {
     await tester.tap(find.text('Keep'));
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
-    expect(find.text('Record: o2'), findsOneWidget);
+    expect(find.text('Soil pH Measurement'), findsOneWidget);
   });
 }

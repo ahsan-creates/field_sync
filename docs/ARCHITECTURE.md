@@ -27,13 +27,15 @@ Flutter 3.47 or newer (checked with 3.50.3), Riverpod with code generation, go_r
 
 Screen → Riverpod provider → repository interface → Drift database. Sign-in and projects go through `ApiClient`, which renews tokens and keeps projects in the database for offline use. The server is in the `field_sync_api` repository.
 
+Sync: `SyncController` decides when to run (new queued item, network change, sign-in, resume, button; backoff from 5 seconds to 5 minutes). `SyncEngine` uploads the queue with photos, downloads changes after a saved cursor, then removes uploaded records older than the retention setting from the phone. The latest edit wins.
+
 Swap implementations in `shared/application/repository_providers.dart`. The database is the source of truth; after a write, the provider that made it invalidates the others.
 
 ## Current weaknesses
 
 - `dashboard_screen.dart` calls the project repository directly.
 - Screens reload after writes instead of watching database queries, so a new writer must remember to invalidate.
-- There is no sync engine: the queue is stored but never sent.
+- Sync runs only while the app is open.
 
 ## Decisions
 

@@ -39,7 +39,7 @@ final class AuthSessionProvider
   AuthSession create() => AuthSession();
 }
 
-String _$authSessionHash() => r'60c03ff1d9be6ab8be7078915b60189be62689e2';
+String _$authSessionHash() => r'1d40be8fd75b99980d174314d5c135ce4739ba1d';
 
 /// Who is signed in on this device, or null. `isAuthenticated` is false when
 /// the server wants the password again; the app stays usable meanwhile.

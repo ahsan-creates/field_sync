@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:field_sync/shared/data/services/session_store.dart';
@@ -37,6 +39,9 @@ class ApiClient {
 
   static const Duration _timeout = Duration(seconds: 15);
 
+  /// A photo takes far longer than a few fields on a weak connection.
+  static const Duration _fileTimeout = Duration(minutes: 2);
+
   final String _baseUrl;
   final Dio _dio;
   final SessionStore store;
@@ -58,11 +63,36 @@ class ApiClient {
 
   Future<Object?> post(String path) => _authorized('POST', path);
 
-  Future<Object?> _authorized(String method, String path) async {
+  Future<Object?> put(String path, Map<String, Object?> body) =>
+      _authorized('PUT', path, body: body);
+
+  Future<void> putFile(String path, Uint8List bytes, String contentType) =>
+      _authorized('PUT', path, body: bytes, contentType: contentType);
+
+  Future<Uint8List> getFile(String path) async =>
+      (await _authorized('GET', path, responseType: ResponseType.bytes))!
+          as Uint8List;
+
+  Future<Object?> _authorized(
+    String method,
+    String path, {
+    Object? body,
+    String? contentType,
+    ResponseType? responseType,
+  }) async {
+    Future<Object?> send() => _send(
+      method,
+      path,
+      body: body,
+      token: _accessToken,
+      contentType: contentType,
+      responseType: responseType,
+    );
+
     if (_accessToken == null) await _refresh();
     final used = _accessToken;
     try {
-      return await _send(method, path, token: used);
+      return await send();
     } on ApiFailure catch (failure) {
       if (failure.code != ApiFailure.invalidSession) rethrow;
       // Another request may have renewed the token meanwhile.
@@ -70,7 +100,7 @@ class ApiClient {
         _accessToken = null;
         await _refresh();
       }
-      return _send(method, path, token: _accessToken);
+      return send();
     }
   }
 
@@ -118,25 +148,46 @@ class ApiClient {
   Future<Object?> _send(
     String method,
     String path, {
-    Map<String, Object?>? body,
+    Object? body,
     String? token,
+    String? contentType,
+    ResponseType? responseType,
   }) async {
     if (_baseUrl.isEmpty) throw const ApiFailure(ApiFailure.notConfigured);
     try {
+      final file = body is Uint8List ? body : null;
       final response = await _dio.request<Object?>(
         path,
-        data: body,
+        // A new stream each time, so that a request can be repeated.
+        data: file == null ? body : Stream<List<int>>.value(file),
         options: Options(
           method: method,
-          headers: {if (token != null) 'authorization': 'Bearer $token'},
+          contentType: contentType,
+          responseType: responseType,
+          sendTimeout: file == null ? null : _fileTimeout,
+          receiveTimeout: responseType == null ? null : _fileTimeout,
+          headers: {
+            if (token != null) 'authorization': 'Bearer $token',
+            if (file != null) Headers.contentLengthHeader: file.length,
+          },
         ),
       );
       return response.data;
     } on DioException catch (error) {
-      final data = error.response?.data;
+      var data = error.response?.data;
+      // An error to a file request arrives as bytes too.
+      if (data is List<int>) data = _decoded(data);
       final code = data is Map ? data['code'] : null;
       // Anything without a code did not come from the server's own handling.
       throw ApiFailure(code is String ? code : ApiFailure.unreachable);
+    }
+  }
+
+  Object? _decoded(List<int> bytes) {
+    try {
+      return jsonDecode(utf8.decode(bytes));
+    } on FormatException {
+      return null;
     }
   }
 

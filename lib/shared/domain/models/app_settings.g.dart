@@ -14,7 +14,6 @@ _AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => _AppSettings(
       ThemeMode.light,
   enableNotifications: json['enableNotifications'] as bool? ?? true,
   retentionDays: (json['retentionDays'] as num?)?.toInt() ?? 30,
-  biometricLock: json['biometricLock'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$AppSettingsToJson(_AppSettings instance) =>
@@ -24,7 +23,6 @@ Map<String, dynamic> _$AppSettingsToJson(_AppSettings instance) =>
       'themeMode': _$ThemeModeEnumMap[instance.themeMode]!,
       'enableNotifications': instance.enableNotifications,
       'retentionDays': instance.retentionDays,
-      'biometricLock': instance.biometricLock,
     };
 
 const _$ThemeModeEnumMap = {

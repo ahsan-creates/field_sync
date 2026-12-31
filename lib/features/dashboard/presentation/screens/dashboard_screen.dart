@@ -5,6 +5,9 @@ import 'package:field_sync/features/dashboard/presentation/widgets/recent_activi
 import 'package:field_sync/features/dashboard/presentation/widgets/sync_health_card.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/dashboard_stats_provider.dart';
+import 'package:field_sync/shared/application/projects_provider.dart';
+import 'package:field_sync/shared/domain/models/api_failure.dart';
+import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
@@ -45,7 +48,14 @@ class DashboardScreen extends ConsumerWidget {
           onRefresh: () async {
             ref.invalidate(dashboardStatsProvider);
             ref.invalidate(activeProjectProvider);
-            // invalidate others if needed
+            final messenger = ScaffoldMessenger.of(context);
+            try {
+              await ref.read(projectsProvider.notifier).refresh();
+            } on ApiFailure {
+              messenger.showSnackBar(
+                const SnackBar(content: Text('Could not reach the server.')),
+              );
+            }
           },
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -64,7 +74,13 @@ class DashboardScreen extends ConsumerWidget {
                               syncStatus: _syncStatus(observations, project.id),
                               onSwitch: () => _showProjectPicker(context, ref),
                             )
-                          : const SizedBox.shrink(),
+                          : const AppCard(
+                              padding: EdgeInsets.all(AppSpacing.md),
+                              child: Text(
+                                'No projects yet. Ask to be added to one, '
+                                'then pull down to refresh.',
+                              ),
+                            ),
                       loading: () => const _ShimmerPlaceholder(height: 140),
                       error: (_, _) => const SizedBox.shrink(),
                     ),
@@ -205,7 +221,7 @@ class DashboardScreen extends ConsumerWidget {
                       SizedBox(width: 16),
                       Expanded(
                         child: Text(
-                          'No server is connected yet. Items stay in the outbox.',
+                          'Uploading is not built yet. Items stay in the outbox.',
                         ),
                       ),
                     ],

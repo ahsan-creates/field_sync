@@ -26,6 +26,8 @@ abstract class PhotoStore {
 
   Future<void> delete(String name);
 
+  Future<void> deleteAll();
+
   Future<Directory> directory();
 }
 
@@ -88,6 +90,12 @@ class DevicePhotoStore implements PhotoStore {
     } on FileSystemException {
       // Already gone, or cannot be removed: nothing the user can do about it.
     }
+  }
+
+  @override
+  Future<void> deleteAll() async {
+    final folder = await directory();
+    await folder.delete(recursive: true);
   }
 
   String _extensionOf(String path) {

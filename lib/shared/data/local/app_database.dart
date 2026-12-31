@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:field_sync/shared/data/local/sample_data.dart';
 import 'package:field_sync/shared/data/local/schema_versions.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/domain/models/project.dart';
@@ -79,18 +78,30 @@ class Preferences extends Table {
 
 @DriftDatabase(tables: [Projects, Observations, SyncItems, Preferences])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
+  AppDatabase([QueryExecutor? executor, this.seed])
     : super(executor ?? driftDatabase(name: 'field_sync'));
+
+  /// Fills a newly created database. Only tests use it.
+  final Future<void> Function(AppDatabase database)? seed;
 
   /// Bump on every schema change, and add a step to [migration].
   @override
   int get schemaVersion => 2;
 
+  /// Removes everything, including settings.
+  Future<void> clear() {
+    return transaction(() async {
+      for (final table in allTables) {
+        await delete(table).go();
+      }
+    });
+  }
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
-      await insertSampleData(this);
+      await seed?.call(this);
     },
     onUpgrade: stepByStep(
       // Adds accuracy and lets an observation have no position. Rebuilding the

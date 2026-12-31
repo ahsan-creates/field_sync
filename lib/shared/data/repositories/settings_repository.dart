@@ -8,6 +8,10 @@ abstract class SettingsRepository {
   Future<void> saveSettings(AppSettings settings);
   Future<String?> getSelectedProjectId();
   Future<void> saveSelectedProjectId(String id);
+
+  /// Whose data is on this device. Null before anyone has signed in.
+  Future<String?> getOwnerId();
+  Future<void> saveOwnerId(String id);
 }
 
 class DriftSettingsRepository implements SettingsRepository {
@@ -15,6 +19,7 @@ class DriftSettingsRepository implements SettingsRepository {
 
   static const String _settingsKey = 'settings';
   static const String _projectKey = 'selected_project_id';
+  static const String _ownerKey = 'owner_user_id';
 
   final AppDatabase _database;
 
@@ -34,6 +39,12 @@ class DriftSettingsRepository implements SettingsRepository {
 
   @override
   Future<void> saveSelectedProjectId(String id) => _write(_projectKey, id);
+
+  @override
+  Future<String?> getOwnerId() => _read(_ownerKey);
+
+  @override
+  Future<void> saveOwnerId(String id) => _write(_ownerKey, id);
 
   Future<String?> _read(String key) async {
     final query = _database.select(_database.preferences)

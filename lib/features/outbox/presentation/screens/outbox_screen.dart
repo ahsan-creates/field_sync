@@ -13,7 +13,7 @@ class OutboxScreen extends ConsumerWidget {
   const OutboxScreen({super.key});
 
   static const String _requeuedMessage =
-      'Queued again. Nothing uploads until a server is connected.';
+      'Queued again. Uploading is not built yet.';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

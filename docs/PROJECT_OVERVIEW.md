@@ -2,7 +2,7 @@
 
 FieldSync is a Flutter app for field researchers: record observations offline, with GPS position and photos, sync them later, and browse project history.
 
-**Stage (2026-12-31):** data is stored on the device. No backend or real sign-in. Not ready for production.
+**Stage (2026-12-31):** real sign-in and projects; observations stay on the device until sync is built. Not ready for production.
 
 ## Where to start
 

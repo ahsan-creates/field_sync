@@ -13,6 +13,7 @@ import 'package:field_sync/shared/domain/models/sync_item.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../drift/generated/schema.dart';
+import '../../support/sample_data.dart';
 import '../../support/test_database.dart';
 
 final _observation = Observation(
@@ -41,7 +42,7 @@ void main() {
     final folder = await Directory.systemTemp.createTemp('field_sync_test');
     addTearDown(() => folder.delete(recursive: true));
     final file = File('${folder.path}/db.sqlite');
-    AppDatabase open() => AppDatabase(NativeDatabase(file));
+    AppDatabase open() => AppDatabase(NativeDatabase(file), insertSampleData);
     const settings = AppSettings(isOfflineMode: true, retentionDays: 90);
 
     final first = open();

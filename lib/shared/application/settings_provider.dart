@@ -24,9 +24,6 @@ class Settings extends _$Settings {
   Future<void> toggleNotifications(bool value) =>
       _save((settings) => settings.copyWith(enableNotifications: value));
 
-  Future<void> toggleBiometricLock(bool value) =>
-      _save((settings) => settings.copyWith(biometricLock: value));
-
   Future<void> setRetentionDays(int value) =>
       _save((settings) => settings.copyWith(retentionDays: value));
 

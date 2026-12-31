@@ -19,9 +19,13 @@ import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/form_section.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/gps_sensor_card.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/photo_grid.dart';
+import 'package:field_sync/shared/widgets/recorded_position.dart';
 
+/// Records a new observation, or edits the one with [observationId].
 class ObservationFormScreen extends ConsumerStatefulWidget {
-  const ObservationFormScreen({super.key});
+  const ObservationFormScreen({super.key, this.observationId});
+
+  final String? observationId;
 
   @override
   ConsumerState<ObservationFormScreen> createState() =>
@@ -34,9 +38,17 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _summaryController = TextEditingController();
   bool _isSubmitting = false;
-  bool _hasDraft = false;
   bool _isAddingPhoto = false;
-  double? _initialHealth;
+
+  /// The draft as it was when the form opened. Null until there is one.
+  Observation? _initial;
+
+  bool get _isEditing => widget.observationId != null;
+
+  /// Photos the saved observation refers to; their files must outlive the form
+  /// unless a change that removes them is saved.
+  List<String> get _savedPhotos =>
+      _isEditing ? _initial?.photos ?? const [] : const [];
 
   @override
   void initState() {
@@ -45,19 +57,35 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _startDraft());
   }
 
-  /// Creates the draft as soon as there is a project to attach it to, which
+  /// Creates the draft as soon as there is something to make it from, which
   /// may be after the form has opened.
   void _startDraft() {
     if (!mounted) return;
+    final draft = ref.read(observationDraftProvider.notifier);
+
+    if (_isEditing) {
+      ref.listenManual(observationsProvider, (_, next) {
+        final observation = _find(next.value);
+        if (observation == null || _initial != null) return;
+        draft.load(observation);
+        _titleController.text = observation.title;
+        _summaryController.text = observation.summary;
+        _initial = observation;
+      }, fireImmediately: true);
+      return;
+    }
+
     ref.listenManual(activeProjectProvider, (_, next) {
       final project = next.value;
       // Only once: a later project change must not wipe what was typed.
-      if (project == null || _hasDraft) return;
-      _hasDraft = true;
-      ref.read(observationDraftProvider.notifier).init(project.id);
-      _initialHealth = ref.read(observationDraftProvider)?.specimenHealth;
+      if (project == null || _initial != null) return;
+      draft.init(project.id);
+      _initial = ref.read(observationDraftProvider);
     }, fireImmediately: true);
   }
+
+  Observation? _find(List<Observation>? observations) =>
+      observations?.where((o) => o.id == widget.observationId).firstOrNull;
 
   @override
   void dispose() {
@@ -69,7 +97,9 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   @override
   Widget build(BuildContext context) {
     final draft = ref.watch(observationDraftProvider);
-    if (draft == null) return _buildWaiting(context);
+    if (draft == null) {
+      return _isEditing ? _buildWaitingToEdit(context) : _buildWaiting(context);
+    }
 
     // Leaving is blocked while saving, so the outcome is always reported, and
     // when there is input, so that it is not lost by accident.
@@ -82,23 +112,21 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     );
   }
 
-  bool _hasInput(Observation draft) =>
-      draft.title.trim().isNotEmpty ||
-      draft.summary.trim().isNotEmpty ||
-      draft.photos.isNotEmpty ||
-      draft.specimenHealth != _initialHealth;
+  bool _hasInput(Observation draft) => _initial != null && draft != _initial;
 
   Future<void> _confirmLeave() async {
     final confirmed = await confirmDiscard(
       context,
-      title: 'Discard observation?',
-      message: 'What you entered will be lost.',
+      title: _isEditing ? 'Discard changes?' : 'Discard observation?',
+      message: _isEditing
+          ? 'The observation will stay as it was.'
+          : 'What you entered will be lost.',
     );
     if (!confirmed || !mounted) return;
 
     final store = ref.read(photoStoreProvider);
     for (final name in ref.read(observationDraftProvider)?.photos ?? const []) {
-      unawaited(store.delete(name));
+      if (!_savedPhotos.contains(name)) unawaited(store.delete(name));
     }
     // Popping directly is not blocked by the PopScope.
     context.pop();
@@ -159,7 +187,9 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
   void _removePhoto(String name) {
     ref.read(observationDraftProvider.notifier).removePhoto(name);
-    unawaited(ref.read(photoStoreProvider).delete(name));
+    if (!_savedPhotos.contains(name)) {
+      unawaited(ref.read(photoStoreProvider).delete(name));
+    }
   }
 
   /// Shown until the draft exists. Always offers a way back.
@@ -181,14 +211,41 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       body = const LoadingView(message: 'Loading your project...');
     }
 
+    return _buildWaitingScaffold(context, body);
+  }
+
+  Widget _buildWaitingToEdit(BuildContext context) {
+    final observations = ref.watch(observationsProvider);
+
+    final Widget body;
+    if (observations.hasError && !observations.hasValue) {
+      body = ErrorView(
+        message: 'Could not load this observation.',
+        onRetry: () => ref.invalidate(observationsProvider),
+      );
+    } else if (observations.hasValue && _find(observations.value) == null) {
+      body = const EmptyStateView(
+        title: 'Not found',
+        message: 'This observation is no longer on the device.',
+      );
+    } else {
+      body = const LoadingView();
+    }
+    return _buildWaitingScaffold(context, body);
+  }
+
+  String get _screenTitle =>
+      _isEditing ? 'Edit Observation' : 'Capture Observation';
+
+  Widget _buildWaitingScaffold(BuildContext context, Widget body) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Capture Observation'),
+        title: Text(_screenTitle),
         actions: [
           IconButton(
-            icon: const Icon(Icons.close),
             tooltip: 'Close',
+            icon: const Icon(Icons.close),
             onPressed: () => _handleCancel(context),
           ),
         ],
@@ -201,7 +258,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Capture Observation'),
+        title: Text(_screenTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
@@ -218,12 +275,18 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
             children: [
               FormSection(
                 title: 'Location & Timing',
-                child: GPSSensorCard(
-                  location: ref.watch(currentLocationProvider),
-                  onRefresh: () => ref.invalidate(currentLocationProvider),
-                  onOpenSettings: (reason) =>
-                      ref.read(locationServiceProvider).openSettings(reason),
-                ),
+                // An edit keeps where the observation was made, so the
+                // position is not read again.
+                child: _isEditing
+                    ? RecordedPosition(observation: draft)
+                    : GPSSensorCard(
+                        location: ref.watch(currentLocationProvider),
+                        onRefresh: () =>
+                            ref.invalidate(currentLocationProvider),
+                        onOpenSettings: (reason) => ref
+                            .read(locationServiceProvider)
+                            .openSettings(reason),
+                      ),
               ),
               FormSection(
                 title: 'Primary Data',
@@ -380,9 +443,9 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                 dimension: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Text(
-                'SUBMIT RESEARCH LOG',
-                style: TextStyle(
+            : Text(
+                _isEditing ? 'SAVE CHANGES' : 'SUBMIT RESEARCH LOG',
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2,
                   fontSize: 16,
@@ -394,7 +457,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
   Future<void> _handleSubmit(BuildContext context, WidgetRef ref) async {
     final draft = ref.read(observationDraftProvider);
-    if (draft == null || draft.title.isEmpty) {
+    if (draft == null || draft.title.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Error: Observations require at least a title.'),
@@ -403,34 +466,42 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       return;
     }
 
-    final location = ref.read(currentLocationProvider);
-    // A value kept from before a failed or unfinished reading is not used.
-    final fix = location.isLoading || location.hasError ? null : location.value;
-    if (fix == null) {
-      final submitAnyway = await confirmAction(
-        context,
-        title: 'Submit without a position?',
-        message: location.isLoading
-            ? 'Your position has not been found yet.'
-            : 'No position could be recorded for this observation.',
-        confirmLabel: 'Submit anyway',
-        cancelLabel: 'Go back',
+    // An edit goes back into the queue whatever its status was.
+    var observation = draft.copyWith(status: ObservationStatus.pending);
+    if (!_isEditing) {
+      final location = ref.read(currentLocationProvider);
+      // A value kept from before a failed or unfinished reading is not used.
+      final fix = location.isLoading || location.hasError
+          ? null
+          : location.value;
+      if (fix == null) {
+        final submitAnyway = await confirmAction(
+          context,
+          title: 'Submit without a position?',
+          message: location.isLoading
+              ? 'Your position has not been found yet.'
+              : 'No position could be recorded for this observation.',
+          confirmLabel: 'Submit anyway',
+          cancelLabel: 'Go back',
+        );
+        if (!submitAnyway || !context.mounted) return;
+      }
+      observation = observation.copyWith(
+        latitude: fix?.latitude,
+        longitude: fix?.longitude,
+        accuracy: fix?.accuracy,
       );
-      if (!submitAnyway || !context.mounted) return;
     }
 
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _isSubmitting = true);
+    final store = ref.read(photoStoreProvider);
+    final removedPhotos = [
+      for (final name in _savedPhotos)
+        if (!observation.photos.contains(name)) name,
+    ];
     try {
-      await ref
-          .read(observationsProvider.notifier)
-          .submit(
-            draft.copyWith(
-              latitude: fix?.latitude,
-              longitude: fix?.longitude,
-              accuracy: fix?.accuracy,
-            ),
-          );
+      await ref.read(observationsProvider.notifier).submit(observation);
     } on Exception {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
@@ -441,10 +512,18 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       );
       return;
     }
+    // Only now does nothing refer to them.
+    for (final name in removedPhotos) {
+      unawaited(store.delete(name));
+    }
 
     messenger.showSnackBar(
-      const SnackBar(
-        content: Text('Observation queued for synchronization.'),
+      SnackBar(
+        content: Text(
+          _isEditing
+              ? 'Changes saved and queued for synchronization.'
+              : 'Observation queued for synchronization.',
+        ),
         backgroundColor: AppColors.primary,
       ),
     );

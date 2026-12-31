@@ -19,6 +19,11 @@ class ObservationDraft extends _$ObservationDraft {
     );
   }
 
+  /// Starts a draft from a saved observation, to edit it.
+  void load(Observation observation) {
+    state = observation;
+  }
+
   void updateTitle(String title) {
     state = state?.copyWith(title: title);
   }

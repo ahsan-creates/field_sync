@@ -4,9 +4,9 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-B1 to B3 are done; all still need a check on a device. Next is B4 (observation detail and edit): propose a branch name and wait for it to be created.
+B1 to B4 are done; all still need a check on a device. Next: merge `dev` into `main`, then the C tasks (B5 to B8 are blocked).
 
-Branches start from `dev`. Merge `dev` into `main` when B1 to B4 are done (B5 to B8 wait on the owner's decisions).
+Branches start from `dev`.
 
 ## Tasks
 
@@ -25,7 +25,7 @@ Branches start from `dev`. Merge `dev` into `main` when B1 to B4 are done (B5 to
 | B1 | Local database | Completed | Drift; tested on the host, not yet on a device |
 | B2 | Real GPS | Completed | Branch `feat/gps-location`; not yet on a physical device or iOS |
 | B3 | Real photos | Completed | Branch `feat/photos`; not yet on a device or iOS |
-| B4 | Detail and edit | Pending | |
+| B4 | Detail and edit | Completed | Branch `feat/observation-detail`; not yet on a device |
 | B5 | Authentication | Blocked | Backend decision |
 | B6 | Sync engine | Blocked | Backend decision |
 | B7 | Release identity and signing | Blocked | Owner's values |
@@ -43,7 +43,7 @@ Branches start from `dev`. Merge `dev` into `main` when B1 to B4 are done (B5 to
 - Remove `sample_data.dart` once a backend supplies projects (B5, B6).
 - Decide on Android backup and database encryption before release: the database holds positions.
 - B6 must upload the queued items and their photos; until then Retry and Force Sync only re-queue them.
-- B4 must delete photo files when an edit removes them or an observation is deleted.
+- There is no way to delete an observation. If one is added, it must delete the photo files too.
 - "Synced today" counts observations captured today, because there is no sync time to use. Record one with the sync engine (B6).
 - `package_info_plus` (pulled in by `geolocator`) still applies the Kotlin Gradle plugin; a future Flutter will refuse to build it. Check when updating `geolocator`.
 - `android.newDsl=false` and `android.builtInKotlin=false` come from the Flutter template and are temporary. Revisit on a future Flutter upgrade.

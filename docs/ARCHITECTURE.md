@@ -12,7 +12,7 @@ lib/
     application/       Riverpod providers
     data/local/        Drift database, row mappers, sample data
     data/repositories/ abstract repositories and Drift implementations
-    data/services/     device features behind an interface (location)
+    data/services/     device features behind an interface (location, photos)
     domain/models/     Freezed models
     widgets/           reusable widgets
 ```

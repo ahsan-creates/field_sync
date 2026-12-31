@@ -1,6 +1,8 @@
 import 'package:field_sync/features/observation_form/presentation/screens/observation_form_screen.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/location_provider.dart';
+import 'package:field_sync/shared/application/photo_providers.dart';
+import 'package:field_sync/shared/data/services/photo_store.dart';
 import 'package:field_sync/shared/domain/models/location_fix.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/data/repositories/observation_repository.dart';
@@ -12,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_location_service.dart';
+import '../../support/fake_photo_store.dart';
 import '../../support/test_database.dart';
 
 class _RecordingRepository extends DriftObservationRepository {
@@ -37,6 +40,7 @@ void main() {
     WidgetTester tester, {
     bool fails = false,
     FakeLocationService? location,
+    FakePhotoStore? photos,
   }) async {
     final database = testDatabase();
     final repository = _RecordingRepository(database, fails: fails);
@@ -49,6 +53,7 @@ void main() {
       overrides: [
         appDatabaseProvider.overrideWithValue(database),
         observationRepositoryProvider.overrideWithValue(repository),
+        photoStoreProvider.overrideWithValue(photos ?? FakePhotoStore()),
         locationServiceProvider.overrideWithValue(
           location ?? FakeLocationService(),
         ),
@@ -207,5 +212,59 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('-3.1190, -60.0217'), findsOneWidget);
+  });
+
+  Future<void> addPhoto(WidgetTester tester, String choice) async {
+    await tester.tap(find.byIcon(Icons.add_a_photo_outlined).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(choice));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('saves the photos that were kept', (tester) async {
+    final photos = FakePhotoStore();
+    final repository = await openForm(tester, photos: photos);
+
+    await addPhoto(tester, 'Take photo');
+    await addPhoto(tester, 'Choose from gallery');
+    expect(photos.sources, [PhotoSource.camera, PhotoSource.gallery]);
+    expect(find.text('2/6'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove photo').first);
+    await tester.pumpAndSettle();
+    expect(photos.deleted, ['photo_1.jpg']);
+
+    await tester.tap(find.byType(FilledButton));
+    await finish(tester);
+
+    expect(repository.saved?.photos, ['photo_2.jpg']);
+    expect(photos.deleted, ['photo_1.jpg']);
+  });
+
+  testWidgets('discarding the form deletes its photos', (tester) async {
+    final photos = FakePhotoStore();
+    await openForm(tester, photos: photos);
+    await addPhoto(tester, 'Take photo');
+
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+
+    expect(photos.deleted, ['photo_1.jpg']);
+  });
+
+  testWidgets('says when the camera is refused', (tester) async {
+    final photos = FakePhotoStore()..failure = PhotoFailureReason.cameraDenied;
+    await openForm(tester, photos: photos);
+
+    await addPhoto(tester, 'Take photo');
+
+    expect(
+      find.text('Camera access was not given. Allow it in system settings.'),
+      findsOneWidget,
+    );
+    expect(find.text('0/6'), findsOneWidget);
+    await finish(tester);
   });
 }

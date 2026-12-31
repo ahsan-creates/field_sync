@@ -176,6 +176,8 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
               'Camera access was not given. Allow it in system settings.',
             PhotoFailureReason.galleryDenied =>
               'Photo access was not given. Allow it in system settings.',
+            PhotoFailureReason.unsupported =>
+              'This kind of picture cannot be attached.',
             PhotoFailureReason.unavailable => 'Could not add the photo.',
           }),
         ),
@@ -298,6 +300,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                         label: 'Observation Title',
                         hint: 'e.g. Unusual Water Sample',
                         controller: _titleController,
+                        maxLength: Observation.maxTitleLength,
                         onChanged: (val) => ref
                             .read(observationDraftProvider.notifier)
                             .updateTitle(val),
@@ -308,6 +311,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                         hint: 'Describe the observation details...',
                         maxLines: 4,
                         controller: _summaryController,
+                        maxLength: Observation.maxTextLength,
                         onChanged: (val) => ref
                             .read(observationDraftProvider.notifier)
                             .updateSummary(val),

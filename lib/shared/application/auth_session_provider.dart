@@ -8,6 +8,7 @@ import 'package:field_sync/shared/application/photo_providers.dart';
 import 'package:field_sync/shared/application/projects_provider.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/application/settings_provider.dart';
+import 'package:field_sync/shared/application/sync_providers.dart';
 import 'package:field_sync/shared/application/sync_queue_provider.dart';
 import 'package:field_sync/shared/data/repositories/auth_repository.dart';
 import 'package:field_sync/shared/domain/models/api_failure.dart';
@@ -105,6 +106,8 @@ class AuthSession extends _$AuthSession {
   }
 
   Future<void> _removeData() async {
+    // A sync still running must not write the old account's data back.
+    ref.read(syncRunsProvider).cancel();
     await ref.read(appDatabaseProvider).clear();
     await ref.read(photoStoreProvider).deleteAll();
   }

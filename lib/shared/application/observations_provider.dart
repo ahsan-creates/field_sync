@@ -23,7 +23,7 @@ class Observations extends _$Observations {
   Future<void> submit(Observation observation) async {
     final repository = ref.read(observationRepositoryProvider);
     await repository.saveAndQueue(
-      observation,
+      observation.copyWith(editedAt: DateTime.now()),
       SyncItem(
         id: AppUtils.generateId(),
         recordId: observation.id,

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
@@ -14,6 +15,7 @@ class AppTextField extends StatelessWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.obscureText = false,
+    this.maxLength,
   });
 
   final String label;
@@ -25,6 +27,9 @@ class AppTextField extends StatelessWidget {
   final Widget? prefixIcon;
   final Widget? suffixIcon;
   final bool obscureText;
+
+  /// Typing stops here, without showing a counter.
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +50,10 @@ class AppTextField extends StatelessWidget {
           keyboardType: keyboardType,
           maxLines: maxLines,
           obscureText: obscureText,
+          inputFormatters: [
+            if (maxLength case final limit?)
+              LengthLimitingTextInputFormatter(limit),
+          ],
           decoration: InputDecoration(
             hintText: hint,
             prefixIcon: prefixIcon,

@@ -6,6 +6,7 @@ import 'package:field_sync/features/dashboard/presentation/widgets/sync_health_c
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/dashboard_stats_provider.dart';
 import 'package:field_sync/shared/application/projects_provider.dart';
+import 'package:field_sync/shared/application/sync_controller.dart';
 import 'package:field_sync/shared/domain/models/api_failure.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
@@ -212,22 +213,11 @@ class DashboardScreen extends ConsumerWidget {
               }
 
               if (!context.mounted) return;
-
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Row(
-                    children: [
-                      Icon(Icons.info_outline, color: Colors.white),
-                      SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          'Uploading is not built yet. Items stay in the outbox.',
-                        ),
-                      ),
-                    ],
-                  ),
-                  duration: Duration(seconds: 3),
-                ),
+              final outcome = await ref
+                  .read(syncControllerProvider.notifier)
+                  .sync(manual: true);
+              messenger.showSnackBar(
+                SnackBar(content: Text(syncMessage(outcome))),
               );
             },
           ),

@@ -28,7 +28,7 @@
 - [x] Real GPS (B2; not yet on a physical device)
 - [x] Real photos (B3; not yet on a device)
 - [x] Real authentication (B5; server not deployed)
-- [ ] Sync (B6)
+- [x] Sync (B6), server not deployed
 - [x] No mock data in production flows (B5)
 - [x] Database schema verified by test (B1); migration tests start with version 2
 - [x] Sample data removed (B5)

@@ -24,6 +24,8 @@ class _FakePicker extends ImagePicker {
   }
 }
 
+const jpeg = [0xff, 0xd8, 0xff, 0xe0, 1];
+
 void main() {
   late Directory temp;
   late _FakePicker picker;
@@ -41,7 +43,7 @@ void main() {
   tearDown(() => temp.deleteSync(recursive: true));
 
   XFile source() {
-    final file = File('${temp.path}/picked.JPG')..writeAsBytesSync([1, 2, 3]);
+    final file = File('${temp.path}/picked.JPG')..writeAsBytesSync(jpeg);
     return XFile(file.path);
   }
 
@@ -53,7 +55,21 @@ void main() {
     expect(name, endsWith('.jpg'));
     expect(name, isNot(contains('/')));
     final folder = await store.directory();
-    expect(File('${folder.path}/$name').readAsBytesSync(), [1, 2, 3]);
+    expect(File('${folder.path}/$name').readAsBytesSync(), jpeg);
+  });
+
+  test('names a picture by what it is, not what it was called', () async {
+    final file = File('${temp.path}/picked.webp')..writeAsBytesSync(jpeg);
+    picker.file = XFile(file.path);
+
+    expect(await store.add(PhotoSource.gallery), endsWith('.jpg'));
+  });
+
+  test('refuses a picture the server would not take', () {
+    final file = File('${temp.path}/picked.jpg')..writeAsBytesSync([1, 2, 3]);
+    picker.file = XFile(file.path);
+
+    expect(store.add(PhotoSource.gallery), throwsA(isA<PhotoFailure>()));
   });
 
   test('backing out adds nothing', () async {

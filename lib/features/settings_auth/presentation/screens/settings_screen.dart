@@ -61,7 +61,7 @@ class SettingsScreen extends ConsumerWidget {
                       icon: Icons.history_rounded,
                       title: 'Data Retention',
                       subtitle:
-                          'Keep records for ${settings.retentionDays} days',
+                          'Keep uploaded records for ${settings.retentionDays} days',
                       onTap: () => _showRetentionDialog(
                         context,
                         ref,

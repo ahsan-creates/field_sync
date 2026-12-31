@@ -27,7 +27,7 @@ The intended user is a researcher working where connectivity is poor or absent.
 4. Upload when connectivity allows; retry failures from the Outbox.
 5. Search and review past observations.
 
-Step 4 does not work yet; positions and photos in step 2 are placeholders.
+Step 4 does not work yet.
 
 ## Open questions
 

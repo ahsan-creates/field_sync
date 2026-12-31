@@ -2,7 +2,7 @@
 
 FieldSync is a Flutter app for field researchers: record observations, queue them for sync, and browse project history.
 
-**Current state (2026-12-30):** data is stored on the device and survives restarts. There is no backend or real sign-in, so nothing is uploaded.
+**Current state (2026-12-31):** data is stored on the device and survives restarts. There is no backend or real sign-in, so nothing is uploaded.
 
 ## Getting started
 
@@ -18,18 +18,18 @@ flutter run
 
 ## Git workflow
 
-`main` only receives merges. Nobody commits or pushes to it directly.
+Work collects on `dev`. `main` receives `dev` only when a planned batch of tasks is complete. Nobody commits or pushes to `main` directly.
 
-1. Create a branch from an up-to-date `main`: `git switch -c <type>/<name>` (`feat/`, `fix/`, `chore/`, `docs/`).
+1. Branch from an up-to-date `dev`: `git switch dev && git pull`, then `git switch -c <type>/<name>` (`feat/`, `fix/`, `chore/`, `docs/`).
 2. Commit on the branch and push it: `git push -u origin <branch>`.
-3. Open a pull request and merge it with a merge commit.
-4. Update your local copy: `git switch main && git pull`.
+3. Open a pull request **into `dev`** and merge it with a merge commit. CI does not run here, so run analysis and tests yourself first.
+4. When the batch is complete, open a pull request from `dev` into `main`, wait for CI, then merge. Do not delete `dev`.
 
 GitHub requires a pull request for `main` (admins included), blocks force-pushes and deletion, and has squash and rebase merging turned off. The hooks in `.githooks/` also stop commits and pushes to `main` on your machine.
 
 ## Automatic checks
 
-`.github/workflows/ci.yml` runs on each pull request to `main`: formatting, analysis and tests. It uses Flutter 3.50.3; change the version there when you upgrade. Changes that only touch `.md` files run nothing.
+`.github/workflows/ci.yml` runs on each pull request to `main` (not to `dev`): formatting, analysis and tests. It uses Flutter 3.50.3; change the version there when you upgrade. Changes that only touch `.md` files run nothing.
 
 CI does not build the app or check generated code, so do both locally:
 
@@ -57,12 +57,12 @@ Main libraries: Riverpod (state), go_router (navigation), Freezed and json_seria
 | Feature | What exists | What is mock or missing |
 |---|---|---|
 | Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Projects are sample data; notification button does nothing |
-| New observation | Form with title, notes, health slider, photo grid | GPS is fixed at 0, 0; photos are placeholders |
-| History | List with search and status filter | Tapping an entry does nothing |
+| New observation | Form with title, notes, health slider, photo grid | Real GPS position, accuracy and photos (camera or gallery, up to 6) |
+| History | List with search and status filter; entries open a detail screen that can be edited | No delete |
 | Outbox | Upload queue with retry and remove | No server, so nothing uploads |
 | Settings | Options are saved; sign in/out | Options have no effect yet; sign-in accepts a built-in mock account |
 
-The server is expected to be AWS Amplify (see the `TODO` comments); this is not confirmed. `geolocator` and `image_picker` are installed but not used yet.
+The server is expected to be AWS Amplify (see the `TODO` comments); this is not confirmed.
 
 ## Local database
 
@@ -73,6 +73,7 @@ To change the schema: edit the tables, raise `schemaVersion`, add the step to `m
 ```sh
 dart run build_runner build
 dart run drift_dev schema dump lib/shared/data/local/app_database.dart drift_schemas/
+dart run drift_dev schema steps drift_schemas/ lib/shared/data/local/schema_versions.dart
 dart run drift_dev schema generate drift_schemas/ test/drift/generated/
 dart format test/drift/generated
 ```
@@ -84,11 +85,37 @@ and add a test that migrates from the previous version. Never edit a released sc
 The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have not been checked on a device.
 
 - **Nothing is uploaded.** Retry and Force Sync only put items back in the queue.
-- **Android backup is on by default,** so observations and their positions can be copied to the user's Google account.
+- **Android backup is on by default,** so observations, positions and photos can be copied to the user's Google account. Backups are limited to 25 MB, so photos could stop the whole backup.
+- **Android may close the app while the camera is open** on a low-memory device. The unsaved form, including that photo, is then lost.
+- A form lost because the app was closed leaves its photo files behind.
 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-31: observation detail and edit (B4)
+
+- Entries in History and recent activity open a detail screen, with photos that can be viewed full screen and zoomed.
+- Title, notes, health and photos can be edited. The time and position stay as recorded.
+- A saved edit goes back into the upload queue as pending.
+- A removed photo's file is deleted only once the edit is saved.
+- Not yet tried on a device.
+
+### 2026-12-31: real photos (B3)
+
+- Photos come from the camera or gallery, show as thumbnails and are saved with the observation.
+- The app keeps its own resized copy (longest side 2048 px) in its documents folder and stores only the file name, because iOS can move that folder on update.
+- Removing a photo, or discarding the form, deletes its file.
+- Added camera and photo library descriptions for iOS. Android needs no new permission.
+- Added `path_provider` as a direct dependency (it was already installed indirectly).
+- Not yet tried on a device; iOS has not been built.
+
+### 2026-12-30: real GPS (B2)
+
+- The observation form reads the device position and accuracy, with messages and settings shortcuts when location is off or refused.
+- An observation can be submitted without a position, after confirming. It is stored as empty, not as 0, 0.
+- Database schema version 2: adds accuracy and makes position optional. Existing rows are kept.
+- Not yet tried on a physical device; iOS has not been built.
 
 ### 2026-12-30: simpler CI
 

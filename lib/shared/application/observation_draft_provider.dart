@@ -16,9 +16,12 @@ class ObservationDraft extends _$ObservationDraft {
       title: '',
       summary: '',
       timestamp: DateTime.now(),
-      latitude: 0.0,
-      longitude: 0.0,
     );
+  }
+
+  /// Starts a draft from a saved observation, to edit it.
+  void load(Observation observation) {
+    state = observation;
   }
 
   void updateTitle(String title) {
@@ -29,25 +32,20 @@ class ObservationDraft extends _$ObservationDraft {
     state = state?.copyWith(summary: summary);
   }
 
-  void updateLocation(double lat, double lng) {
-    state = state?.copyWith(latitude: lat, longitude: lng);
-  }
-
   void updateHealth(double health) {
     state = state?.copyWith(specimenHealth: health);
   }
 
-  void addPhoto(String path) {
-    final currentPhotos = List<String>.from(state?.photos ?? []);
-    currentPhotos.add(path);
-    state = state?.copyWith(photos: currentPhotos);
+  void addPhoto(String name) {
+    state = state?.copyWith(photos: [...state!.photos, name]);
   }
 
-  void removePhoto(int index) {
-    final currentPhotos = List<String>.from(state?.photos ?? []);
-    if (index >= 0 && index < currentPhotos.length) {
-      currentPhotos.removeAt(index);
-      state = state?.copyWith(photos: currentPhotos);
-    }
+  void removePhoto(String name) {
+    state = state?.copyWith(
+      photos: [
+        for (final photo in state!.photos)
+          if (photo != name) photo,
+      ],
+    );
   }
 }

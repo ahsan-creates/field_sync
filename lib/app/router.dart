@@ -7,6 +7,7 @@ import 'package:field_sync/features/project_history/presentation/screens/history
 import 'package:field_sync/features/outbox/presentation/screens/outbox_screen.dart';
 import 'package:field_sync/features/settings_auth/presentation/screens/settings_screen.dart';
 import 'package:field_sync/features/observation_form/presentation/screens/observation_form_screen.dart';
+import 'package:field_sync/features/observation_detail/presentation/screens/observation_detail_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
@@ -66,6 +67,20 @@ final goRouter = GoRouter(
       name: 'new_observation',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (context, state) => const ObservationFormScreen(),
+    ),
+    GoRoute(
+      path: '/observations/:id',
+      name: 'observation',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) =>
+          ObservationDetailScreen(observationId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/observations/:id/edit',
+      name: 'edit_observation',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) =>
+          ObservationFormScreen(observationId: state.pathParameters['id']),
     ),
   ],
 );

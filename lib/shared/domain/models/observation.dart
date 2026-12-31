@@ -13,8 +13,11 @@ abstract class Observation with _$Observation {
     required String title,
     required String summary,
     required DateTime timestamp,
-    required double latitude,
-    required double longitude,
+
+    /// Null, as are [longitude] and [accuracy], when no position was recorded.
+    double? latitude,
+    double? longitude,
+    double? accuracy,
     @Default(ObservationStatus.pending) ObservationStatus status,
     @Default('') String weather,
     @Default('') String notes,

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:field_sync/shared/data/local/app_database.dart';
@@ -84,10 +84,50 @@ void main() {
 
   test('a new database matches the recorded schema', () async {
     final verifier = SchemaVerifier(GeneratedHelper());
-    final connection = await verifier.startAt(1);
+    final connection = await verifier.startAt(2);
     final database = AppDatabase(connection);
     addTearDown(database.close);
 
-    await verifier.migrateAndValidate(database, 1);
+    await verifier.migrateAndValidate(database, 2);
+  });
+
+  test('upgrading from version 1 keeps the data', () async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final verifier = SchemaVerifier(GeneratedHelper());
+    final schema = await verifier.schemaAt(1);
+    schema.rawDatabase.execute(
+      'INSERT INTO observations (id, project_id, title, summary, timestamp, '
+      'latitude, longitude, status, weather, notes, photos, specimen_health) '
+      "VALUES ('old', 'p1', 'Kept', 'Text', '2026-05-04T03:02:01.000Z', "
+      "-3.1, -60.0, 'pending', '', '', '[]', 0.5)",
+    );
+    final database = AppDatabase(schema.newConnection());
+    addTearDown(database.close);
+
+    await verifier.migrateAndValidate(database, 2);
+
+    final observations = await DriftObservationRepository(
+      database,
+    ).getObservations();
+    final old = observations.single;
+    expect(old.title, 'Kept');
+    expect(old.latitude, -3.1);
+    expect(old.longitude, -60.0);
+    expect(old.accuracy, isNull);
+  });
+
+  test('an observation without a position stays without one', () async {
+    final repository = DriftObservationRepository(testDatabase());
+
+    await repository.saveAndQueue(
+      _observation.copyWith(latitude: null, longitude: null),
+      _item('q1'),
+    );
+
+    final saved = (await repository.getObservations()).singleWhere(
+      (o) => o.id == 'new',
+    );
+    expect(saved.latitude, isNull);
+    expect(saved.longitude, isNull);
   });
 }

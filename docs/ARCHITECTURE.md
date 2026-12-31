@@ -12,6 +12,7 @@ lib/
     application/       Riverpod providers
     data/local/        Drift database, row mappers, sample data
     data/repositories/ abstract repositories and Drift implementations
+    data/services/     device features behind an interface (location, photos)
     domain/models/     Freezed models
     widgets/           reusable widgets
 ```
@@ -41,6 +42,8 @@ Swap implementations in `shared/application/repository_providers.dart`. The data
 | Keep the feature-first layout and Riverpod | Sound for this size; no rewrite needed |
 | Drift for local storage (approved) | Queries, transactions and testable migrations |
 | Settings and single values are stored as key and value | A new setting needs no migration |
+| Device features sit behind a service interface | Tests run without the platform plugin |
+| No position is stored as null, never 0, 0 | 0, 0 is a real place |
 | Providers that write are kept alive | Actions can outlive the screen that started them |
 | `observationsProvider` is the shared source for observations; submit goes through it | One refresh reaches History and the dashboard |
 | No separate use-case layer for now | It would add indirection without removing any problem found |

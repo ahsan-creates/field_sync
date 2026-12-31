@@ -17,15 +17,15 @@
 - [x] Android `INTERNET` (A2)
 - [x] Android location (B2)
 - [x] iOS location usage description (B2)
-- [ ] iOS camera and photo library usage descriptions (B3). iOS terminates the app if these are missing when first requested.
-- [ ] Permission denial handled (B2, B3)
+- [x] iOS camera and photo library usage descriptions (B3). iOS terminates the app if these are missing when first requested.
+- [x] Permission denial handled (B2, B3; not yet on a device)
 
 ## Function and data
 
 - [x] No data loss on submit while the app is open (A4)
 - [x] No data loss on restart (B1; tested on the host)
 - [x] Real GPS (B2; not yet on a physical device)
-- [ ] Real photos (B3)
+- [x] Real photos (B3; not yet on a device)
 - [ ] Real authentication and sync (B5, B6)
 - [ ] No mock data in production flows
 - [x] Database schema verified by test (B1); migration tests start with version 2

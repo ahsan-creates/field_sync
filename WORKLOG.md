@@ -2,7 +2,7 @@
 
 FieldSync is a Flutter app for field researchers: record observations, queue them for sync, and browse project history.
 
-**Current state (2026-12-30):** data is stored on the device and survives restarts. There is no backend or real sign-in, so nothing is uploaded.
+**Current state (2026-12-31):** data is stored on the device and survives restarts. There is no backend or real sign-in, so nothing is uploaded.
 
 ## Getting started
 
@@ -57,12 +57,12 @@ Main libraries: Riverpod (state), go_router (navigation), Freezed and json_seria
 | Feature | What exists | What is mock or missing |
 |---|---|---|
 | Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Projects are sample data; notification button does nothing |
-| New observation | Form with title, notes, health slider, photo grid | Real GPS position and accuracy; photos are placeholders |
+| New observation | Form with title, notes, health slider, photo grid | Real GPS position, accuracy and photos (camera or gallery, up to 6) |
 | History | List with search and status filter | Tapping an entry does nothing |
 | Outbox | Upload queue with retry and remove | No server, so nothing uploads |
 | Settings | Options are saved; sign in/out | Options have no effect yet; sign-in accepts a built-in mock account |
 
-The server is expected to be AWS Amplify (see the `TODO` comments); this is not confirmed. `image_picker` is installed but not used yet.
+The server is expected to be AWS Amplify (see the `TODO` comments); this is not confirmed.
 
 ## Local database
 
@@ -85,11 +85,22 @@ and add a test that migrates from the previous version. Never edit a released sc
 The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have not been checked on a device.
 
 - **Nothing is uploaded.** Retry and Force Sync only put items back in the queue.
-- **Android backup is on by default,** so observations and their positions can be copied to the user's Google account.
+- **Android backup is on by default,** so observations, positions and photos can be copied to the user's Google account. Backups are limited to 25 MB, so photos could stop the whole backup.
+- **Android may close the app while the camera is open** on a low-memory device. The unsaved form, including that photo, is then lost.
+- A form lost because the app was closed leaves its photo files behind.
 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-31: real photos (B3)
+
+- Photos come from the camera or gallery, show as thumbnails and are saved with the observation.
+- The app keeps its own resized copy (longest side 2048 px) in its documents folder and stores only the file name, because iOS can move that folder on update.
+- Removing a photo, or discarding the form, deletes its file.
+- Added camera and photo library descriptions for iOS. Android needs no new permission.
+- Added `path_provider` as a direct dependency (it was already installed indirectly).
+- Not yet tried on a device; iOS has not been built.
 
 ### 2026-12-30: real GPS (B2)
 

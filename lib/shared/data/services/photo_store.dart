@@ -1,0 +1,98 @@
+import 'dart:io';
+
+import 'package:field_sync/core/utils/app_utils.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+
+enum PhotoSource { camera, gallery }
+
+enum PhotoFailureReason { cameraDenied, galleryDenied, unavailable }
+
+class PhotoFailure implements Exception {
+  const PhotoFailure(this.reason);
+
+  final PhotoFailureReason reason;
+}
+
+/// The app's own copies of observation photos, referred to by file name.
+///
+/// Names are stored rather than paths, because iOS can move the app's folder
+/// when it is updated.
+abstract class PhotoStore {
+  /// Takes or chooses a photo and returns its name, or null if the user
+  /// backed out. Throws [PhotoFailure].
+  Future<String?> add(PhotoSource source);
+
+  Future<void> delete(String name);
+
+  Future<Directory> directory();
+}
+
+class DevicePhotoStore implements PhotoStore {
+  DevicePhotoStore({
+    ImagePicker? picker,
+    Future<Directory> Function()? documentsDirectory,
+  }) : _picker = picker ?? ImagePicker(),
+       _documentsDirectory =
+           documentsDirectory ?? getApplicationDocumentsDirectory;
+
+  /// Enough to read detail in the field without filling the device.
+  static const double _maxSide = 2048;
+  static const int _quality = 85;
+
+  final ImagePicker _picker;
+  final Future<Directory> Function() _documentsDirectory;
+
+  @override
+  Future<Directory> directory() async {
+    final documents = await _documentsDirectory();
+    return Directory('${documents.path}/photos').create(recursive: true);
+  }
+
+  @override
+  Future<String?> add(PhotoSource source) async {
+    try {
+      final picked = await _picker.pickImage(
+        source: source == PhotoSource.camera
+            ? ImageSource.camera
+            : ImageSource.gallery,
+        maxWidth: _maxSide,
+        maxHeight: _maxSide,
+        imageQuality: _quality,
+        // Full metadata would need access to the whole photo library on iOS.
+        requestFullMetadata: false,
+      );
+      if (picked == null) return null;
+
+      final folder = await directory();
+      final name = '${AppUtils.generateId()}${_extensionOf(picked.path)}';
+      await picked.saveTo('${folder.path}/$name');
+      return name;
+    } on PlatformException catch (error) {
+      throw PhotoFailure(switch (error.code) {
+        'camera_access_denied' => PhotoFailureReason.cameraDenied,
+        'photo_access_denied' => PhotoFailureReason.galleryDenied,
+        _ => PhotoFailureReason.unavailable,
+      });
+    } on FileSystemException {
+      throw const PhotoFailure(PhotoFailureReason.unavailable);
+    }
+  }
+
+  @override
+  Future<void> delete(String name) async {
+    try {
+      final folder = await directory();
+      await File('${folder.path}/$name').delete();
+    } on FileSystemException {
+      // Already gone, or cannot be removed: nothing the user can do about it.
+    }
+  }
+
+  String _extensionOf(String path) {
+    final file = path.split('/').last;
+    final dot = file.lastIndexOf('.');
+    return dot < 0 ? '.jpg' : file.substring(dot).toLowerCase();
+  }
+}

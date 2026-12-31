@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,8 @@ import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/location_provider.dart';
 import 'package:field_sync/shared/application/observation_draft_provider.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
+import 'package:field_sync/shared/application/photo_providers.dart';
+import 'package:field_sync/shared/data/services/photo_store.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/confirm_dialog.dart';
@@ -14,6 +18,7 @@ import 'package:field_sync/shared/widgets/inputs.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/form_section.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/gps_sensor_card.dart';
+import 'package:field_sync/features/observation_form/presentation/widgets/photo_grid.dart';
 
 class ObservationFormScreen extends ConsumerStatefulWidget {
   const ObservationFormScreen({super.key});
@@ -24,10 +29,13 @@ class ObservationFormScreen extends ConsumerStatefulWidget {
 }
 
 class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
+  static const int _maxPhotos = 6;
+
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _summaryController = TextEditingController();
   bool _isSubmitting = false;
   bool _hasDraft = false;
+  bool _isAddingPhoto = false;
   double? _initialHealth;
 
   @override
@@ -86,8 +94,72 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       title: 'Discard observation?',
       message: 'What you entered will be lost.',
     );
+    if (!confirmed || !mounted) return;
+
+    final store = ref.read(photoStoreProvider);
+    for (final name in ref.read(observationDraftProvider)?.photos ?? const []) {
+      unawaited(store.delete(name));
+    }
     // Popping directly is not blocked by the PopScope.
-    if (confirmed && mounted) context.pop();
+    context.pop();
+  }
+
+  Future<void> _addPhoto() async {
+    final source = await showModalBottomSheet<PhotoSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Take photo'),
+              onTap: () => Navigator.of(context).pop(PhotoSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.of(context).pop(PhotoSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted || _isAddingPhoto) return;
+
+    final store = ref.read(photoStoreProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _isAddingPhoto = true);
+    try {
+      final name = await store.add(source);
+      if (name != null) {
+        if (mounted) {
+          ref.read(observationDraftProvider.notifier).addPhoto(name);
+        } else {
+          // The form closed meanwhile, so nothing would ever refer to it.
+          await store.delete(name);
+        }
+      }
+    } on PhotoFailure catch (failure) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(switch (failure.reason) {
+            PhotoFailureReason.cameraDenied =>
+              'Camera access was not given. Allow it in system settings.',
+            PhotoFailureReason.galleryDenied =>
+              'Photo access was not given. Allow it in system settings.',
+            PhotoFailureReason.unavailable => 'Could not add the photo.',
+          }),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isAddingPhoto = false);
+    }
+  }
+
+  void _removePhoto(String name) {
+    ref.read(observationDraftProvider.notifier).removePhoto(name);
+    unawaited(ref.read(photoStoreProvider).delete(name));
   }
 
   /// Shown until the draft exists. Always offers a way back.
@@ -116,6 +188,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
+            tooltip: 'Close',
             onPressed: () => _handleCancel(context),
           ),
         ],
@@ -132,6 +205,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
+            tooltip: 'Close',
             onPressed: _isSubmitting ? null : () => _handleCancel(context),
           ),
         ],
@@ -193,13 +267,19 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
               FormSection(
                 title: 'Media Attachments',
                 trailing: Text(
-                  '${draft.photos.length}/6',
+                  '${draft.photos.length}/$_maxPhotos',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                child: _buildAttachmentsGrid(context, draft.photos),
+                child: PhotoGrid(
+                  photos: draft.photos,
+                  maxPhotos: _maxPhotos,
+                  isAdding: _isAddingPhoto,
+                  onAdd: _addPhoto,
+                  onRemove: _removePhoto,
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
               _buildSubmitButton(context, ref),
@@ -280,87 +360,14 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     );
   }
 
-  Widget _buildAttachmentsGrid(BuildContext context, List<String> photos) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: 6,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-      ),
-      itemBuilder: (context, index) {
-        if (index < photos.length) {
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              ClipRRect(
-                borderRadius: AppSpacing.radiusMd,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: const Center(
-                    child: Icon(Icons.image, color: Colors.grey),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 4,
-                right: 4,
-                child: InkWell(
-                  onTap: () => ref
-                      .read(observationDraftProvider.notifier)
-                      .removePhoto(index),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
-                      color: Colors.black54,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      size: 12,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        }
-        return InkWell(
-          onTap: () => ref
-              .read(observationDraftProvider.notifier)
-              .addPhoto('mock_img_${index + 1}'),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.grey.shade50,
-              borderRadius: AppSpacing.radiusMd,
-              border: Border.all(
-                color: Colors.grey.shade300,
-                style: BorderStyle.solid,
-              ),
-            ),
-            child: Icon(
-              Icons.add_a_photo_outlined,
-              color: Colors.grey.shade400,
-              size: 28,
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   Widget _buildSubmitButton(BuildContext context, WidgetRef ref) {
     return SizedBox(
       width: double.infinity,
       height: 60,
       child: FilledButton(
-        onPressed: _isSubmitting ? null : () => _handleSubmit(context, ref),
+        onPressed: _isSubmitting || _isAddingPhoto
+            ? null
+            : () => _handleSubmit(context, ref),
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           shape: const RoundedRectangleBorder(

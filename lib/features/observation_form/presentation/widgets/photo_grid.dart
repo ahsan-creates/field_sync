@@ -1,12 +1,9 @@
-import 'dart:io';
-
 import 'package:field_sync/core/theme/app_spacing.dart';
-import 'package:field_sync/shared/application/photo_providers.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:field_sync/shared/widgets/photo_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Thumbnails of the chosen photos, then empty slots for more.
-class PhotoGrid extends ConsumerWidget {
+class PhotoGrid extends StatelessWidget {
   const PhotoGrid({
     super.key,
     required this.photos,
@@ -28,9 +25,7 @@ class PhotoGrid extends ConsumerWidget {
   final ValueChanged<String> onRemove;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final directory = ref.watch(photosDirectoryProvider).value;
-
+  Widget build(BuildContext context) {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -44,7 +39,6 @@ class PhotoGrid extends ConsumerWidget {
         if (index < photos.length) {
           return _Thumbnail(
             key: ValueKey(photos[index]),
-            directory: directory,
             name: photos[index],
             onRemove: () => onRemove(photos[index]),
           );
@@ -59,24 +53,13 @@ class PhotoGrid extends ConsumerWidget {
 }
 
 class _Thumbnail extends StatelessWidget {
-  const _Thumbnail({
-    super.key,
-    required this.directory,
-    required this.name,
-    required this.onRemove,
-  });
+  const _Thumbnail({super.key, required this.name, required this.onRemove});
 
-  /// Decoding at full size would use far more memory than a thumbnail needs.
-  static const int _decodeWidth = 400;
-
-  final Directory? directory;
   final String name;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final folder = directory;
-
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -84,18 +67,10 @@ class _Thumbnail extends StatelessWidget {
           borderRadius: AppSpacing.radiusMd,
           child: ColoredBox(
             color: Colors.grey.shade200,
-            child: folder == null
-                ? null
-                : Image.file(
-                    File('${folder.path}/$name'),
-                    fit: BoxFit.cover,
-                    cacheWidth: _decodeWidth,
-                    semanticLabel: 'Attached photo',
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.broken_image_outlined,
-                      color: Colors.grey,
-                    ),
-                  ),
+            child: PhotoImage(
+              name: name,
+              decodeWidth: PhotoImage.thumbnailWidth,
+            ),
           ),
         ),
         Positioned(

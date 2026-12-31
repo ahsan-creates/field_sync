@@ -58,7 +58,7 @@ Main libraries: Riverpod (state), go_router (navigation), Freezed and json_seria
 |---|---|---|
 | Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Projects are sample data; notification button does nothing |
 | New observation | Form with title, notes, health slider, photo grid | Real GPS position, accuracy and photos (camera or gallery, up to 6) |
-| History | List with search and status filter | Tapping an entry does nothing |
+| History | List with search and status filter; entries open a detail screen that can be edited | No delete |
 | Outbox | Upload queue with retry and remove | No server, so nothing uploads |
 | Settings | Options are saved; sign in/out | Options have no effect yet; sign-in accepts a built-in mock account |
 
@@ -92,6 +92,14 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-31: observation detail and edit (B4)
+
+- Entries in History and recent activity open a detail screen, with photos that can be viewed full screen and zoomed.
+- Title, notes, health and photos can be edited. The time and position stay as recorded.
+- A saved edit goes back into the upload queue as pending.
+- A removed photo's file is deleted only once the edit is saved.
+- Not yet tried on a device.
 
 ### 2026-12-31: real photos (B3)
 

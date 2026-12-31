@@ -1,16 +1,17 @@
 # Production readiness
 
-**Verdict (2026-12-30): not ready.** Tick an item only after it has been verified.
+**Verdict (2026-12-31): not ready.** Tick an item only after it has been verified.
 
 ## Build and identity
 
 - [x] Android release builds (A1; still signed with debug keys)
-- [ ] iOS release builds (not yet verified)
-- [ ] Real app ID in place of `com.example.*` (B7)
-- [ ] App icon and launch screen in place of Flutter defaults (B7)
-- [ ] Android label in place of `field_sync` (B7)
-- [ ] Release signing for both platforms (B7)
-- [ ] One source for the version number (B7)
+- [x] iOS release build compiles (B7; unsigned, not run on a device)
+- [x] Real app ID, `com.ahsan.creates.fieldsync` (B7)
+- [x] App icon (B7)
+- [ ] Launch screen in place of the plain default
+- [x] App name FieldSync (B7)
+- [ ] Release signing for both platforms (put off: prototype, no store accounts)
+- [x] One source for the version number, `pubspec.yaml` (B7)
 
 ## Permissions
 
@@ -36,7 +37,7 @@
 
 - [x] CI for format, analyze and test (A9)
 - [ ] Release builds are checked by hand before each release (not in CI)
-- [ ] Development, staging and production environments (B8)
+- [ ] Development and production environments (B8)
 - [ ] Crash reporting and logging (B8)
 - [ ] Analytics, if wanted (no decision yet)
 

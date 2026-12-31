@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/shared/application/app_version_provider.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
 import 'package:field_sync/shared/application/settings_provider.dart';
 import 'package:field_sync/shared/domain/models/app_settings.dart';
@@ -108,10 +109,10 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SettingsTile(
+                SettingsTile(
                   icon: Icons.code_rounded,
                   title: 'App Version',
-                  trailing: Text('0.9.1-beta'),
+                  trailing: Text(ref.watch(appVersionProvider).value ?? ''),
                 ),
                 SettingsTile(
                   icon: Icons.description_outlined,

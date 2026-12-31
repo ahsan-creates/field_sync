@@ -17,7 +17,7 @@ class FieldSyncApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'FieldSync',
       theme: AppTheme.light,
-      routerConfig: goRouter,
+      routerConfig: ref.watch(routerProvider),
       debugShowCheckedModeBanner: false,
     );
   }

@@ -1,6 +1,7 @@
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
+import 'package:field_sync/shared/application/projects_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
@@ -62,13 +63,13 @@ class ObservationDetailScreen extends ConsumerWidget {
   }
 }
 
-class _Details extends StatelessWidget {
+class _Details extends ConsumerWidget {
   const _Details({required this.observation});
 
   final Observation observation;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
 
     return ListView(
@@ -90,7 +91,10 @@ class _Details extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text('Project ${observation.projectId}', style: textTheme.bodySmall),
+        Text(
+          ref.watch(projectNameProvider(observation.projectId)),
+          style: textTheme.bodySmall,
+        ),
         const SizedBox(height: AppSpacing.lg),
         RecordedPosition(observation: observation),
         const SizedBox(height: AppSpacing.md),

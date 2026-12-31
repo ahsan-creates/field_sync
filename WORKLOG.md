@@ -2,7 +2,7 @@
 
 FieldSync is a Flutter app for field researchers: record observations, queue them for sync, and browse project history.
 
-**Current state (2026-12-31):** data is stored on the device and survives restarts. There is no backend or real sign-in, so nothing is uploaded.
+**Current state (2026-12-31):** researchers sign in against our own server, projects come from it, and observations are stored on the device. Uploading is not built, so observations stay on the device.
 
 ## Getting started
 
@@ -15,6 +15,14 @@ dart run build_runner build   # regenerates *.g.dart and *.freezed.dart
 flutter test
 flutter run
 ```
+
+Signing in needs the server from the `field_sync_api` repository running. Debug builds find it on this computer from the Android emulator and iOS simulator. On a phone, give its address:
+
+```sh
+flutter run --dart-define=API_URL=http://<this computer's IP>:3000
+```
+
+Release builds need `--dart-define=API_URL=https://...`; unencrypted addresses are refused.
 
 ## Git workflow
 
@@ -56,17 +64,18 @@ Main libraries: Riverpod (state), go_router (navigation), Freezed and json_seria
 
 | Feature | What exists | What is mock or missing |
 |---|---|---|
-| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Projects are sample data; notification button does nothing |
+| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Notification button does nothing |
 | New observation | Form with title, notes, health slider, photo grid | Real GPS position, accuracy and photos (camera or gallery, up to 6) |
 | History | List with search and status filter; entries open a detail screen that can be edited | No delete |
-| Outbox | Upload queue with retry and remove | No server, so nothing uploads |
-| Settings | Options are saved; sign in/out | Options have no effect yet; sign-in accepts a built-in mock account |
+| Outbox | Upload queue with retry and remove | Uploading is not built (B6) |
+| Sign-in | Invite code, password, stays signed in offline, sign-out removes the account's data | Not deployed; works against a development server |
+| Settings | Options are saved; server address; sign out | Options have no effect yet |
 
-The server will be our own API on Oracle Cloud, in a separate repository; it does not exist yet. The `TODO` comments that mention AWS Amplify are out of date.
+The server is our own API (NestJS and PostgreSQL) in the `field_sync_api` repository, to be hosted on Oracle Cloud.
 
 ## Local database
 
-Drift (SQLite), in `lib/shared/data/local/`. A new install is filled with sample projects and observations (`sample_data.dart`); remove that before release.
+Drift (SQLite), in `lib/shared/data/local/`. A new install is empty. Tests fill theirs from `test/support/sample_data.dart`.
 
 To change the schema: edit the tables, raise `schemaVersion`, add the step to `migration`, then run
 
@@ -92,6 +101,16 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-31: sign-in in the app (B5)
+
+- Sign-in and invite-code screens; nothing else opens without a signed-in researcher.
+- The session is kept in secure storage and works offline. If the server rejects it, a banner asks for the password; the app stays usable.
+- Projects come from the server and are stored on the device. Screens show project names instead of IDs.
+- The first sign-in deletes the earlier sample and test entries. Signing out, or signing in as someone else, deletes the account's data after a warning.
+- Sample data and the mock account are gone. The Biometric Lock switch, which did nothing, is removed.
+- Added `dio` and `flutter_secure_storage`. Debug builds may use an unencrypted local server; release builds may not.
+- Tested with a fake server, and the app's client was run against the real one. Not yet tried on a device.
 
 ### 2026-12-31: app identity (B7)
 

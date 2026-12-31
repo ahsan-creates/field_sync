@@ -20,6 +20,11 @@ class FakePhotoStore implements PhotoStore {
   @override
   Future<void> delete(String name) async => deleted.add(name);
 
+  bool deletedAll = false;
+
+  @override
+  Future<void> deleteAll() async => deletedAll = true;
+
   @override
   Future<Directory> directory() async => Directory('/no-such-folder');
 }

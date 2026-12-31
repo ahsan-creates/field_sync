@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../support/fake_server.dart';
+import '../../support/server_overrides.dart';
 import '../../support/test_database.dart';
 
 void main() {
@@ -22,12 +24,16 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(testDatabase())],
+        overrides: [
+          ...serverOverrides(FakeServer(), signedInStore()),
+          appDatabaseProvider.overrideWithValue(testDatabase()),
+        ],
         child: const MaterialApp(home: SettingsScreen()),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('1.2.3 (4)'), findsOneWidget);
+    expect(find.text('Jane Smith'), findsOneWidget);
   });
 }

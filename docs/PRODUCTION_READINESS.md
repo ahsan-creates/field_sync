@@ -27,10 +27,11 @@
 - [x] No data loss on restart (B1; tested on the host)
 - [x] Real GPS (B2; not yet on a physical device)
 - [x] Real photos (B3; not yet on a device)
-- [ ] Real authentication and sync (B5, B6)
-- [ ] No mock data in production flows
+- [x] Real authentication (B5; server not deployed)
+- [ ] Sync (B6)
+- [x] No mock data in production flows (B5)
 - [x] Database schema verified by test (B1); migration tests start with version 2
-- [ ] Sample data removed
+- [x] Sample data removed (B5)
 - [ ] Android backup and database encryption decided
 
 ## Operations

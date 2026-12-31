@@ -62,7 +62,7 @@ Main libraries: Riverpod (state), go_router (navigation), Freezed and json_seria
 | Outbox | Upload queue with retry and remove | No server, so nothing uploads |
 | Settings | Options are saved; sign in/out | Options have no effect yet; sign-in accepts a built-in mock account |
 
-The server is expected to be AWS Amplify (see the `TODO` comments); this is not confirmed.
+The server will be our own API on Oracle Cloud, in a separate repository; it does not exist yet. The `TODO` comments that mention AWS Amplify are out of date.
 
 ## Local database
 
@@ -92,6 +92,15 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-31: app identity (B7)
+
+- App ID is `com.ahsan.creates.fieldsync` and the name is FieldSync, on both platforms. It installs as a new app; data from the old ID does not carry over.
+- New icon: a map pin with a leaf. Change it in `tool/generate_icons.py`, then run `python3 tool/generate_icons.py`.
+- Settings shows the real version from `pubspec.yaml`. Added `package_info_plus` as a direct dependency (already installed indirectly).
+- Android and iOS release builds compile. iOS was built unsigned; neither has run on a device.
+- Release signing is put off while there are no store accounts.
+- Owner decisions for B5 to B8 are recorded in `docs/PROJECT_OVERVIEW.md`.
 
 ### 2026-12-31: observation detail and edit (B4)
 

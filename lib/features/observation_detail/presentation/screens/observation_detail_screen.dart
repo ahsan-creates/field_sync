@@ -1,3 +1,6 @@
+import 'package:field_sync/core/theme/app_colors.dart';
+import 'package:field_sync/core/theme/app_radius.dart';
+import 'package:field_sync/shared/widgets/app_scaffold.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/projects_provider.dart';
@@ -10,7 +13,6 @@ import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_palette.dart';
 import 'package:field_sync/l10n/l10n.dart';
 
 /// One observation, with a way to correct it.
@@ -43,8 +45,7 @@ class ObservationDetailScreen extends ConsumerWidget {
       );
     }
 
-    return Scaffold(
-      backgroundColor: context.colors.background,
+    return AppScaffold(
       appBar: AppBar(
         title: Text(context.l10n.observationTitle),
         actions: [
@@ -80,12 +81,7 @@ class _Details extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Text(
-                observation.title,
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: Text(observation.title, style: textTheme.titleLarge),
             ),
             const SizedBox(width: AppSpacing.sm),
             StatusBadge(type: _statusType(observation.status)),
@@ -98,7 +94,7 @@ class _Details extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         RecordedPosition(observation: observation),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
         _field(
           context,
           context.l10n.health,
@@ -117,13 +113,12 @@ class _Details extends ConsumerWidget {
     if (value.isEmpty) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(label, style: Theme.of(context).textTheme.labelLarge),
+            Text(label, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: AppSpacing.xs),
             Text(value),
           ],
@@ -137,8 +132,8 @@ class _Details extends ConsumerWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 3,
-      crossAxisSpacing: AppSpacing.md,
-      mainAxisSpacing: AppSpacing.md,
+      crossAxisSpacing: AppSpacing.sm,
+      mainAxisSpacing: AppSpacing.sm,
       children: [
         for (final (index, name) in observation.photos.indexed)
           Semantics(
@@ -147,7 +142,7 @@ class _Details extends ConsumerWidget {
             child: InkWell(
               onTap: () => _showPhoto(context, name),
               child: ClipRRect(
-                borderRadius: AppSpacing.radiusMd,
+                borderRadius: AppRadius.md,
                 child: PhotoImage(
                   name: name,
                   decodeWidth: PhotoImage.thumbnailWidth,
@@ -164,7 +159,7 @@ class _Details extends ConsumerWidget {
     return showDialog<void>(
       context: context,
       builder: (context) => Dialog.fullscreen(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.photoBackdrop,
         child: SafeArea(
           child: Stack(
             fit: StackFit.expand,
@@ -176,7 +171,7 @@ class _Details extends ConsumerWidget {
                 alignment: Alignment.topRight,
                 child: IconButton(
                   tooltip: context.l10n.closePhoto,
-                  color: Colors.white,
+                  color: AppColors.onPhoto,
                   icon: const Icon(Icons.close),
                   onPressed: () => Navigator.of(context).pop(),
                 ),

@@ -1,3 +1,5 @@
+import 'package:field_sync/core/theme/app_radius.dart';
+import 'package:field_sync/shared/widgets/app_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -36,8 +38,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     // Refreshing the provider periodically or on pull-to-refresh
     final observationsAsync = ref.watch(observationsProvider);
 
-    return Scaffold(
-      backgroundColor: context.colors.background,
+    return AppScaffold(
       appBar: AppBar(
         title: Text(context.l10n.historyTitle),
         bottom: PreferredSize(
@@ -62,9 +63,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                   ),
                   shape: WidgetStateProperty.all(
-                    const RoundedRectangleBorder(
-                      borderRadius: AppSpacing.radiusMd,
-                    ),
+                    const RoundedRectangleBorder(borderRadius: AppRadius.md),
                   ),
                 ),
               ),
@@ -110,7 +109,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             onRefresh: () => ref.refresh(observationsProvider.future),
             color: context.colors.primary,
             child: ListView.builder(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                MediaQuery.paddingOf(context).bottom + AppSpacing.fabClearance,
+              ),
               itemCount: filtered.length,
               itemBuilder: (context, index) {
                 final obs = filtered[index];

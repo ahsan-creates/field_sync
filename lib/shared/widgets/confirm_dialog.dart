@@ -1,3 +1,4 @@
+import 'package:field_sync/shared/widgets/glass/glass_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/l10n/l10n.dart';
 
@@ -12,8 +13,8 @@ Future<bool> confirmAction(
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
+    builder: (context) => GlassDialog(
+      title: title,
       content: Text(message),
       actions: [
         TextButton(

@@ -1,3 +1,6 @@
+import 'package:field_sync/shared/widgets/glass/glass_bottom_sheet.dart';
+import 'package:field_sync/core/theme/app_radius.dart';
+import 'package:field_sync/shared/widgets/app_scaffold.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/features/dashboard/presentation/widgets/active_project_card.dart';
 import 'package:field_sync/features/dashboard/presentation/widgets/recent_activity_list.dart';
@@ -29,22 +32,8 @@ class DashboardScreen extends ConsumerWidget {
     final activeProjectAsync = ref.watch(activeProjectProvider);
     final observations = ref.watch(observationsProvider).value ?? [];
 
-    return Scaffold(
-      backgroundColor: context.colors.background,
-      appBar: AppBar(
-        title: Text(context.l10n.dashboardTitle),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            tooltip: context.l10n.notifications,
-            icon: const Icon(Icons.notifications_none_outlined),
-            onPressed: () {
-              // Notification feature placeholder
-            },
-          ),
-          const SizedBox(width: AppSpacing.sm),
-        ],
-      ),
+    return AppScaffold(
+      appBar: AppBar(title: Text(context.l10n.dashboardTitle)),
       body: statsAsync.when(
         data: (stats) => RefreshIndicator(
           color: context.colors.primary,
@@ -65,7 +54,13 @@ class DashboardScreen extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  MediaQuery.paddingOf(context).bottom +
+                      AppSpacing.fabClearance,
+                ),
                 sliver: SliverList(
                   delegate: SliverChildListDelegate([
                     SyncHealthCard(percentage: stats.syncHealthPercentage),
@@ -78,16 +73,13 @@ class DashboardScreen extends ConsumerWidget {
                               syncStatus: _syncStatus(observations, project.id),
                               onSwitch: () => _showProjectPicker(context, ref),
                             )
-                          : AppCard(
-                              padding: const EdgeInsets.all(AppSpacing.md),
-                              child: Text(context.l10n.noProjects),
-                            ),
+                          : AppCard(child: Text(context.l10n.noProjects)),
                       loading: () => const _ShimmerPlaceholder(height: 140),
                       error: (_, _) => const SizedBox.shrink(),
                     ),
                     const SizedBox(height: AppSpacing.xl),
 
-                    _buildQuickActions(context, ref),
+                    _buildForceSync(context, ref),
                     const SizedBox(height: AppSpacing.xl),
 
                     _buildStatsGrid(context, stats),
@@ -130,27 +122,22 @@ class DashboardScreen extends ConsumerWidget {
     final projects = await ref.read(projectRepositoryProvider).getProjects();
     if (!context.mounted) return;
 
-    showModalBottomSheet(
-      context: context,
-      // As tall as its contents need, and scrollable when that is not enough.
-      isScrollControlled: true,
-      useSafeArea: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 20),
+    showGlassBottomSheet<void>(
+      context,
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.sm,
+              ),
               child: Text(
                 context.l10n.selectProject,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             ...projects.map(
@@ -158,7 +145,7 @@ class DashboardScreen extends ConsumerWidget {
                 leading: Icon(Icons.folder_open, color: context.colors.primary),
                 title: Text(
                   project.name,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 subtitle: Text(project.location),
                 onTap: () async {
@@ -178,53 +165,41 @@ class DashboardScreen extends ConsumerWidget {
                 },
               ),
             ),
-            const SizedBox(height: 20),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildQuickActions(BuildContext context, WidgetRef ref) {
-    return Row(
-      children: [
-        Expanded(
-          child: _QuickActionButton(
-            label: context.l10n.newEntry,
-            icon: Icons.add_circle_outline,
-            color: context.colors.primary,
-            onPressed: () => context.pushNamed('new_observation'),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: _QuickActionButton(
-            label: context.l10n.forceSync,
-            icon: Icons.sync,
-            color: context.colors.accentText,
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              final l10n = context.l10n;
-              try {
-                await ref.read(syncQueueProvider.notifier).retryAll();
-              } on Exception {
-                messenger.showSnackBar(
-                  SnackBar(content: Text(l10n.syncFailed)),
-                );
-                return;
-              }
+  /// Secondary to recording an observation, which the floating button does.
+  Widget _buildForceSync(BuildContext context, WidgetRef ref) {
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton.icon(
+        onPressed: () async {
+          final messenger = ScaffoldMessenger.of(context);
+          final l10n = context.l10n;
+          try {
+            await ref.read(syncQueueProvider.notifier).retryAll();
+          } on Exception {
+            messenger.showSnackBar(SnackBar(content: Text(l10n.syncFailed)));
+            return;
+          }
 
-              if (!context.mounted) return;
-              final outcome = await ref
-                  .read(syncControllerProvider.notifier)
-                  .sync(manual: true);
-              messenger.showSnackBar(
-                SnackBar(content: Text(syncMessage(l10n, outcome))),
-              );
-            },
-          ),
+          if (!context.mounted) return;
+          final outcome = await ref
+              .read(syncControllerProvider.notifier)
+              .sync(manual: true);
+          messenger.showSnackBar(
+            SnackBar(content: Text(syncMessage(l10n, outcome))),
+          );
+        },
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
         ),
-      ],
+        icon: const Icon(Icons.sync, size: 24),
+        label: Text(context.l10n.forceSync),
+      ),
     );
   }
 
@@ -264,7 +239,7 @@ class DashboardScreen extends ConsumerWidget {
     required VoidCallback onAction,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -272,55 +247,12 @@ class DashboardScreen extends ConsumerWidget {
             child: Text(
               title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
                 color: context.colors.textPrimary,
               ),
             ),
           ),
-          TextButton(
-            onPressed: onAction,
-            style: TextButton.styleFrom(
-              foregroundColor: context.colors.primary,
-              textStyle: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-              ),
-            ),
-            child: Text(context.l10n.viewAll),
-          ),
+          TextButton(onPressed: onAction, child: Text(context.l10n.viewAll)),
         ],
-      ),
-    );
-  }
-}
-
-class _QuickActionButton extends StatelessWidget {
-  const _QuickActionButton({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.onPressed,
-  });
-
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: color,
-        side: BorderSide(color: color.withValues(alpha: 0.5)),
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-        shape: const RoundedRectangleBorder(borderRadius: AppSpacing.radiusMd),
-      ),
-      icon: Icon(icon, size: 20),
-      label: Text(
-        label,
-        style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.4),
       ),
     );
   }
@@ -338,14 +270,7 @@ class _ShimmerPlaceholder extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: context.colors.surface,
-        borderRadius: AppSpacing.radiusMd,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 10,
-            spreadRadius: 2,
-          ),
-        ],
+        borderRadius: AppRadius.md,
       ),
     );
   }

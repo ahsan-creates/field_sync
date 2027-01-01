@@ -1,3 +1,5 @@
+import 'package:field_sync/core/theme/app_colors.dart';
+import 'package:field_sync/core/theme/app_radius.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/widgets/photo_image.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,8 +36,8 @@ class PhotoGrid extends StatelessWidget {
       itemCount: maxPhotos,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: _columns,
-        crossAxisSpacing: AppSpacing.md,
-        mainAxisSpacing: AppSpacing.md,
+        crossAxisSpacing: AppSpacing.sm,
+        mainAxisSpacing: AppSpacing.sm,
       ),
       itemBuilder: (context, index) {
         if (index < photos.length) {
@@ -66,7 +68,7 @@ class _Thumbnail extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         ClipRRect(
-          borderRadius: AppSpacing.radiusMd,
+          borderRadius: AppRadius.md,
           child: ColoredBox(
             color: context.colors.fillStrong,
             child: PhotoImage(
@@ -81,10 +83,10 @@ class _Thumbnail extends StatelessWidget {
           child: IconButton.filled(
             tooltip: context.l10n.removePhoto,
             onPressed: onRemove,
-            iconSize: 14,
+            iconSize: 16,
             style: IconButton.styleFrom(
-              backgroundColor: Colors.black54,
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.photoScrim,
+              foregroundColor: AppColors.onPhoto,
             ),
             icon: const Icon(Icons.close),
           ),
@@ -107,11 +109,11 @@ class _EmptySlot extends StatelessWidget {
       label: context.l10n.addPhoto,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppSpacing.radiusMd,
+        borderRadius: AppRadius.md,
         child: Container(
           decoration: BoxDecoration(
             color: context.colors.fillSubtle,
-            borderRadius: AppSpacing.radiusMd,
+            borderRadius: AppRadius.md,
             border: Border.all(color: context.colors.border),
           ),
           child: isLoading
@@ -119,7 +121,7 @@ class _EmptySlot extends StatelessWidget {
               : Icon(
                   Icons.add_a_photo_outlined,
                   color: context.colors.placeholder,
-                  size: 28,
+                  size: 32,
                 ),
         ),
       ),

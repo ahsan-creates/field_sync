@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/core/theme/app_radius.dart';
+import 'package:field_sync/core/theme/app_typography.dart';
 
 class AppTheme {
   AppTheme._();
@@ -24,15 +26,17 @@ class AppTheme {
       blendOnLevel: 10,
       blendOnColors: false,
       useMaterial3Typography: true,
+      appBarCenterTitle: false,
+      fabRadius: AppRadius.floating,
       useM2StyleDividerInM3: true,
       alignedDropdown: true,
       useInputDecoratorThemeInDialogs: true,
-      cardRadius: 16,
-      outlinedButtonRadius: 12,
-      elevatedButtonRadius: 12,
-      filledButtonRadius: 12,
-      textButtonRadius: 12,
-      inputDecoratorRadius: 12,
+      cardRadius: AppRadius.card,
+      outlinedButtonRadius: AppRadius.card,
+      elevatedButtonRadius: AppRadius.card,
+      filledButtonRadius: AppRadius.card,
+      textButtonRadius: AppRadius.card,
+      inputDecoratorRadius: AppRadius.card,
       inputDecoratorBorderType: FlexInputBorderType.outline,
     ),
     visualDensity: FlexColorScheme.comfortablePlatformDensity,
@@ -40,6 +44,8 @@ class AppTheme {
     // Buttons and switches keep a touch area of at least 48 pixels.
     materialTapTargetSize: MaterialTapTargetSize.padded,
     fontFamily: 'Outfit',
+    textTheme: AppTypography.textTheme,
+    primaryTextTheme: AppTypography.textTheme,
   ).copyWith(extensions: const [AppPalette.light]);
 
   static final ThemeData dark = FlexThemeData.dark(
@@ -59,15 +65,17 @@ class AppTheme {
       blendOnLevel: 10,
       blendOnColors: false,
       useMaterial3Typography: true,
+      appBarCenterTitle: false,
+      fabRadius: AppRadius.floating,
       useM2StyleDividerInM3: true,
       alignedDropdown: true,
       useInputDecoratorThemeInDialogs: true,
-      cardRadius: 16,
-      outlinedButtonRadius: 12,
-      elevatedButtonRadius: 12,
-      filledButtonRadius: 12,
-      textButtonRadius: 12,
-      inputDecoratorRadius: 12,
+      cardRadius: AppRadius.card,
+      outlinedButtonRadius: AppRadius.card,
+      elevatedButtonRadius: AppRadius.card,
+      filledButtonRadius: AppRadius.card,
+      textButtonRadius: AppRadius.card,
+      inputDecoratorRadius: AppRadius.card,
       inputDecoratorBorderType: FlexInputBorderType.outline,
     ),
     visualDensity: FlexColorScheme.comfortablePlatformDensity,
@@ -75,5 +83,7 @@ class AppTheme {
     // Buttons and switches keep a touch area of at least 48 pixels.
     materialTapTargetSize: MaterialTapTargetSize.padded,
     fontFamily: 'Outfit',
+    textTheme: AppTypography.textTheme,
+    primaryTextTheme: AppTypography.textTheme,
   ).copyWith(extensions: const [AppPalette.dark]);
 }

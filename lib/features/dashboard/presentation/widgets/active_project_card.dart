@@ -36,10 +36,8 @@ class ActiveProjectCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.l10n.activeProject,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: context.colors.textPrimary,
-                    letterSpacing: 0.5,
                   ),
                 ),
               ),
@@ -48,21 +46,13 @@ class ActiveProjectCard extends StatelessWidget {
                   onPressed: onSwitch,
                   label: Text(context.l10n.switchProject),
                   icon: const Icon(Icons.swap_horiz, size: 16),
-                  style: TextButton.styleFrom(
-                    foregroundColor: context.colors.primary,
-                    textStyle: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                    ),
-                  ),
                 ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         AppCard(
           onTap: onTap,
-          padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -76,10 +66,7 @@ class ActiveProjectCard extends StatelessWidget {
                         Text(
                           project.name,
                           style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: context.colors.textPrimary,
-                              ),
+                              ?.copyWith(color: context.colors.textPrimary),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

@@ -1,3 +1,6 @@
+import 'package:field_sync/shared/widgets/glass/glass_dialog.dart';
+import 'package:field_sync/core/theme/app_radius.dart';
+import 'package:field_sync/shared/widgets/app_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:field_sync/shared/application/crash_providers.dart';
@@ -22,12 +25,17 @@ class SettingsScreen extends ConsumerWidget {
     final user = ref.watch(authSessionProvider).value;
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
 
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.settings), centerTitle: true),
+    return AppScaffold(
+      appBar: AppBar(title: Text(context.l10n.settings)),
       body: user == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lg,
+                AppSpacing.lg,
+                AppSpacing.lg,
+                MediaQuery.paddingOf(context).bottom + AppSpacing.xl,
+              ),
               children: [
                 _buildProfileCard(context, user),
                 const SizedBox(height: AppSpacing.lg),
@@ -137,7 +145,6 @@ class SettingsScreen extends ConsumerWidget {
 
                 const SizedBox(height: AppSpacing.xl),
                 _buildSignOutButton(context, ref),
-                const SizedBox(height: AppSpacing.xxxl),
               ],
             ),
     );
@@ -148,11 +155,11 @@ class SettingsScreen extends ConsumerWidget {
       elevation: 0,
       color: context.colors.primary.withValues(alpha: 0.05),
       shape: RoundedRectangleBorder(
-        borderRadius: AppSpacing.radiusLg,
+        borderRadius: AppRadius.md,
         side: BorderSide(color: context.colors.primary.withValues(alpha: 0.1)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Row(
           children: [
             Container(
@@ -165,24 +172,20 @@ class SettingsScreen extends ConsumerWidget {
                 backgroundColor: context.colors.surface,
                 child: Text(
                   user.name[0],
-                  style: TextStyle(
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: context.colors.primary,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 28,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     user.name,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                   Text(
                     user.email,
@@ -202,20 +205,15 @@ class SettingsScreen extends ConsumerWidget {
   Widget _buildSignOutButton(BuildContext context, WidgetRef ref) {
     return SizedBox(
       width: double.infinity,
-      child: FilledButton.icon(
+      // Outlined: signing out is not what the screen is mainly for.
+      child: OutlinedButton.icon(
         onPressed: () => _signOut(context, ref),
         icon: const Icon(Icons.logout_rounded),
-        label: Text(
-          context.l10n.signOutTitleCase,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        style: FilledButton.styleFrom(
-          backgroundColor: context.colors.failed,
-          foregroundColor: context.colors.onPrimary,
+        label: Text(context.l10n.signOutTitleCase),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: context.colors.failed,
+          side: BorderSide(color: context.colors.failed),
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppSpacing.radiusMd,
-          ),
         ),
       ),
     );
@@ -256,29 +254,28 @@ class SettingsScreen extends ConsumerWidget {
   ) {
     showDialog<void>(
       context: context,
-      builder: (context) => SimpleDialog(
-        title: Text(context.l10n.theme),
-        children: [
-          RadioGroup<ThemeMode>(
-            groupValue: current,
-            onChanged: (mode) {
-              if (mode != null) {
-                ref.read(settingsProvider.notifier).setThemeMode(mode);
-                Navigator.pop(context);
-              }
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final mode in ThemeMode.values)
-                  RadioListTile<ThemeMode>(
-                    title: Text(_themeName(context.l10n, mode)),
-                    value: mode,
-                  ),
-              ],
-            ),
+      builder: (context) => GlassDialog(
+        title: context.l10n.theme,
+        content: RadioGroup<ThemeMode>(
+          groupValue: current,
+          onChanged: (mode) {
+            if (mode != null) {
+              ref.read(settingsProvider.notifier).setThemeMode(mode);
+              Navigator.pop(context);
+            }
+          },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final mode in ThemeMode.values)
+                RadioListTile<ThemeMode>(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(_themeName(context.l10n, mode)),
+                  value: mode,
+                ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -288,15 +285,16 @@ class SettingsScreen extends ConsumerWidget {
     WidgetRef ref,
     int currentDays,
   ) {
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.dataRetention),
+      builder: (context) => GlassDialog(
+        title: context.l10n.dataRetention,
         content: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(context.l10n.retentionPrompt),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             RadioGroup<int>(
               groupValue: currentDays,
               onChanged: (val) {
@@ -308,12 +306,12 @@ class SettingsScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ...[7, 30, 90, 180].map(
-                    (days) => RadioListTile<int>(
+                  for (final days in [7, 30, 90, 180])
+                    RadioListTile<int>(
+                      contentPadding: EdgeInsets.zero,
                       title: Text(context.l10n.dayCount(days)),
                       value: days,
                     ),
-                  ),
                 ],
               ),
             ),

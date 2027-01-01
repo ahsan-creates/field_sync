@@ -80,7 +80,7 @@ class _FilterChip extends StatelessWidget {
           color: isSelected
               ? context.colors.onPrimary
               : context.colors.textPrimary,
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
         ),
       ),
       selected: isSelected,

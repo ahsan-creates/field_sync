@@ -18,10 +18,9 @@ class HistoryListItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: AppCard(
         onTap: onTap,
-        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -32,7 +31,6 @@ class HistoryListItem extends ConsumerWidget {
                   child: Text(
                     observation.title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
                       color: context.colors.textPrimary,
                     ),
                     maxLines: 1,
@@ -42,7 +40,7 @@ class HistoryListItem extends ConsumerWidget {
                 StatusBadge(type: _mapStatus(observation.status)),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Text(
@@ -50,10 +48,9 @@ class HistoryListItem extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.colors.textSecondary,
-                    letterSpacing: 0.5,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     ref.watch(projectNameProvider(observation.projectId)),
@@ -67,12 +64,11 @@ class HistoryListItem extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               observation.summary,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: context.colors.textPrimary.withValues(alpha: 0.8),
-                height: 1.4,
+                color: context.colors.textPrimary,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -88,7 +84,7 @@ class HistoryListItem extends ConsumerWidget {
                       size: 16,
                       color: context.colors.textSecondary,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpacing.sm),
                     Text(
                       AppUtils.formatDateTime(observation.timestamp),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -100,7 +96,7 @@ class HistoryListItem extends ConsumerWidget {
                 ),
                 Icon(
                   Icons.arrow_forward_ios,
-                  size: 12,
+                  size: 16,
                   color: context.colors.textSecondary,
                 ),
               ],

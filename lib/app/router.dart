@@ -1,8 +1,10 @@
+import 'package:field_sync/shared/widgets/glass/glass_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:field_sync/core/theme/app_palette.dart';
 import 'package:field_sync/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:field_sync/features/project_history/presentation/screens/history_screen.dart';
 import 'package:field_sync/features/outbox/presentation/screens/outbox_screen.dart';
@@ -139,6 +141,8 @@ class ScaffoldWithNavBar extends ConsumerWidget {
     final user = ref.watch(authSessionProvider).value;
 
     return Scaffold(
+      // Each screen scrolls under the glass bar, and pads its own end.
+      extendBody: true,
       body: navigationShell,
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
@@ -153,7 +157,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
                 ),
               ],
             ),
-          NavigationBar(
+          GlassNavigationBar(
             selectedIndex: navigationShell.currentIndex,
             destinations: [
               NavigationDestination(
@@ -183,10 +187,14 @@ class ScaffoldWithNavBar extends ConsumerWidget {
       ),
       floatingActionButton:
           navigationShell.currentIndex == 0 || navigationShell.currentIndex == 1
-          ? FloatingActionButton(
+          ? FloatingActionButton.extended(
               tooltip: context.l10n.newObservation,
               onPressed: () => context.pushNamed('new_observation'),
-              child: const Icon(Icons.add),
+              // Solid, as it is the screen's main action.
+              backgroundColor: context.colors.primary,
+              foregroundColor: context.colors.onPrimary,
+              icon: const Icon(Icons.add),
+              label: Text(context.l10n.newEntry),
             )
           : null,
     );

@@ -37,6 +37,7 @@ Branches start from `dev`.
 | C5 | Bundle the font | Completed | Branch `feat/bundle-font` |
 | C6 | Dark theme | Completed | Branch `feat/dark-theme`; checked in tests and rendered images, not yet on a phone |
 | C7 | Localization readiness | Completed | Branch `chore/localization`; English only |
+| E1–E4 | Design system: tokens, action hierarchy, glass and lighting, screen polish | Completed | Branch `feat/design-tokens`; not yet tried on a phone |
 | D1–D7 | New features | Requires Approval | |
 
 ## External blockers

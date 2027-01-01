@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 enum StatusType { synced, pending, failed }
 
@@ -18,17 +19,17 @@ class StatusBadge extends StatelessWidget {
     switch (type) {
       case StatusType.synced:
         color = context.colors.success;
-        label = 'Synced';
+        label = context.l10n.statusSynced;
         icon = Icons.check_circle_outline;
         break;
       case StatusType.pending:
         color = context.colors.pending;
-        label = 'Pending';
+        label = context.l10n.statusPending;
         icon = Icons.access_time;
         break;
       case StatusType.failed:
         color = context.colors.failed;
-        label = 'Failed';
+        label = context.l10n.statusFailed;
         icon = Icons.error_outline;
         break;
     }

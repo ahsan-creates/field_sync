@@ -149,7 +149,7 @@ void main() {
 
     final item = (await phone.queue.getSyncQueue()).single;
     expect(item.status, SyncStatus.failed);
-    expect(item.errorMessage, 'You are no longer a member of this project.');
+    expect(item.errorMessage, SyncFailureCode.unknownProject);
     expect((await phone.get('a')).status, ObservationStatus.failed);
     expect(server.requests, isNot(contains('/observations/a')));
   });
@@ -160,7 +160,7 @@ void main() {
     expect(await phone.sync(), 1);
 
     final item = (await phone.queue.getSyncQueue()).single;
-    expect(item.errorMessage, 'A photo file is missing from this phone.');
+    expect(item.errorMessage, SyncFailureCode.photoMissing);
   });
 
   test('downloads what another phone uploaded, with photos', () async {

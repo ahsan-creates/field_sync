@@ -12,6 +12,7 @@ import 'package:field_sync/features/observation_detail/presentation/screens/obse
 import 'package:field_sync/features/settings_auth/presentation/screens/sign_in_screen.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 part 'router.g.dart';
 
@@ -144,36 +145,36 @@ class ScaffoldWithNavBar extends ConsumerWidget {
         children: [
           if (user != null && !user.isAuthenticated)
             MaterialBanner(
-              content: const Text('Sign in again to keep syncing.'),
+              content: Text(context.l10n.signInAgainBanner),
               actions: [
                 TextButton(
                   onPressed: () => context.pushNamed('sign_in'),
-                  child: const Text('Sign in'),
+                  child: Text(context.l10n.signIn),
                 ),
               ],
             ),
           NavigationBar(
             selectedIndex: navigationShell.currentIndex,
-            destinations: const [
+            destinations: [
               NavigationDestination(
-                label: 'Dashboard',
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard),
+                label: context.l10n.navDashboard,
+                icon: const Icon(Icons.dashboard_outlined),
+                selectedIcon: const Icon(Icons.dashboard),
               ),
               NavigationDestination(
-                label: 'History',
-                icon: Icon(Icons.history_outlined),
-                selectedIcon: Icon(Icons.history),
+                label: context.l10n.navHistory,
+                icon: const Icon(Icons.history_outlined),
+                selectedIcon: const Icon(Icons.history),
               ),
               NavigationDestination(
-                label: 'Outbox',
-                icon: Icon(Icons.sync_outlined),
-                selectedIcon: Icon(Icons.sync),
+                label: context.l10n.navOutbox,
+                icon: const Icon(Icons.sync_outlined),
+                selectedIcon: const Icon(Icons.sync),
               ),
               NavigationDestination(
-                label: 'Settings',
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings),
+                label: context.l10n.settings,
+                icon: const Icon(Icons.settings_outlined),
+                selectedIcon: const Icon(Icons.settings),
               ),
             ],
             onDestinationSelected: (int index) => _onTap(context, index),
@@ -183,7 +184,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
       floatingActionButton:
           navigationShell.currentIndex == 0 || navigationShell.currentIndex == 1
           ? FloatingActionButton(
-              tooltip: 'New observation',
+              tooltip: context.l10n.newObservation,
               onPressed: () => context.pushNamed('new_observation'),
               child: const Icon(Icons.add),
             )

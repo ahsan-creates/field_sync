@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 /// Asks a yes or no question. Dismissing the dialog means no.
 Future<bool> confirmAction(
@@ -43,7 +44,7 @@ Future<bool> confirmDiscard(
   context,
   title: title,
   message: message,
-  confirmLabel: 'Discard',
-  cancelLabel: 'Keep',
+  confirmLabel: context.l10n.discard,
+  cancelLabel: context.l10n.keep,
   isDestructive: true,
 );

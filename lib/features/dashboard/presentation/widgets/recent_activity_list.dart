@@ -7,6 +7,7 @@ import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class RecentActivityList extends ConsumerWidget {
   const RecentActivityList({super.key, this.itemCount = 3});
@@ -24,7 +25,7 @@ class RecentActivityList extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 20),
               child: Text(
-                'No recent research activities.',
+                context.l10n.noRecentActivity,
                 style: TextStyle(color: context.colors.textSecondary),
               ),
             ),
@@ -44,10 +45,10 @@ class RecentActivityList extends ConsumerWidget {
           child: CircularProgressIndicator(),
         ),
       ),
-      error: (_, _) => const Center(
+      error: (_, _) => Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
-          child: Text('Failed to load recent activity.'),
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Text(context.l10n.recentActivityFailed),
         ),
       ),
     );

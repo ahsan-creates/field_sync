@@ -8,6 +8,7 @@ import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:field_sync/features/project_history/presentation/widgets/history_list_item.dart';
 import 'package:field_sync/features/project_history/presentation/widgets/history_filter_bar.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
@@ -38,7 +39,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     return Scaffold(
       backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Research History'),
+        title: Text(context.l10n.historyTitle),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(_headerHeight),
           child: Column(
@@ -52,7 +53,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   constraints: const BoxConstraints.tightFor(
                     height: _searchHeight,
                   ),
-                  hintText: 'Search Observations...',
+                  hintText: context.l10n.searchHint,
                   onChanged: (value) => setState(() => _searchQuery = value),
                   leading: const Icon(Icons.search, size: 20),
                   elevation: WidgetStateProperty.all(0),
@@ -95,9 +96,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               child: ListView(
                 children: [
                   SizedBox(height: MediaQuery.of(context).size.height * 0.2),
-                  const EmptyStateView(
-                    title: 'No results matched',
-                    message: 'Try adjusting your filters or search keywords.',
+                  EmptyStateView(
+                    title: context.l10n.noResults,
+                    message: context.l10n.noResultsHint,
                     icon: Icons.search_off_outlined,
                   ),
                 ],
@@ -124,10 +125,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ),
           );
         },
-        loading: () =>
-            const LoadingView(message: 'Querying historical research data...'),
+        loading: () => LoadingView(message: context.l10n.loadingHistory),
         error: (err, _) => ErrorView(
-          message: 'Could not load research archives.',
+          message: context.l10n.couldNotLoadHistory,
           onRetry: () => ref.refresh(observationsProvider),
         ),
       ),

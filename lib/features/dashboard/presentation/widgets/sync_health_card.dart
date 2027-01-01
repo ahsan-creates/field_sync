@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class SyncHealthCard extends StatelessWidget {
   const SyncHealthCard({super.key, required this.percentage, this.onTap});
@@ -13,8 +14,8 @@ class SyncHealthCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Determine status message based on percentage
     final statusMsg = percentage >= 1.0
-        ? 'All observations are marked as synced.'
-        : 'Some observations are not synced yet.';
+        ? context.l10n.allSynced
+        : context.l10n.someUnsynced;
 
     return AppCard(
       color: AppColors.primary,
@@ -27,7 +28,7 @@ class SyncHealthCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Sync Health',
+                  context.l10n.syncHealth,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

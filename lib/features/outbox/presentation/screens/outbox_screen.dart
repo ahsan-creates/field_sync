@@ -1,6 +1,7 @@
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/features/outbox/presentation/widgets/sync_queue_item.dart';
+import 'package:field_sync/shared/application/sync_controller.dart';
 import 'package:field_sync/shared/application/sync_queue_provider.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
@@ -11,9 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class OutboxScreen extends ConsumerWidget {
   const OutboxScreen({super.key});
-
-  static const String _requeuedMessage =
-      'Queued again. Nothing uploads until a server is connected.';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,8 +24,8 @@ class OutboxScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.sync),
-            tooltip: 'Refresh Queue',
-            onPressed: () => ref.refresh(syncQueueProvider),
+            tooltip: 'Sync now',
+            onPressed: () => _syncNow(context, ref),
           ),
         ],
       ),
@@ -156,12 +154,38 @@ class OutboxScreen extends ConsumerWidget {
     );
   }
 
-  void _handleRetry(BuildContext context, WidgetRef ref, String id) {
-    _run(
-      ScaffoldMessenger.of(context),
-      ref.read(syncQueueProvider.notifier).retrySync(id),
-      done: _requeuedMessage,
-    );
+  Future<void> _handleRetry(BuildContext context, WidgetRef ref, String id) =>
+      _retryThenSync(
+        context,
+        ref,
+        ref.read(syncQueueProvider.notifier).retrySync(id),
+      );
+
+  Future<void> _syncNow(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final outcome = await ref
+        .read(syncControllerProvider.notifier)
+        .sync(manual: true);
+    messenger.showSnackBar(SnackBar(content: Text(syncMessage(outcome))));
+  }
+
+  Future<void> _retryThenSync(
+    BuildContext context,
+    WidgetRef ref,
+    Future<void> retry,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final sync = ref.read(syncControllerProvider.notifier);
+    try {
+      await retry;
+    } on Exception {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not retry. Try again.')),
+      );
+      return;
+    }
+    final outcome = await sync.sync(manual: true);
+    messenger.showSnackBar(SnackBar(content: Text(syncMessage(outcome))));
   }
 
   Future<void> _handleRemove(
@@ -186,13 +210,12 @@ class OutboxScreen extends ConsumerWidget {
     );
   }
 
-  void _handleRetryAll(BuildContext context, WidgetRef ref) {
-    _run(
-      ScaffoldMessenger.of(context),
-      ref.read(syncQueueProvider.notifier).retryAll(),
-      done: _requeuedMessage,
-    );
-  }
+  Future<void> _handleRetryAll(BuildContext context, WidgetRef ref) =>
+      _retryThenSync(
+        context,
+        ref,
+        ref.read(syncQueueProvider.notifier).retryAll(),
+      );
 
   /// [done] is shown only once [action] has succeeded.
   Future<void> _run(

@@ -7,7 +7,12 @@ import 'package:path_provider/path_provider.dart';
 
 enum PhotoSource { camera, gallery }
 
-enum PhotoFailureReason { cameraDenied, galleryDenied, unavailable }
+enum PhotoFailureReason {
+  cameraDenied,
+  galleryDenied,
+  unsupported,
+  unavailable,
+}
 
 class PhotoFailure implements Exception {
   const PhotoFailure(this.reason);
@@ -25,6 +30,8 @@ abstract class PhotoStore {
   Future<String?> add(PhotoSource source);
 
   Future<void> delete(String name);
+
+  Future<void> deleteAll();
 
   Future<Directory> directory();
 }
@@ -65,8 +72,14 @@ class DevicePhotoStore implements PhotoStore {
       );
       if (picked == null) return null;
 
+      // Named by what the file is, not what it was called: the server takes
+      // only these two.
+      final extension = _extensionFor(await picked.readAsBytes());
+      if (extension == null) {
+        throw const PhotoFailure(PhotoFailureReason.unsupported);
+      }
       final folder = await directory();
-      final name = '${AppUtils.generateId()}${_extensionOf(picked.path)}';
+      final name = '${AppUtils.generateId()}$extension';
       await picked.saveTo('${folder.path}/$name');
       return name;
     } on PlatformException catch (error) {
@@ -90,9 +103,21 @@ class DevicePhotoStore implements PhotoStore {
     }
   }
 
-  String _extensionOf(String path) {
-    final file = path.split('/').last;
-    final dot = file.lastIndexOf('.');
-    return dot < 0 ? '.jpg' : file.substring(dot).toLowerCase();
+  @override
+  Future<void> deleteAll() async {
+    final folder = await directory();
+    await folder.delete(recursive: true);
+  }
+
+  String? _extensionFor(List<int> bytes) {
+    bool startsWith(List<int> signature) =>
+        bytes.length >= signature.length &&
+        Iterable<int>.generate(
+          signature.length,
+        ).every((i) => bytes[i] == signature[i]);
+
+    if (startsWith(const [0xff, 0xd8, 0xff])) return '.jpg';
+    if (startsWith(const [0x89, 0x50, 0x4e, 0x47])) return '.png';
+    return null;
   }
 }

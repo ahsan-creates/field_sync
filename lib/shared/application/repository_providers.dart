@@ -1,11 +1,14 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:field_sync/core/config/api_config.dart';
 import 'package:field_sync/shared/data/local/app_database.dart';
 import 'package:field_sync/shared/data/repositories/auth_repository.dart';
 import 'package:field_sync/shared/data/repositories/observation_repository.dart';
 import 'package:field_sync/shared/data/repositories/project_repository.dart';
 import 'package:field_sync/shared/data/repositories/settings_repository.dart';
 import 'package:field_sync/shared/data/repositories/sync_repository.dart';
+import 'package:field_sync/shared/data/services/api_client.dart';
+import 'package:field_sync/shared/data/services/session_store.dart';
 
 part 'repository_providers.g.dart';
 
@@ -16,9 +19,25 @@ AppDatabase appDatabase(Ref ref) {
   return database;
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
+SessionStore sessionStore(Ref ref) => SecureSessionStore();
+
+@Riverpod(keepAlive: true)
+ApiClient apiClient(Ref ref) {
+  final client = ApiClient(
+    baseUrl: ApiConfig.baseUrl,
+    store: ref.watch(sessionStoreProvider),
+  );
+  ref.onDispose(client.dispose);
+  return client;
+}
+
+@Riverpod(keepAlive: true)
 AuthRepository authRepository(Ref ref) {
-  return MockAuthRepository();
+  return ApiAuthRepository(
+    ref.watch(apiClientProvider),
+    ref.watch(sessionStoreProvider),
+  );
 }
 
 @Riverpod(keepAlive: true)

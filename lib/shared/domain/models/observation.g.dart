@@ -12,6 +12,9 @@ _Observation _$ObservationFromJson(Map<String, dynamic> json) => _Observation(
   title: json['title'] as String,
   summary: json['summary'] as String,
   timestamp: DateTime.parse(json['timestamp'] as String),
+  editedAt: json['editedAt'] == null
+      ? null
+      : DateTime.parse(json['editedAt'] as String),
   latitude: (json['latitude'] as num?)?.toDouble(),
   longitude: (json['longitude'] as num?)?.toDouble(),
   accuracy: (json['accuracy'] as num?)?.toDouble(),
@@ -33,6 +36,7 @@ Map<String, dynamic> _$ObservationToJson(_Observation instance) =>
       'title': instance.title,
       'summary': instance.summary,
       'timestamp': instance.timestamp.toIso8601String(),
+      'editedAt': instance.editedAt?.toIso8601String(),
       'latitude': instance.latitude,
       'longitude': instance.longitude,
       'accuracy': instance.accuracy,

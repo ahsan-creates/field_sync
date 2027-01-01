@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
+import 'package:field_sync/shared/application/projects_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 
@@ -52,13 +53,14 @@ class RecentActivityList extends ConsumerWidget {
   }
 }
 
-class _ActivityItem extends StatelessWidget {
+class _ActivityItem extends ConsumerWidget {
   const _ActivityItem({required this.observation});
 
   final Observation observation;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final project = ref.watch(projectNameProvider(observation.projectId));
     return Column(
       children: [
         ListTile(
@@ -91,7 +93,9 @@ class _ActivityItem extends StatelessWidget {
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4.0),
             child: Text(
-              '${observation.projectId} • ${AppUtils.formatDateTime(observation.timestamp)}',
+              '$project • ${AppUtils.formatDateTime(observation.timestamp)}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),

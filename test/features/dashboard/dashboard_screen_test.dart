@@ -48,7 +48,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Sync failed. Try again.'), findsOneWidget);
-    expect(find.textContaining('No server is connected'), findsNothing);
+    expect(find.text('Everything is up to date.'), findsNothing);
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 

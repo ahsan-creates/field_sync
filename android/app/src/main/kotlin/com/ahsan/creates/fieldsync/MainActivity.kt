@@ -1,4 +1,4 @@
-package com.example.field_sync
+package com.ahsan.creates.fieldsync
 
 import io.flutter.embedding.android.FlutterActivity
 

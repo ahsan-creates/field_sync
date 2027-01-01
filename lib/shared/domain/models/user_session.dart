@@ -15,11 +15,4 @@ abstract class UserSession with _$UserSession {
 
   factory UserSession.fromJson(Map<String, dynamic> json) =>
       _$UserSessionFromJson(json);
-
-  factory UserSession.anonymous() => const UserSession(
-    id: '',
-    email: '',
-    name: 'Guest Researcher',
-    isAuthenticated: false,
-  );
 }

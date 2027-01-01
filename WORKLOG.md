@@ -2,7 +2,7 @@
 
 FieldSync is a Flutter app for field researchers: record observations, queue them for sync, and browse project history.
 
-**Current state (2026-12-31):** data is stored on the device and survives restarts. There is no backend or real sign-in, so nothing is uploaded.
+**Current state (2026-12-31):** researchers sign in against our own server, projects come from it, and observations are stored on the device. They upload to the server, and download to the researcher's other devices. The server is not deployed yet.
 
 ## Getting started
 
@@ -15,6 +15,36 @@ dart run build_runner build   # regenerates *.g.dart and *.freezed.dart
 flutter test
 flutter run
 ```
+
+Signing in needs the server from the `field_sync_api` repository running. Debug builds find it on this computer from the Android emulator and iOS simulator. On a phone, give its address:
+
+```sh
+flutter run --dart-define=API_URL=http://<this computer's IP>:3000
+```
+
+Release builds need `--dart-define=API_URL=https://...`; unencrypted addresses are refused.
+
+## Crash reporting (Firebase)
+
+Debug builds report to the development project and release builds to the production one. Profile builds report nothing on Android and use development on iOS. A build without the files below runs normally and reports nothing.
+
+Set up once, on the free Spark plan:
+
+1. In the [Firebase console](https://console.firebase.google.com) create two projects, such as `fieldsync-dev` and `fieldsync-prod`. Google Analytics is not needed.
+2. In each, add an Android app and an iOS app, both with the ID `com.ahsan.creates.fieldsync`, and download their files. Skip the console's SDK steps; they are done.
+3. Open Crashlytics in each project.
+4. Put the files here (they are not committed):
+
+| File | Development | Production |
+|---|---|---|
+| `google-services.json` | `android/app/src/debug/` | `android/app/src/release/` |
+| `GoogleService-Info.plist` | `ios/firebase/development/` | `ios/firebase/production/` |
+
+Android needs both `google-services.json` files before it reports anything. Release builds then upload symbol files to Firebase, so they need a connection.
+
+To check that reports arrive, run with `--dart-define=CRASH_TEST=true`, close the run, open the app from its icon, tap Settings → Send test crash, and open it again. Crashlytics does not catch crashes while a debugger is attached on iOS.
+
+Reports hold the kind of error, where it happened and device details. Error messages are not sent, so observation text and positions stay on the phone.
 
 ## Git workflow
 
@@ -56,17 +86,18 @@ Main libraries: Riverpod (state), go_router (navigation), Freezed and json_seria
 
 | Feature | What exists | What is mock or missing |
 |---|---|---|
-| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Projects are sample data; notification button does nothing |
+| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Notification button does nothing |
 | New observation | Form with title, notes, health slider, photo grid | Real GPS position, accuracy and photos (camera or gallery, up to 6) |
 | History | List with search and status filter; entries open a detail screen that can be edited | No delete |
-| Outbox | Upload queue with retry and remove | No server, so nothing uploads |
-| Settings | Options are saved; sign in/out | Options have no effect yet; sign-in accepts a built-in mock account |
+| Outbox and sync | Uploads entries and photos, downloads changes, retries with backoff, Sync now and Force Sync; follows the Wi-Fi only and offline mode settings | Syncs only while the app is open; no background sync |
+| Sign-in | Invite code, password, stays signed in offline, sign-out removes the account's data | Not deployed; works against a development server |
+| Settings | Options are saved; server address; sign out | Options have no effect yet |
 
-The server is expected to be AWS Amplify (see the `TODO` comments); this is not confirmed.
+The server is our own API (NestJS and PostgreSQL) in the `field_sync_api` repository, to be hosted on Oracle Cloud.
 
 ## Local database
 
-Drift (SQLite), in `lib/shared/data/local/`. A new install is filled with sample projects and observations (`sample_data.dart`); remove that before release.
+Drift (SQLite), in `lib/shared/data/local/`. A new install is empty. Tests fill theirs from `test/support/sample_data.dart`.
 
 To change the schema: edit the tables, raise `schemaVersion`, add the step to `migration`, then run
 
@@ -84,7 +115,8 @@ and add a test that migrates from the previous version. Never edit a released sc
 
 The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have not been checked on a device.
 
-- **Nothing is uploaded.** Retry and Force Sync only put items back in the queue.
+- **No background sync:** uploads happen while the app is open.
+- "Synced today" counts observations captured today, not uploaded today.
 - **Android backup is on by default,** so observations, positions and photos can be copied to the user's Google account. Backups are limited to 25 MB, so photos could stop the whole backup.
 - **Android may close the app while the camera is open** on a low-memory device. The unsaved form, including that photo, is then lost.
 - A form lost because the app was closed leaves its photo files behind.
@@ -92,6 +124,41 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2026-12-31: crash reporting and environments (B8)
+
+- Firebase Crashlytics, with separate development (debug) and production (release) projects. No Flutter flavors.
+- Uncaught errors, failing providers and unexpected sync errors are reported, by type and stack only.
+- Added `firebase_core` and `firebase_crashlytics`, and a "Firebase config" build phase on iOS.
+- Built for Android and iOS without the Firebase files and with made-up ones; without them it starts on an Android emulator. The Firebase projects are set up and Crashlytics starts on an Android emulator. A test crash from an Android emulator arrived in the development project on 2027-01-01. iOS and production reports are not checked.
+
+### 2026-12-31: sync in the app (B6)
+
+- Queued entries and photos upload on their own; changes from the researcher's other devices download. The latest edit wins.
+- Follows the Wi-Fi only and offline mode settings; Sync now and Force Sync say why nothing happened.
+- A refused entry is marked failed with the reason. Connection problems keep it queued and retry after 5 seconds, doubling to 5 minutes.
+- Data retention now works: uploaded records older than the limit are removed from the phone, never unsent ones.
+- Database version 3 adds the edit time. Added `connectivity_plus`. Photos must be JPEG or PNG; title and text lengths are limited to what the server accepts.
+- Tested with a fake server, and two simulated phones synced through a local copy of the real server. Android and iOS build. Not yet tried on a device.
+
+### 2026-12-31: sign-in in the app (B5)
+
+- Sign-in and invite-code screens; nothing else opens without a signed-in researcher.
+- The session is kept in secure storage and works offline. If the server rejects it, a banner asks for the password; the app stays usable.
+- Projects come from the server and are stored on the device. Screens show project names instead of IDs.
+- The first sign-in deletes the earlier sample and test entries. Signing out, or signing in as someone else, deletes the account's data after a warning.
+- Sample data and the mock account are gone. The Biometric Lock switch, which did nothing, is removed.
+- Added `dio` and `flutter_secure_storage`. Debug builds may use an unencrypted local server; release builds may not.
+- Tested with a fake server, and the app's client was run against the real one. Not yet tried on a device.
+
+### 2026-12-31: app identity (B7)
+
+- App ID is `com.ahsan.creates.fieldsync` and the name is FieldSync, on both platforms. It installs as a new app; data from the old ID does not carry over.
+- New icon: a map pin with a leaf. Change it in `tool/generate_icons.py`, then run `python3 tool/generate_icons.py`.
+- Settings shows the real version from `pubspec.yaml`. Added `package_info_plus` as a direct dependency (already installed indirectly).
+- Android and iOS release builds compile. iOS was built unsigned; neither has run on a device.
+- Release signing is put off while there are no store accounts.
+- Owner decisions for B5 to B8 are recorded in `docs/PROJECT_OVERVIEW.md`.
 
 ### 2026-12-31: observation detail and edit (B4)
 

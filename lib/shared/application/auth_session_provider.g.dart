@@ -8,19 +8,25 @@ part of 'auth_session_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Who is signed in on this device, or null. `isAuthenticated` is false when
+/// the server wants the password again; the app stays usable meanwhile.
 
 @ProviderFor(AuthSession)
 final authSessionProvider = AuthSessionProvider._();
 
+/// Who is signed in on this device, or null. `isAuthenticated` is false when
+/// the server wants the password again; the app stays usable meanwhile.
 final class AuthSessionProvider
-    extends $AsyncNotifierProvider<AuthSession, UserSession> {
+    extends $AsyncNotifierProvider<AuthSession, UserSession?> {
+  /// Who is signed in on this device, or null. `isAuthenticated` is false when
+  /// the server wants the password again; the app stays usable meanwhile.
   AuthSessionProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'authSessionProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -33,19 +39,22 @@ final class AuthSessionProvider
   AuthSession create() => AuthSession();
 }
 
-String _$authSessionHash() => r'cc6f7a057a828a4918219daf00d7fe58ff8a0b09';
+String _$authSessionHash() => r'1d40be8fd75b99980d174314d5c135ce4739ba1d';
 
-abstract class _$AuthSession extends $AsyncNotifier<UserSession> {
-  FutureOr<UserSession> build();
+/// Who is signed in on this device, or null. `isAuthenticated` is false when
+/// the server wants the password again; the app stays usable meanwhile.
+
+abstract class _$AuthSession extends $AsyncNotifier<UserSession?> {
+  FutureOr<UserSession?> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<UserSession>, UserSession>;
+    final ref = this.ref as $Ref<AsyncValue<UserSession?>, UserSession?>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<UserSession>, UserSession>,
-              AsyncValue<UserSession>,
+              AnyNotifier<AsyncValue<UserSession?>, UserSession?>,
+              AsyncValue<UserSession?>,
               Object?,
               Object?
             >;

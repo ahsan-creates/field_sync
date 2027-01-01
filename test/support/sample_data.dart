@@ -4,9 +4,7 @@ import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/domain/models/project.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
 
-// TODO: Remove before release, once a backend supplies projects.
-
-/// Fills a newly created database so the screens have something to show.
+/// Fills a new test database so that screens have something to show.
 Future<void> insertSampleData(AppDatabase database) {
   return database.batch((batch) {
     batch

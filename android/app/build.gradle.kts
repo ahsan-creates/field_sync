@@ -4,8 +4,22 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// One Firebase project per environment: src/debug holds development and
+// src/release holds production. Without both, the app builds with no reporting.
+val hasFirebase =
+    listOf("debug", "release").all { file("src/$it/google-services.json").exists() }
+if (hasFirebase) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+    // Profile builds have no file of their own and report nothing.
+    extensions.configure<com.google.gms.googleservices.GoogleServicesPlugin.GoogleServicesPluginConfig> {
+        missingGoogleServicesStrategy =
+            com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
+    }
+}
+
 android {
-    namespace = "com.example.field_sync"
+    namespace = "com.ahsan.creates.fieldsync"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +29,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.field_sync"
+        applicationId = "com.ahsan.creates.fieldsync"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

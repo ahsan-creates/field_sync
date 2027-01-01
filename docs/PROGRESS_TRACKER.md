@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-B1 to B4 are done; all still need a check on a device. Next: merge `dev` into `main`, then the C tasks (B5 to B8 are blocked).
+B1 to B4 are in `main`; B5 to B8 are done and in `dev`. All still need a check on a real phone. Next is C1.
 
 Branches start from `dev`.
 
@@ -26,24 +26,22 @@ Branches start from `dev`.
 | B2 | Real GPS | Completed | Branch `feat/gps-location`; not yet on a physical device or iOS |
 | B3 | Real photos | Completed | Branch `feat/photos`; not yet on a device or iOS |
 | B4 | Detail and edit | Completed | Branch `feat/observation-detail`; not yet on a device |
-| B5 | Authentication | Blocked | Backend decision |
-| B6 | Sync engine | Blocked | Backend decision |
-| B7 | Release identity and signing | Blocked | Owner's values |
-| B8 | Crash reporting and environments | Blocked | Choice of service |
+| B5 | Authentication | Completed | Branch `feat/auth` here and in `field_sync_api`; server not deployed; not yet on a device |
+| B6 | Sync engine | Completed | Branch `feat/sync` here; server endpoints merged; checked against a local server, not yet on a device |
+| B7 | Release identity | Completed | Branch `feat/app-identity`; signing put off; not yet on a device |
+| B8 | Crash reporting and environments | Completed | Branch `feat/crash-reporting`; test crash received from an Android emulator in the development project on 2027-01-01 |
 | C1–C7 | Quality tasks | Pending | C3 (data providers out of widgets) was done as part of A4 |
 | D1–D7 | New features | Requires Approval | |
 
 ## External blockers
 
-- No backend, API contract or credentials.
-- CocoaPods on the audit machine is broken, so iOS builds cannot be verified there.
+- The server is not deployed; production needs the Oracle machine and a domain.
 
 ## Follow-ups noticed
 
-- Remove `sample_data.dart` once a backend supplies projects (B5, B6).
 - Decide on Android backup and database encryption before release: the database holds positions.
-- B6 must upload the queued items and their photos; until then Retry and Force Sync only re-queue them.
+- Sync runs only while the app is open; background sync is not planned in B6.
 - There is no way to delete an observation. If one is added, it must delete the photo files too.
-- "Synced today" counts observations captured today, because there is no sync time to use. Record one with the sync engine (B6).
+- "Synced today" counts observations captured today, because there is no sync time to use. B6 did not add one, so this is still open.
 - `package_info_plus` (pulled in by `geolocator`) still applies the Kotlin Gradle plugin; a future Flutter will refuse to build it. Check when updating `geolocator`.
 - `android.newDsl=false` and `android.builtInKotlin=false` come from the Flutter template and are temporary. Revisit on a future Flutter upgrade.

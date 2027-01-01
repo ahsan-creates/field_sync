@@ -28,9 +28,9 @@ A4 keeps data only until the app closes. Surviving a restart needs B1.
 | B2 | Real GPS with permission handling | form, platform config | B1 | M / Med | Real position and accuracy; denial handled |
 | B3 | Real photos | form, platform config | B1 | M / Med | Capture, preview, remove, persist |
 | B4 | Observation detail and edit | history, router | B1 | M / Low | Opens from History and Dashboard |
-| B5 | Authentication and secure token storage | auth, router | Backend decision | L / High | Real sign-in; protected routes |
+| B5 | Authentication and secure token storage | auth, router | Backend decision | L / High | Real sign-in against our own API (built with it, separate repository); protected routes |
 | B6 | Sync engine: retry, conflicts, connectivity, Wi-Fi only | `shared/` | B1, B5 | L / High | Offline entries upload once, without duplicates |
-| B7 | App ID, icon, name, signing, version | platform config | Owner's values | M / Med | Signed release builds |
+| B7 | App ID, icon, name, signing, version | platform config | Owner's values | M / Med | Release builds with the real identity; signing put off |
 | B8 | Crash reporting and environments | app entry, config | Choice of service | M / Low | Test crash is received |
 
 ## P2: quality

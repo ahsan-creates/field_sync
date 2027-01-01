@@ -1,18 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:field_sync/shared/application/projects_provider.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 
-class HistoryListItem extends StatelessWidget {
+class HistoryListItem extends ConsumerWidget {
   const HistoryListItem({super.key, required this.observation, this.onTap});
 
   final Observation observation;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: AppCard(
@@ -42,7 +44,7 @@ class HistoryListItem extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'PROJECT ID:',
+                  'PROJECT:',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.textSecondary,
@@ -50,12 +52,15 @@ class HistoryListItem extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  observation.projectId,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                    fontFamily: 'monospace',
+                Expanded(
+                  child: Text(
+                    ref.watch(projectNameProvider(observation.projectId)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],

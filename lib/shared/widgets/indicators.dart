@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 enum StatusType { synced, pending, failed }
 
@@ -17,17 +17,17 @@ class StatusBadge extends StatelessWidget {
 
     switch (type) {
       case StatusType.synced:
-        color = AppColors.success;
+        color = context.colors.success;
         label = 'Synced';
         icon = Icons.check_circle_outline;
         break;
       case StatusType.pending:
-        color = AppColors.pending;
+        color = context.colors.pending;
         label = 'Pending';
         icon = Icons.access_time;
         break;
       case StatusType.failed:
-        color = AppColors.failed;
+        color = context.colors.failed;
         label = 'Failed';
         icon = Icons.error_outline;
         break;
@@ -80,20 +80,20 @@ class StatBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Icon(icon, color: color ?? AppColors.primary, size: 28),
+        Icon(icon, color: color ?? context.colors.primary, size: 28),
         const SizedBox(height: AppSpacing.sm),
         Text(
           value,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
           ),
         ),
         Text(
           label,
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ).textTheme.bodySmall?.copyWith(color: context.colors.textSecondary),
         ),
       ],
     );

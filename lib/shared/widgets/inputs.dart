@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -40,7 +40,7 @@ class AppTextField extends StatelessWidget {
           label,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -62,17 +62,17 @@ class AppTextField extends StatelessWidget {
               horizontal: AppSpacing.lg,
               vertical: AppSpacing.md,
             ),
-            border: const OutlineInputBorder(
+            border: OutlineInputBorder(
               borderRadius: AppSpacing.radiusMd,
-              borderSide: BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: context.colors.border),
             ),
-            enabledBorder: const OutlineInputBorder(
+            enabledBorder: OutlineInputBorder(
               borderRadius: AppSpacing.radiusMd,
-              borderSide: BorderSide(color: AppColors.border),
+              borderSide: BorderSide(color: context.colors.border),
             ),
-            focusedBorder: const OutlineInputBorder(
+            focusedBorder: OutlineInputBorder(
               borderRadius: AppSpacing.radiusMd,
-              borderSide: BorderSide(color: AppColors.primary, width: 2),
+              borderSide: BorderSide(color: context.colors.primary, width: 2),
             ),
           ),
         ),

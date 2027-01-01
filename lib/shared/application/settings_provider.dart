@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:field_sync/shared/domain/models/app_settings.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
@@ -19,6 +20,9 @@ class Settings extends _$Settings {
 
   Future<void> toggleNotifications(bool value) =>
       _save((settings) => settings.copyWith(enableNotifications: value));
+
+  Future<void> setThemeMode(ThemeMode mode) =>
+      _save((settings) => settings.copyWith(themeMode: mode));
 
   Future<void> setRetentionDays(int value) =>
       _save((settings) => settings.copyWith(retentionDays: value));

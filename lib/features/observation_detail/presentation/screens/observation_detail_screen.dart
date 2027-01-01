@@ -1,4 +1,3 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/projects_provider.dart';
@@ -11,6 +10,7 @@ import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 /// One observation, with a way to correct it.
 class ObservationDetailScreen extends ConsumerWidget {
@@ -43,7 +43,7 @@ class ObservationDetailScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Observation'),
         actions: [

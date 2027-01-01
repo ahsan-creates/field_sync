@@ -1,10 +1,10 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/location_fix.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class GPSSensorCard extends StatelessWidget {
   const GPSSensorCard({
@@ -28,12 +28,12 @@ class GPSSensorCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
+              color: context.colors.primary.withValues(alpha: 0.1),
               borderRadius: AppSpacing.radiusMd,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.gps_fixed,
-              color: AppColors.primary,
+              color: context.colors.primary,
               size: 28,
             ),
           ),
@@ -47,7 +47,7 @@ class GPSSensorCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.0,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -105,7 +105,7 @@ class GPSSensorCard extends StatelessWidget {
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontFamily: 'monospace',
           fontWeight: FontWeight.bold,
-          color: AppColors.textPrimary,
+          color: context.colors.textPrimary,
           fontSize: 18,
         ),
       ),
@@ -145,8 +145,8 @@ class _AccuracyChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = accuracy < _goodAccuracyMetres
-        ? AppColors.success
-        : AppColors.accent;
+        ? context.colors.success
+        : context.colors.accent;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),

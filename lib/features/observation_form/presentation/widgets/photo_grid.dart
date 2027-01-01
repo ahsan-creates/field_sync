@@ -1,7 +1,7 @@
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/widgets/photo_image.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 /// Thumbnails of the chosen photos, then empty slots for more.
 class PhotoGrid extends StatelessWidget {
@@ -67,7 +67,7 @@ class _Thumbnail extends StatelessWidget {
         ClipRRect(
           borderRadius: AppSpacing.radiusMd,
           child: ColoredBox(
-            color: AppColors.fillStrong,
+            color: context.colors.fillStrong,
             child: PhotoImage(
               name: name,
               decodeWidth: PhotoImage.thumbnailWidth,
@@ -109,15 +109,15 @@ class _EmptySlot extends StatelessWidget {
         borderRadius: AppSpacing.radiusMd,
         child: Container(
           decoration: BoxDecoration(
-            color: AppColors.fillSubtle,
+            color: context.colors.fillSubtle,
             borderRadius: AppSpacing.radiusMd,
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.colors.border),
           ),
           child: isLoading
               ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(
+              : Icon(
                   Icons.add_a_photo_outlined,
-                  color: AppColors.placeholder,
+                  color: context.colors.placeholder,
                   size: 28,
                 ),
         ),

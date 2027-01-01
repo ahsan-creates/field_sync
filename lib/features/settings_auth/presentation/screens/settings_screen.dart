@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:field_sync/shared/application/crash_providers.dart';
 import 'package:field_sync/core/config/api_config.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/app_version_provider.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
@@ -12,6 +11,7 @@ import 'package:field_sync/shared/widgets/confirm_dialog.dart';
 import 'package:field_sync/shared/domain/models/app_settings.dart';
 import 'package:field_sync/features/settings_auth/presentation/widgets/settings_section.dart';
 import 'package:field_sync/features/settings_auth/presentation/widgets/settings_tile.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -40,7 +40,6 @@ class SettingsScreen extends ConsumerWidget {
                       subtitle: 'Force manual synchronization only',
                       trailing: Switch.adaptive(
                         value: settings.isOfflineMode,
-                        activeThumbColor: AppColors.primary,
                         onChanged: (val) => ref
                             .read(settingsProvider.notifier)
                             .toggleOfflineMode(val),
@@ -52,7 +51,6 @@ class SettingsScreen extends ConsumerWidget {
                       subtitle: 'Save cellular data bandwidth',
                       trailing: Switch.adaptive(
                         value: settings.syncOverWifiOnly,
-                        activeThumbColor: AppColors.primary,
                         onChanged: (val) => ref
                             .read(settingsProvider.notifier)
                             .toggleWifiOnly(val),
@@ -73,6 +71,19 @@ class SettingsScreen extends ConsumerWidget {
                 ),
 
                 SettingsSection(
+                  title: 'Appearance',
+                  children: [
+                    SettingsTile(
+                      icon: Icons.dark_mode_outlined,
+                      title: 'Theme',
+                      subtitle: _themeName(settings.themeMode),
+                      onTap: () =>
+                          _showThemeDialog(context, ref, settings.themeMode),
+                    ),
+                  ],
+                ),
+
+                SettingsSection(
                   title: 'Notifications',
                   children: [
                     SettingsTile(
@@ -81,7 +92,6 @@ class SettingsScreen extends ConsumerWidget {
                       subtitle: 'Sync alerts and project updates',
                       trailing: Switch.adaptive(
                         value: settings.enableNotifications,
-                        activeThumbColor: AppColors.primary,
                         onChanged: (val) => ref
                             .read(settingsProvider.notifier)
                             .toggleNotifications(val),
@@ -134,10 +144,10 @@ class SettingsScreen extends ConsumerWidget {
   Widget _buildProfileCard(BuildContext context, UserSession user) {
     return Card(
       elevation: 0,
-      color: AppColors.primary.withValues(alpha: 0.05),
+      color: context.colors.primary.withValues(alpha: 0.05),
       shape: RoundedRectangleBorder(
         borderRadius: AppSpacing.radiusLg,
-        side: BorderSide(color: AppColors.primary.withValues(alpha: 0.1)),
+        side: BorderSide(color: context.colors.primary.withValues(alpha: 0.1)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -146,15 +156,15 @@ class SettingsScreen extends ConsumerWidget {
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primary, width: 2),
+                border: Border.all(color: context.colors.primary, width: 2),
               ),
               child: CircleAvatar(
                 radius: 32,
-                backgroundColor: Colors.white,
+                backgroundColor: context.colors.surface,
                 child: Text(
                   user.name[0],
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: context.colors.primary,
                     fontWeight: FontWeight.bold,
                     fontSize: 28,
                   ),
@@ -175,7 +185,7 @@ class SettingsScreen extends ConsumerWidget {
                   Text(
                     user.email,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],
@@ -198,8 +208,8 @@ class SettingsScreen extends ConsumerWidget {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.failed,
-          foregroundColor: Colors.white,
+          backgroundColor: context.colors.failed,
+          foregroundColor: context.colors.onPrimary,
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
           shape: const RoundedRectangleBorder(
             borderRadius: AppSpacing.radiusMd,
@@ -232,6 +242,46 @@ class SettingsScreen extends ConsumerWidget {
         const SnackBar(content: Text('Could not sign out. Try again.')),
       );
     }
+  }
+
+  static String _themeName(ThemeMode mode) => switch (mode) {
+    ThemeMode.system => 'Same as the phone',
+    ThemeMode.light => 'Light',
+    ThemeMode.dark => 'Dark',
+  };
+
+  void _showThemeDialog(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeMode current,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Theme'),
+        children: [
+          RadioGroup<ThemeMode>(
+            groupValue: current,
+            onChanged: (mode) {
+              if (mode != null) {
+                ref.read(settingsProvider.notifier).setThemeMode(mode);
+                Navigator.pop(context);
+              }
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final mode in ThemeMode.values)
+                  RadioListTile<ThemeMode>(
+                    title: Text(_themeName(mode)),
+                    value: mode,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showRetentionDialog(

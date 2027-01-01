@@ -1,4 +1,3 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
@@ -7,6 +6,7 @@ import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class SyncQueueItem extends ConsumerWidget {
   const SyncQueueItem({
@@ -42,7 +42,7 @@ class SyncQueueItem extends ConsumerWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      _getTypeIcon(item.type),
+                      _getTypeIcon(context, item.type),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
@@ -54,7 +54,7 @@ class SyncQueueItem extends ConsumerWidget {
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.5,
-                                    color: AppColors.textSecondary,
+                                    color: context.colors.textSecondary,
                                   ),
                             ),
                             Text(
@@ -79,16 +79,16 @@ class SyncQueueItem extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
-                  color: AppColors.failed.withValues(alpha: 0.1),
+                  color: context.colors.failed.withValues(alpha: 0.1),
                   borderRadius: AppSpacing.radiusSm,
                   border: Border.all(
-                    color: AppColors.failed.withValues(alpha: 0.2),
+                    color: context.colors.failed.withValues(alpha: 0.2),
                   ),
                 ),
                 child: Text(
                   item.errorMessage!,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.failed,
+                    color: context.colors.failed,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -97,9 +97,9 @@ class SyncQueueItem extends ConsumerWidget {
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Created: ${AppUtils.formatDateTime(item.createdAt)}',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.colors.textSecondary,
+              ),
             ),
             // One above the other when large text leaves no room side by side.
             Align(
@@ -110,14 +110,14 @@ class SyncQueueItem extends ConsumerWidget {
                 children: [
                   TextButton.icon(
                     onPressed: onRemove,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline,
                       size: 16,
-                      color: AppColors.failed,
+                      color: context.colors.failed,
                     ),
-                    label: const Text(
+                    label: Text(
                       'Discard',
-                      style: TextStyle(color: AppColors.failed),
+                      style: TextStyle(color: context.colors.failed),
                     ),
                   ),
                   ElevatedButton.icon(
@@ -125,8 +125,8 @@ class SyncQueueItem extends ConsumerWidget {
                     icon: const Icon(Icons.refresh_outlined, size: 16),
                     label: const Text('Retry Now'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: context.colors.primary,
+                      foregroundColor: context.colors.onPrimary,
                     ),
                   ),
                 ],
@@ -138,19 +138,19 @@ class SyncQueueItem extends ConsumerWidget {
     );
   }
 
-  Widget _getTypeIcon(SyncItemType type) {
+  Widget _getTypeIcon(BuildContext context, SyncItemType type) {
     switch (type) {
       case SyncItemType.observation:
-        return const Icon(Icons.description_outlined, color: AppColors.primary);
+        return Icon(Icons.description_outlined, color: context.colors.primary);
       case SyncItemType.photo:
-        return const Icon(
+        return Icon(
           Icons.photo_library_outlined,
-          color: AppColors.primary,
+          color: context.colors.primary,
         );
       case SyncItemType.projectUpdate:
-        return const Icon(
+        return Icon(
           Icons.folder_shared_outlined,
-          color: AppColors.primary,
+          color: context.colors.primary,
         );
     }
   }

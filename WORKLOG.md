@@ -125,6 +125,13 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-01: dark theme (C6)
+
+- Settings → Appearance → Theme: same as the phone (the default), light or dark.
+- Colors that change between themes are in `AppPalette`; widgets read them as `context.colors`, not `AppColors`.
+- Fixed switches that showed no knob when on.
+- The accessibility tests now check both themes.
+
 ### 2027-01-01: bundled font (C5)
 
 - Outfit ships in `assets/fonts` (regular, medium, semi-bold, bold), from the [official repository](https://github.com/Outfitio/Outfit-Fonts) at commit `9027738`. Its licence is listed under Legal & Licenses.

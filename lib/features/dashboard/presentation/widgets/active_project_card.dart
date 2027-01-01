@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/project.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class ActiveProjectCard extends StatelessWidget {
   const ActiveProjectCard({
@@ -37,7 +37,7 @@ class ActiveProjectCard extends StatelessWidget {
                   'Active Research Project',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -48,7 +48,7 @@ class ActiveProjectCard extends StatelessWidget {
                   label: const Text('Switch'),
                   icon: const Icon(Icons.swap_horiz, size: 16),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.primary,
+                    foregroundColor: context.colors.primary,
                     textStyle: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -77,7 +77,7 @@ class ActiveProjectCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                                color: context.colors.textPrimary,
                               ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -91,17 +91,17 @@ class ActiveProjectCard extends StatelessWidget {
               const Divider(height: 24, thickness: 1),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_on_outlined,
                     size: 16,
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       project.location,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: context.colors.textPrimary,
                       ),
                     ),
                   ),
@@ -110,17 +110,17 @@ class ActiveProjectCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.update_outlined,
                     size: 16,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       'Last updated: ${AppUtils.formatDateTime(project.lastSyncTime)}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                     ),
                   ),

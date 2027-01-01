@@ -7,6 +7,9 @@ class AppColors {
   static const Color secondary = Color(0xFF2E7D32);
   static const Color accent = Color(0xFFFF6D00); // Safety Orange
 
+  /// [accent] darkened until text in it is readable on a light background.
+  static const Color accentText = Color(0xFFB34700);
+
   static const Color background = Color(0xFFF5F5F5);
   static const Color error = Color(0xFFD32F2F);
 

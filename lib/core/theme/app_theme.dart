@@ -37,6 +37,8 @@ class AppTheme {
     ),
     visualDensity: FlexColorScheme.comfortablePlatformDensity,
     useMaterial3: true,
+    // Buttons and switches keep a touch area of at least 48 pixels.
+    materialTapTargetSize: MaterialTapTargetSize.padded,
     fontFamily: GoogleFonts.outfit().fontFamily,
   );
 }

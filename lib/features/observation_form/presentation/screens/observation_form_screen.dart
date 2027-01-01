@@ -383,13 +383,20 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                     overlayColor: trackColor.withValues(alpha: 0.1),
                     trackHeight: 6,
                   ),
-                  child: Slider(
-                    value: value,
-                    min: 0.0,
-                    max: 1.0,
-                    onChanged: (val) => ref
-                        .read(observationDraftProvider.notifier)
-                        .updateHealth(val),
+                  child: MergeSemantics(
+                    child: Semantics(
+                      label: 'Specimen health',
+                      child: Slider(
+                        value: value,
+                        min: 0.0,
+                        max: 1.0,
+                        semanticFormatterCallback: (val) =>
+                            '${(val * 100).round()} percent',
+                        onChanged: (val) => ref
+                            .read(observationDraftProvider.notifier)
+                            .updateHealth(val),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -398,28 +405,21 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'CRITICAL',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  'STABLE',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  'PRISTINE',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final label in const ['CRITICAL', 'STABLE', 'PRISTINE'])
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],

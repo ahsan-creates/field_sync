@@ -35,6 +35,7 @@ class DashboardScreen extends ConsumerWidget {
         centerTitle: false,
         actions: [
           IconButton(
+            tooltip: 'Notifications',
             icon: const Icon(Icons.notifications_none_outlined),
             onPressed: () {
               // Notification feature placeholder
@@ -132,10 +133,13 @@ class DashboardScreen extends ConsumerWidget {
 
     showModalBottomSheet(
       context: context,
+      // As tall as its contents need, and scrollable when that is not enough.
+      isScrollControlled: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => Container(
+      builder: (context) => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -200,7 +204,7 @@ class DashboardScreen extends ConsumerWidget {
           child: _QuickActionButton(
             label: 'Force Sync',
             icon: Icons.sync,
-            color: AppColors.accent,
+            color: AppColors.accentText,
             onPressed: () async {
               final messenger = ScaffoldMessenger.of(context);
               try {
@@ -266,11 +270,13 @@ class DashboardScreen extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           TextButton(

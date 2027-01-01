@@ -139,14 +139,18 @@ class _Details extends ConsumerWidget {
       crossAxisSpacing: AppSpacing.md,
       mainAxisSpacing: AppSpacing.md,
       children: [
-        for (final name in observation.photos)
-          InkWell(
-            onTap: () => _showPhoto(context, name),
-            child: ClipRRect(
-              borderRadius: AppSpacing.radiusMd,
-              child: PhotoImage(
-                name: name,
-                decodeWidth: PhotoImage.thumbnailWidth,
+        for (final (index, name) in observation.photos.indexed)
+          Semantics(
+            button: true,
+            label: 'View photo ${index + 1} of ${observation.photos.length}',
+            child: InkWell(
+              onTap: () => _showPhoto(context, name),
+              child: ClipRRect(
+                borderRadius: AppSpacing.radiusMd,
+                child: PhotoImage(
+                  name: name,
+                  decodeWidth: PhotoImage.thumbnailWidth,
+                ),
               ),
             ),
           ),

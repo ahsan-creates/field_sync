@@ -81,7 +81,6 @@ class _Thumbnail extends StatelessWidget {
             tooltip: 'Remove photo',
             onPressed: onRemove,
             iconSize: 14,
-            visualDensity: VisualDensity.compact,
             style: IconButton.styleFrom(
               backgroundColor: Colors.black54,
               foregroundColor: Colors.white,

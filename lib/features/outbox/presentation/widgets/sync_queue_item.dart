@@ -117,9 +117,7 @@ class SyncQueueItem extends ConsumerWidget {
                         'Discard',
                         style: TextStyle(color: AppColors.failed),
                       ),
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
+                      style: TextButton.styleFrom(),
                     ),
                     const SizedBox(width: 1),
                     ElevatedButton.icon(
@@ -127,7 +125,6 @@ class SyncQueueItem extends ConsumerWidget {
                       icon: const Icon(Icons.refresh_outlined, size: 16),
                       label: const Text('Retry Now'),
                       style: ElevatedButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
                       ),

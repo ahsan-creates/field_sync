@@ -1,6 +1,5 @@
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'package:field_sync/core/theme/app_colors.dart';
 
@@ -39,6 +38,6 @@ class AppTheme {
     useMaterial3: true,
     // Buttons and switches keep a touch area of at least 48 pixels.
     materialTapTargetSize: MaterialTapTargetSize.padded,
-    fontFamily: GoogleFonts.outfit().fontFamily,
+    fontFamily: 'Outfit',
   );
 }

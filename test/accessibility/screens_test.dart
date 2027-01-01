@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:field_sync/app/router.dart';
 import 'package:field_sync/core/theme/app_theme.dart';
 import 'package:field_sync/shared/application/location_provider.dart';
@@ -17,22 +15,22 @@ import '../support/fake_server.dart';
 import '../support/server_overrides.dart';
 import '../support/test_database.dart';
 
-/// Real letter widths. The test font draws every letter as a square, which
+/// The app's own font. The test font draws every letter as a square, which
 /// would report overflows no phone would show.
 Future<void> loadFonts() async {
-  final root = Platform.environment['FLUTTER_ROOT'];
-  final file = File(
-    '$root/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf',
-  );
-  final bytes = ByteData.sublistView(file.readAsBytesSync());
-  for (final family in ['Outfit', 'Outfit_regular', 'Roboto']) {
-    await (FontLoader(family)..addFont(Future.value(bytes))).load();
+  final font = FontLoader('Outfit');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+    font.addFont(rootBundle.load('assets/fonts/Outfit-$weight.ttf'));
   }
+  await font.load();
 }
 
 void main() {
   late GoRouter router;
-  setUpAll(loadFonts);
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await loadFonts();
+  });
 
   Future<void> open(
     WidgetTester tester,

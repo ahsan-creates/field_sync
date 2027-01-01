@@ -1,4 +1,3 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
 import 'package:field_sync/shared/domain/models/api_failure.dart';
@@ -7,6 +6,7 @@ import 'package:field_sync/shared/widgets/inputs.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 /// Signs in with a password, or sets one using an invite code.
 class SignInScreen extends ConsumerStatefulWidget {
@@ -44,7 +44,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       // Only when opened over the app, to renew an ended session.
       appBar: context.canPop() ? AppBar() : null,
       body: SafeArea(
@@ -62,7 +62,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       textAlign: TextAlign.center,
                       style: textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primary,
+                        color: context.colors.primary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -100,7 +100,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       Text(
                         error,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.error),
+                        style: TextStyle(color: context.colors.error),
                       ),
                     ],
                     const SizedBox(height: AppSpacing.xl),

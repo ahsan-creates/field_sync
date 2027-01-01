@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class HistoryFilterBar extends StatelessWidget {
   const HistoryFilterBar({
@@ -33,21 +33,21 @@ class HistoryFilterBar extends StatelessWidget {
             label: 'Synced',
             isSelected: selectedStatus == ObservationStatus.synced,
             onSelected: () => onStatusChanged(ObservationStatus.synced),
-            color: AppColors.success,
+            color: context.colors.success,
           ),
           const SizedBox(width: AppSpacing.sm),
           _FilterChip(
             label: 'Pending',
             isSelected: selectedStatus == ObservationStatus.pending,
             onSelected: () => onStatusChanged(ObservationStatus.pending),
-            color: AppColors.pending,
+            color: context.colors.pending,
           ),
           const SizedBox(width: AppSpacing.sm),
           _FilterChip(
             label: 'Failed',
             isSelected: selectedStatus == ObservationStatus.failed,
             onSelected: () => onStatusChanged(ObservationStatus.failed),
-            color: AppColors.failed,
+            color: context.colors.failed,
           ),
         ],
       ),
@@ -70,25 +70,27 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = color ?? AppColors.primary;
+    final activeColor = color ?? context.colors.primary;
 
     return ChoiceChip(
       label: Text(
         label,
         style: TextStyle(
-          color: isSelected ? Colors.white : AppColors.textPrimary,
+          color: isSelected
+              ? context.colors.onPrimary
+              : context.colors.textPrimary,
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
       selected: isSelected,
       onSelected: (_) => onSelected(),
       selectedColor: activeColor,
-      backgroundColor: AppColors.fill,
+      backgroundColor: context.colors.fill,
       showCheckmark: false,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       side: isSelected
           ? BorderSide.none
-          : const BorderSide(color: AppColors.border),
+          : BorderSide(color: context.colors.border),
     );
   }
 }

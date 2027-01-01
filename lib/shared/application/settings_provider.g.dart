@@ -33,7 +33,7 @@ final class SettingsProvider
   Settings create() => Settings();
 }
 
-String _$settingsHash() => r'97931df3c1ec5c6ede9ad891d9e7ceadb058ee9e';
+String _$settingsHash() => r'ba69f8a7d5435c559d0e5bcd32b97ef855b15119';
 
 abstract class _$Settings extends $AsyncNotifier<AppSettings> {
   FutureOr<AppSettings> build();

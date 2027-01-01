@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:field_sync/shared/application/photo_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 /// Shows the stored photo called [name].
 class PhotoImage extends ConsumerWidget {
@@ -34,7 +34,7 @@ class PhotoImage extends ConsumerWidget {
       cacheWidth: decodeWidth,
       semanticLabel: 'Attached photo',
       errorBuilder: (_, _, _) =>
-          const Icon(Icons.broken_image_outlined, color: AppColors.muted),
+          Icon(Icons.broken_image_outlined, color: context.colors.muted),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:field_sync/app/router.dart';
 import 'package:field_sync/core/theme/app_theme.dart';
 import 'package:field_sync/shared/application/crash_providers.dart';
+import 'package:field_sync/shared/application/settings_provider.dart';
 import 'package:field_sync/shared/application/sync_controller.dart';
 import 'package:field_sync/shared/data/services/crash_reporter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +59,9 @@ class _FieldSyncAppState extends ConsumerState<FieldSyncApp> {
     return MaterialApp.router(
       title: 'FieldSync',
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode:
+          ref.watch(settingsProvider).value?.themeMode ?? ThemeMode.system,
       routerConfig: ref.watch(routerProvider),
       debugShowCheckedModeBanner: false,
     );

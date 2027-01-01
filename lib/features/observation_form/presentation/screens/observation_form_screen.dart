@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/location_provider.dart';
@@ -20,6 +19,7 @@ import 'package:field_sync/features/observation_form/presentation/widgets/form_s
 import 'package:field_sync/features/observation_form/presentation/widgets/gps_sensor_card.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/photo_grid.dart';
 import 'package:field_sync/shared/widgets/recorded_position.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 /// Records a new observation, or edits the one with [observationId].
 class ObservationFormScreen extends ConsumerStatefulWidget {
@@ -241,7 +241,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
   Widget _buildWaitingScaffold(BuildContext context, Widget body) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: Text(_screenTitle),
         actions: [
@@ -258,7 +258,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
   Widget _buildForm(BuildContext context, Observation draft) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: Text(_screenTitle),
         actions: [
@@ -324,9 +324,9 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                 title: 'Metric Classification',
                 trailing: Text(
                   '${(draft.specimenHealth * 100).toInt()}% Health',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                   ),
                 ),
                 child: _buildSpecimenHealthCard(context, draft.specimenHealth),
@@ -361,11 +361,11 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   Widget _buildSpecimenHealthCard(BuildContext context, double value) {
     Color trackColor;
     if (value > 0.7) {
-      trackColor = AppColors.success;
+      trackColor = context.colors.success;
     } else if (value < 0.4) {
-      trackColor = AppColors.failed;
+      trackColor = context.colors.failed;
     } else {
-      trackColor = AppColors.primary;
+      trackColor = context.colors.primary;
     }
 
     return AppCard(
@@ -436,7 +436,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
             ? null
             : () => _handleSubmit(context, ref),
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: context.colors.primary,
           shape: const RoundedRectangleBorder(
             borderRadius: AppSpacing.radiusMd,
           ),
@@ -498,6 +498,8 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     }
 
     final messenger = ScaffoldMessenger.of(context);
+    // Read now: the context may be gone once saving has finished.
+    final snackColor = context.colors.primary;
     setState(() => _isSubmitting = true);
     final store = ref.read(photoStoreProvider);
     final removedPhotos = [
@@ -528,7 +530,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
               ? 'Changes saved and queued for synchronization.'
               : 'Observation queued for synchronization.',
         ),
-        backgroundColor: AppColors.primary,
+        backgroundColor: snackColor,
       ),
     );
     // The draft is disposed with the screen; resetting it here would replace

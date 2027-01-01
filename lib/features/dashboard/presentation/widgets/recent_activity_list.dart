@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/projects_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class RecentActivityList extends ConsumerWidget {
   const RecentActivityList({super.key, this.itemCount = 3});
@@ -20,12 +20,12 @@ class RecentActivityList extends ConsumerWidget {
     return observationsAsync.when(
       data: (observations) {
         if (observations.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
+              padding: const EdgeInsets.symmetric(vertical: 20),
               child: Text(
                 'No recent research activities.',
-                style: TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: context.colors.textSecondary),
               ),
             ),
           );
@@ -72,21 +72,21 @@ class _ActivityItem extends ConsumerWidget {
           leading: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
+              color: context.colors.primary.withValues(alpha: 0.1),
               borderRadius: AppSpacing.radiusMd,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.description_outlined,
-              color: AppColors.primary,
+              color: context.colors.primary,
               size: 24,
             ),
           ),
           title: Text(
             observation.title,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 15,
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -97,9 +97,9 @@ class _ActivityItem extends ConsumerWidget {
               '$project • ${AppUtils.formatDateTime(observation.timestamp)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.colors.textSecondary,
+              ),
             ),
           ),
           trailing: _StatusIndicator(status: observation.status),
@@ -124,13 +124,13 @@ class _StatusIndicator extends StatelessWidget {
     Color color;
     switch (status) {
       case ObservationStatus.synced:
-        color = AppColors.success;
+        color = context.colors.success;
         break;
       case ObservationStatus.pending:
-        color = AppColors.pending;
+        color = context.colors.pending;
         break;
       case ObservationStatus.failed:
-        color = AppColors.failed;
+        color = context.colors.failed;
         break;
     }
 

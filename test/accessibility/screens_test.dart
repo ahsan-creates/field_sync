@@ -38,6 +38,7 @@ void main() {
     bool signedIn = true,
     Size size = const Size(400, 1600),
     double textScale = 1,
+    ThemeMode theme = ThemeMode.light,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -58,6 +59,8 @@ void main() {
         child: Consumer(
           builder: (context, ref, _) => MaterialApp.router(
             theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: theme,
             routerConfig: router = ref.watch(routerProvider),
           ),
         ),
@@ -84,6 +87,7 @@ void main() {
   final popups = {
     'project picker': ('/', 'Switch'),
     'retention dialog': ('/settings', 'Data Retention'),
+    'theme dialog': ('/settings', 'Theme'),
   };
 
   for (final MapEntry(key: name, value: (location, opener)) in popups.entries) {
@@ -104,23 +108,27 @@ void main() {
   for (final MapEntry(key: name, value: location) in screens.entries) {
     final signedIn = name != 'sign-in';
 
-    testWidgets('$name: labels, touch targets and contrast', (tester) async {
-      final semantics = tester.ensureSemantics();
-      await open(tester, location, signedIn: signedIn);
+    for (final theme in [ThemeMode.light, ThemeMode.dark]) {
+      testWidgets('$name, ${theme.name}: labels, touch targets and contrast', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        await open(tester, location, signedIn: signedIn, theme: theme);
 
-      final problems = <String>[];
-      for (final guideline in [
-        androidTapTargetGuideline,
-        labeledTapTargetGuideline,
-        textContrastGuideline,
-      ]) {
-        final result = await guideline.evaluate(tester);
-        if (!result.passed) problems.add(result.reason!);
-      }
+        final problems = <String>[];
+        for (final guideline in [
+          androidTapTargetGuideline,
+          labeledTapTargetGuideline,
+          textContrastGuideline,
+        ]) {
+          final result = await guideline.evaluate(tester);
+          if (!result.passed) problems.add(result.reason!);
+        }
 
-      expect(problems.join('\n'), isEmpty);
-      semantics.dispose();
-    });
+        expect(problems.join('\n'), isEmpty);
+        semantics.dispose();
+      });
+    }
 
     testWidgets('$name: fits a small phone with large text', (tester) async {
       await open(

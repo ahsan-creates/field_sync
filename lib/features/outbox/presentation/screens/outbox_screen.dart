@@ -1,4 +1,3 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/features/outbox/presentation/widgets/sync_queue_item.dart';
 import 'package:field_sync/shared/application/sync_controller.dart';
@@ -9,6 +8,7 @@ import 'package:field_sync/shared/widgets/confirm_dialog.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class OutboxScreen extends ConsumerWidget {
   const OutboxScreen({super.key});
@@ -18,7 +18,7 @@ class OutboxScreen extends ConsumerWidget {
     final syncQueueAsync = ref.watch(syncQueueProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Synchronization Manager'),
         actions: [
@@ -88,7 +88,7 @@ class OutboxScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.md),
-        borderSide: const BorderSide(color: AppColors.primary, width: 2),
+        borderSide: BorderSide(color: context.colors.primary, width: 2),
         // The button moves below the counts when large text leaves no room.
         child: SizedBox(
           width: double.infinity,
@@ -106,14 +106,14 @@ class OutboxScreen extends ConsumerWidget {
                       context,
                       'PENDING',
                       pendingCount.toString(),
-                      AppColors.accent,
+                      context.colors.accent,
                     ),
                     const VerticalDivider(width: 32, thickness: 1),
                     _buildStat(
                       context,
                       'FAILED',
                       failedCount.toString(),
-                      AppColors.failed,
+                      context.colors.failed,
                     ),
                   ],
                 ),
@@ -122,8 +122,8 @@ class OutboxScreen extends ConsumerWidget {
                 ElevatedButton(
                   onPressed: () => _handleRetryAll(context, ref),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.colors.primary,
+                    foregroundColor: context.colors.onPrimary,
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppSpacing.radiusSm,
                     ),
@@ -158,7 +158,7 @@ class OutboxScreen extends ConsumerWidget {
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            color: AppColors.textSecondary,
+            color: context.colors.textSecondary,
             letterSpacing: 0.5,
           ),
         ),

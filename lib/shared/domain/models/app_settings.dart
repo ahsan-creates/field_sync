@@ -9,7 +9,7 @@ abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
     @Default(false) bool isOfflineMode,
     @Default(true) bool syncOverWifiOnly,
-    @Default(ThemeMode.light) ThemeMode themeMode,
+    @Default(ThemeMode.system) ThemeMode themeMode,
     @Default(true) bool enableNotifications,
     @Default(30) int retentionDays,
   }) = _AppSettings;

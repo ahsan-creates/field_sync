@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:field_sync/features/project_history/presentation/widgets/history_list_item.dart';
 import 'package:field_sync/features/project_history/presentation/widgets/history_filter_bar.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
@@ -36,7 +36,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final observationsAsync = ref.watch(observationsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('Research History'),
         bottom: PreferredSize(
@@ -56,7 +56,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   onChanged: (value) => setState(() => _searchQuery = value),
                   leading: const Icon(Icons.search, size: 20),
                   elevation: WidgetStateProperty.all(0),
-                  backgroundColor: WidgetStateProperty.all(AppColors.fill),
+                  backgroundColor: WidgetStateProperty.all(context.colors.fill),
                   padding: WidgetStateProperty.all(
                     const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                   ),
@@ -91,7 +91,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           if (filtered.isEmpty) {
             return RefreshIndicator(
               onRefresh: () => ref.refresh(observationsProvider.future),
-              color: AppColors.primary,
+              color: context.colors.primary,
               child: ListView(
                 children: [
                   SizedBox(height: MediaQuery.of(context).size.height * 0.2),
@@ -107,7 +107,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
           return RefreshIndicator(
             onRefresh: () => ref.refresh(observationsProvider.future),
-            color: AppColors.primary,
+            color: context.colors.primary,
             child: ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.lg),
               itemCount: filtered.length,

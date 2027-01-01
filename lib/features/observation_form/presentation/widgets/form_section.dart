@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class FormSection extends StatelessWidget {
   const FormSection({
@@ -33,7 +33,7 @@ class FormSection extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.5,
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                   ),
                 ),
               ),

@@ -1,4 +1,3 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/features/dashboard/presentation/widgets/active_project_card.dart';
 import 'package:field_sync/features/dashboard/presentation/widgets/recent_activity_list.dart';
@@ -18,6 +17,7 @@ import 'package:field_sync/shared/application/sync_queue_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -29,7 +29,7 @@ class DashboardScreen extends ConsumerWidget {
     final observations = ref.watch(observationsProvider).value ?? [];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: const Text('FieldSync Dashboard'),
         centerTitle: false,
@@ -46,7 +46,7 @@ class DashboardScreen extends ConsumerWidget {
       ),
       body: statsAsync.when(
         data: (stats) => RefreshIndicator(
-          color: AppColors.primary,
+          color: context.colors.primary,
           onRefresh: () async {
             ref.invalidate(dashboardStatsProvider);
             ref.invalidate(activeProjectProvider);
@@ -91,7 +91,7 @@ class DashboardScreen extends ConsumerWidget {
                     _buildQuickActions(context, ref),
                     const SizedBox(height: AppSpacing.xl),
 
-                    _buildStatsGrid(stats),
+                    _buildStatsGrid(context, stats),
                     const SizedBox(height: AppSpacing.xl),
 
                     _buildSectionHeader(
@@ -156,10 +156,7 @@ class DashboardScreen extends ConsumerWidget {
             ),
             ...projects.map(
               (project) => ListTile(
-                leading: const Icon(
-                  Icons.folder_open,
-                  color: AppColors.primary,
-                ),
+                leading: Icon(Icons.folder_open, color: context.colors.primary),
                 title: Text(
                   project.name,
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -195,7 +192,7 @@ class DashboardScreen extends ConsumerWidget {
           child: _QuickActionButton(
             label: 'New Entry',
             icon: Icons.add_circle_outline,
-            color: AppColors.primary,
+            color: context.colors.primary,
             onPressed: () => context.pushNamed('new_observation'),
           ),
         ),
@@ -204,7 +201,7 @@ class DashboardScreen extends ConsumerWidget {
           child: _QuickActionButton(
             label: 'Force Sync',
             icon: Icons.sync,
-            color: AppColors.accentText,
+            color: context.colors.accentText,
             onPressed: () async {
               final messenger = ScaffoldMessenger.of(context);
               try {
@@ -230,7 +227,7 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatsGrid(dynamic stats) {
+  Widget _buildStatsGrid(BuildContext context, dynamic stats) {
     return Row(
       children: [
         Expanded(
@@ -238,7 +235,7 @@ class DashboardScreen extends ConsumerWidget {
             label: 'Pending',
             value: stats.pendingUploads.toString(),
             icon: Icons.cloud_upload_outlined,
-            color: AppColors.accent,
+            color: context.colors.accent,
           ),
         ),
         Expanded(
@@ -246,7 +243,7 @@ class DashboardScreen extends ConsumerWidget {
             label: 'Synced',
             value: stats.syncedToday.toString(),
             icon: Icons.check_circle_outline,
-            color: AppColors.success,
+            color: context.colors.success,
           ),
         ),
         Expanded(
@@ -275,14 +272,14 @@ class DashboardScreen extends ConsumerWidget {
               title,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                color: context.colors.textPrimary,
               ),
             ),
           ),
           TextButton(
             onPressed: onAction,
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
+              foregroundColor: context.colors.primary,
               textStyle: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
@@ -339,7 +336,7 @@ class _ShimmerPlaceholder extends StatelessWidget {
       height: height,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: AppSpacing.radiusMd,
         boxShadow: [
           BoxShadow(

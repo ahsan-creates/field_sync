@@ -82,11 +82,22 @@ flutter build apk --release   # after changing android/ or packages, and before 
 
 Main libraries: Riverpod (state), go_router (navigation), Freezed and json_serializable (models), material_ui and flex_color_scheme (UI).
 
+## Design rules
+
+Apply these to all UI work. The tokens are in `lib/core/theme/`.
+
+- One clear primary action on each screen, drawn solid.
+- Spacing on the 8-point scale (`AppSpacing`); 4 only for small adjustments.
+- Four text sizes, 32, 24, 16 and 12 (`AppTypography`). Use weight and color for more hierarchy; do not set sizes in widgets. A test checks every screen.
+- Glass only on floating layers: navigation bar, bottom sheets, dialogs and the pinned Submit bar. Cards and fields stay solid.
+- Faint light behind the content (`AppScaffold`). `AppLighting` tunes the glass and glow, or turns the glass off. Both are off when the phone asks for high contrast.
+- Check new text colors in `test/core/contrast_test.dart`.
+
 ## Feature status
 
 | Feature | What exists | What is mock or missing |
 |---|---|---|
-| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync | Notification button does nothing |
+| Dashboard | Sync health, stats, project switcher, recent activity, Force Sync, floating New Entry | |
 | New observation | Form with title, notes, health slider, photo grid | Real GPS position, accuracy and photos (camera or gallery, up to 6) |
 | History | List with search and status filter; entries open a detail screen that can be edited | No delete |
 | Outbox and sync | Uploads entries and photos, downloads changes, retries with backoff, Sync now and Force Sync; follows the Wi-Fi only and offline mode settings | Syncs only while the app is open; no background sync |
@@ -124,6 +135,19 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2027-01-01: design system (tokens, hierarchy, glass, polish)
+
+The four planned steps, done together on `feat/design-tokens`.
+
+- Tokens for type, spacing, radius, shadows and lighting. Text uses only four sizes; the 12-point spacing value and other off-grid values are gone.
+- "New Entry" is a solid, labelled floating button on the dashboard and History, replacing the dashboard's second "New Entry" button. Force Sync is secondary.
+- Submit is pinned to the bottom of the observation form.
+- Glass navigation bar, bottom sheets, dialogs and Submit bar; faint glow behind screens.
+- Polish: cards are white with an edge in the light theme; "Retry now" and "Sign out" are outlined; the Outbox title is "Outbox", as the longer one was cut off.
+- Removed the dashboard's notification button, which did nothing.
+- The screen tests' pixel contrast check now runs with the glow and glass off, as it mistook a glow for text. `contrast_test.dart` checks text over both.
+- Analyze and 127 tests pass; the Android debug build works. Not yet tried on a phone: check readability outdoors and that scrolling is smooth.
 
 ### 2027-01-01: text contrast
 

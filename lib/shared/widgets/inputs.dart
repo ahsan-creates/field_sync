@@ -1,3 +1,4 @@
+import 'package:field_sync/core/theme/app_radius.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
@@ -38,10 +39,9 @@ class AppTextField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: context.colors.textPrimary,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(color: context.colors.textPrimary),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextField(
@@ -60,18 +60,18 @@ class AppTextField extends StatelessWidget {
             suffixIcon: suffixIcon,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+              vertical: AppSpacing.lg,
             ),
             border: OutlineInputBorder(
-              borderRadius: AppSpacing.radiusMd,
+              borderRadius: AppRadius.md,
               borderSide: BorderSide(color: context.colors.border),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: AppSpacing.radiusMd,
+              borderRadius: AppRadius.md,
               borderSide: BorderSide(color: context.colors.border),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: AppSpacing.radiusMd,
+              borderRadius: AppRadius.md,
               borderSide: BorderSide(color: context.colors.primary, width: 2),
             ),
           ),

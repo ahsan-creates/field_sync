@@ -1,17 +1,14 @@
-import 'package:flutter/widgets.dart';
-
+/// The 8-point spacing scale. [xs] is only for small adjustments.
 class AppSpacing {
   AppSpacing._();
 
-  static const double xs = 4.0;
-  static const double sm = 8.0;
-  static const double md = 12.0;
-  static const double lg = 16.0;
-  static const double xl = 24.0;
-  static const double xxl = 32.0;
-  static const double xxxl = 48.0;
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double xxl = 32;
+  static const double xxxl = 48;
 
-  static const BorderRadius radiusSm = BorderRadius.all(Radius.circular(8.0));
-  static const BorderRadius radiusMd = BorderRadius.all(Radius.circular(12.0));
-  static const BorderRadius radiusLg = BorderRadius.all(Radius.circular(16.0));
+  /// Room under a scrolling list for the floating action button.
+  static const double fabClearance = 88;
 }

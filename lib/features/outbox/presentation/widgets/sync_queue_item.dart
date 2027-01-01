@@ -1,3 +1,4 @@
+import 'package:field_sync/core/theme/app_radius.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
@@ -31,9 +32,8 @@ class SyncQueueItem extends ConsumerWidget {
         ?.title;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -44,7 +44,7 @@ class SyncQueueItem extends ConsumerWidget {
                   child: Row(
                     children: [
                       _getTypeIcon(context, item.type),
-                      const SizedBox(width: AppSpacing.md),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,7 +54,6 @@ class SyncQueueItem extends ConsumerWidget {
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
-                                    letterSpacing: 0.5,
                                     color: context.colors.textSecondary,
                                   ),
                             ),
@@ -62,8 +61,7 @@ class SyncQueueItem extends ConsumerWidget {
                               title ?? context.l10n.recordId(item.recordId),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.bold),
+                              style: Theme.of(context).textTheme.titleMedium,
                             ),
                           ],
                         ),
@@ -75,13 +73,13 @@ class SyncQueueItem extends ConsumerWidget {
               ],
             ),
             if (item.errorMessage != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.lg),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: context.colors.failed.withValues(alpha: 0.1),
-                  borderRadius: AppSpacing.radiusSm,
+                  borderRadius: AppRadius.sm,
                   border: Border.all(
                     color: context.colors.failed.withValues(alpha: 0.2),
                   ),
@@ -106,7 +104,7 @@ class SyncQueueItem extends ConsumerWidget {
             Align(
               alignment: Alignment.centerRight,
               child: OverflowBar(
-                spacing: 1,
+                spacing: AppSpacing.sm,
                 overflowAlignment: OverflowBarAlignment.end,
                 children: [
                   TextButton.icon(
@@ -121,14 +119,11 @@ class SyncQueueItem extends ConsumerWidget {
                       style: TextStyle(color: context.colors.failed),
                     ),
                   ),
-                  ElevatedButton.icon(
+                  // "Retry all" above is the screen's main action.
+                  OutlinedButton.icon(
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh_outlined, size: 16),
                     label: Text(context.l10n.retryNow),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: context.colors.primary,
-                      foregroundColor: context.colors.onPrimary,
-                    ),
                   ),
                 ],
               ),

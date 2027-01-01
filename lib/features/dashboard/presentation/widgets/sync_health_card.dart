@@ -19,8 +19,9 @@ class SyncHealthCard extends StatelessWidget {
 
     return AppCard(
       color: AppColors.primary,
+      borderSide: BorderSide.none,
       onTap: onTap,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Row(
         children: [
           Expanded(
@@ -29,17 +30,16 @@ class SyncHealthCard extends StatelessWidget {
               children: [
                 Text(
                   context.l10n.syncHealth,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(color: AppColors.onBrand),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   statusMsg,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: AppColors.onBrand),
                 ),
               ],
             ),
@@ -53,17 +53,24 @@ class SyncHealthCard extends StatelessWidget {
                 width: 64,
                 child: CircularProgressIndicator(
                   value: percentage,
-                  backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  backgroundColor: AppColors.onBrand.withValues(alpha: 0.2),
                   strokeWidth: 8,
-                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: const AlwaysStoppedAnimation<Color>(
+                    AppColors.onBrand,
+                  ),
                 ),
               ),
-              Text(
-                '${(percentage * 100).toInt()}%',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
+              // Shrinks rather than spill over the ring with large text.
+              SizedBox.square(
+                dimension: 40,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${(percentage * 100).toInt()}%',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleMedium?.copyWith(color: AppColors.onBrand),
+                  ),
                 ),
               ),
             ],

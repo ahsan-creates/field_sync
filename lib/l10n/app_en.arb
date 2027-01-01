@@ -57,7 +57,7 @@
   "statusPending": "Pending",
   "statusFailed": "Failed",
   "projectLabel": "PROJECT:",
-  "outboxTitle": "Synchronization Manager",
+  "outboxTitle": "Outbox",
   "syncNow": "Sync now",
   "outboxEmpty": "Outbox is empty",
   "outboxEmptyHint": "There is nothing waiting to upload.",

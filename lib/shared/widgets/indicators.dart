@@ -1,3 +1,4 @@
+import 'package:field_sync/core/theme/app_radius.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
@@ -36,24 +37,23 @@ class StatusBadge extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 10,
+        horizontal: AppSpacing.sm,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: AppRadius.pill,
         border: Border.all(color: color.withValues(alpha: 0.5), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
+          Icon(icon, size: 16, color: color),
           const SizedBox(width: AppSpacing.xs),
           Text(
             label,
-            style: TextStyle(
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
               color: color,
-              fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -81,17 +81,17 @@ class StatBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Icon(icon, color: color ?? context.colors.primary, size: 28),
+        Icon(icon, color: color ?? context.colors.primary, size: 24),
         const SizedBox(height: AppSpacing.sm),
         Text(
           value,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: context.colors.textPrimary,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.displaySmall?.copyWith(color: context.colors.textPrimary),
         ),
         Text(
           label,
+          textAlign: TextAlign.center,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: context.colors.textSecondary),

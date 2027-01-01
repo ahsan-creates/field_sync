@@ -292,7 +292,7 @@ abstract class AppLocalizations {
   /// No description provided for @outboxTitle.
   ///
   /// In en, this message translates to:
-  /// **'Synchronization Manager'**
+  /// **'Outbox'**
   String get outboxTitle;
 
   /// No description provided for @syncNow.

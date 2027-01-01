@@ -1,3 +1,4 @@
+import 'package:field_sync/shared/widgets/app_scaffold.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/features/outbox/presentation/widgets/sync_queue_item.dart';
 import 'package:field_sync/shared/application/sync_controller.dart';
@@ -18,8 +19,7 @@ class OutboxScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final syncQueueAsync = ref.watch(syncQueueProvider);
 
-    return Scaffold(
-      backgroundColor: context.colors.background,
+    return AppScaffold(
       appBar: AppBar(
         title: Text(context.l10n.outboxTitle),
         actions: [
@@ -45,9 +45,11 @@ class OutboxScreen extends ConsumerWidget {
               _buildSyncSummaryCard(context, ref, items),
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.sm,
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                    AppSpacing.lg,
+                    MediaQuery.paddingOf(context).bottom + AppSpacing.sm,
                   ),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
@@ -87,7 +89,6 @@ class OutboxScreen extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
         borderSide: BorderSide(color: context.colors.primary, width: 2),
         // The button moves below the counts when large text leaves no room.
         child: SizedBox(
@@ -95,8 +96,8 @@ class OutboxScreen extends ConsumerWidget {
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.md,
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.lg,
             children: [
               IntrinsicHeight(
                 child: Row(
@@ -119,15 +120,8 @@ class OutboxScreen extends ConsumerWidget {
                 ),
               ),
               if (failedCount > 0)
-                ElevatedButton(
+                FilledButton(
                   onPressed: () => _handleRetryAll(context, ref),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.colors.primary,
-                    foregroundColor: context.colors.onPrimary,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: AppSpacing.radiusSm,
-                    ),
-                  ),
                   child: Text(context.l10n.retryAll),
                 ),
             ],
@@ -149,17 +143,15 @@ class OutboxScreen extends ConsumerWidget {
       children: [
         Text(
           value,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: color,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.displaySmall?.copyWith(color: color),
         ),
         Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             fontWeight: FontWeight.bold,
             color: context.colors.textSecondary,
-            letterSpacing: 0.5,
           ),
         ),
       ],

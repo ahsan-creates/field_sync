@@ -1,3 +1,4 @@
+import 'package:field_sync/core/theme/app_radius.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +24,7 @@ class RecentActivityList extends ConsumerWidget {
         if (observations.isEmpty) {
           return Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
               child: Text(
                 context.l10n.noRecentActivity,
                 style: TextStyle(color: context.colors.textSecondary),
@@ -41,13 +42,13 @@ class RecentActivityList extends ConsumerWidget {
       },
       loading: () => const Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
           child: CircularProgressIndicator(),
         ),
       ),
       error: (_, _) => Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 20),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
           child: Text(context.l10n.recentActivityFailed),
         ),
       ),
@@ -68,13 +69,13 @@ class _ActivityItem extends ConsumerWidget {
         ListTile(
           contentPadding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xs,
-            vertical: 2,
+            vertical: AppSpacing.xs,
           ),
           leading: Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
               color: context.colors.primary.withValues(alpha: 0.1),
-              borderRadius: AppSpacing.radiusMd,
+              borderRadius: AppRadius.md,
             ),
             child: Icon(
               Icons.description_outlined,
@@ -84,9 +85,7 @@ class _ActivityItem extends ConsumerWidget {
           ),
           title: Text(
             observation.title,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 15,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
               color: context.colors.textPrimary,
             ),
             maxLines: 1,

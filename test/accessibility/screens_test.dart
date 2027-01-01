@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:field_sync/app/router.dart';
 import 'package:field_sync/core/theme/app_theme.dart';
+import 'package:field_sync/core/theme/app_typography.dart';
 import 'package:field_sync/shared/application/location_provider.dart';
 import 'package:field_sync/shared/application/photo_providers.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
@@ -31,6 +32,7 @@ void main() {
   late GoRouter router;
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    WidgetController.hitTestWarningShouldBeFatal = true;
     await loadFonts();
   });
 
@@ -41,7 +43,15 @@ void main() {
     Size size = const Size(400, 1600),
     double textScale = 1,
     ThemeMode theme = ThemeMode.light,
+    bool highContrast = false,
   }) async {
+    if (highContrast) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(highContrast: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+    }
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -100,6 +110,9 @@ void main() {
         100,
         scrollable: find.byType(Scrollable).first,
       );
+      // A list builds a little beyond the screen, where a tap would miss.
+      await tester.ensureVisible(find.text(opener));
+      await settle(tester);
       await tester.tap(find.text(opener));
       await settle(tester);
 
@@ -115,7 +128,16 @@ void main() {
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
-        await open(tester, location, signedIn: signedIn, theme: theme);
+        // Without the glow and glass: sampling pixels mistakes the two shades
+        // of a glow for a short text and its background. contrast_test.dart
+        // checks text against both.
+        await open(
+          tester,
+          location,
+          signedIn: signedIn,
+          theme: theme,
+          highContrast: true,
+        );
 
         final problems = <String>[];
         for (final guideline in [
@@ -133,6 +155,26 @@ void main() {
         semantics.dispose();
       });
     }
+
+    testWidgets('$name: uses only the four text sizes', (tester) async {
+      await open(tester, location, signedIn: signedIn);
+
+      final others = <String>{};
+      for (final text in tester.widgetList<RichText>(find.byType(RichText))) {
+        text.text.visitChildren((span) {
+          final style = span.style;
+          // Icons are drawn as text, at icon sizes.
+          final isIcon = style?.fontFamily?.contains('Icons') ?? false;
+          final size = style?.fontSize;
+          if (!isIcon && size != null && !AppTypography.sizes.contains(size)) {
+            others.add('$size "${span.toPlainText()}"');
+          }
+          return true;
+        });
+      }
+
+      expect(others, isEmpty);
+    });
 
     testWidgets('$name: fits a small phone with large text', (tester) async {
       await open(

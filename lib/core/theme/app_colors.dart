@@ -28,4 +28,12 @@ class AppColors {
   static const Color success = Color(0xFF1F6B23);
   static const Color pending = Color(0xFF9E3F00);
   static const Color failed = Color(0xFFB71C1C);
+
+  // Over photos, whatever the theme.
+  static const Color photoBackdrop = Color(0xFF000000);
+  static const Color onPhoto = Color(0xFFFFFFFF);
+  static const Color photoScrim = Color(0x8A000000);
+
+  /// Text on [primary] where it is used as a fill in both themes.
+  static const Color onBrand = Color(0xFFFFFFFF);
 }

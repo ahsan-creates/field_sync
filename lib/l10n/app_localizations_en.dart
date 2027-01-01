@@ -114,7 +114,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectLabel => 'PROJECT:';
 
   @override
-  String get outboxTitle => 'Synchronization Manager';
+  String get outboxTitle => 'Outbox';
 
   @override
   String get syncNow => 'Sync now';

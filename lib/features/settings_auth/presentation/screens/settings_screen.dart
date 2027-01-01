@@ -136,7 +136,7 @@ class SettingsScreen extends ConsumerWidget {
       elevation: 0,
       color: AppColors.primary.withValues(alpha: 0.05),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppSpacing.radiusLg,
         side: BorderSide(color: AppColors.primary.withValues(alpha: 0.1)),
       ),
       child: Padding(
@@ -200,9 +200,9 @@ class SettingsScreen extends ConsumerWidget {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.failed,
           foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppSpacing.radiusMd,
           ),
         ),
       ),

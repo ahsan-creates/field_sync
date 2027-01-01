@@ -28,7 +28,7 @@ class ActiveProjectCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -57,7 +57,7 @@ class ActiveProjectCard extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         AppCard(
           onTap: onTap,
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -95,7 +95,7 @@ class ActiveProjectCard extends StatelessWidget {
                     size: 16,
                     color: AppColors.primary,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       project.location,
@@ -106,7 +106,7 @@ class ActiveProjectCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   const Icon(
@@ -114,7 +114,7 @@ class ActiveProjectCard extends StatelessWidget {
                     size: 16,
                     color: AppColors.textSecondary,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(
                     'Last updated: ${AppUtils.formatDateTime(project.lastSyncTime)}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(

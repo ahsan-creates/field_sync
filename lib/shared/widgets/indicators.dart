@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
+import 'package:field_sync/core/theme/app_spacing.dart';
 
 enum StatusType { synced, pending, failed }
 
@@ -33,7 +34,10 @@ class StatusBadge extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -43,7 +47,7 @@ class StatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           Text(
             label,
             style: TextStyle(
@@ -77,7 +81,7 @@ class StatBlock extends StatelessWidget {
     return Column(
       children: [
         Icon(icon, color: color ?? AppColors.primary, size: 28),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           value,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(

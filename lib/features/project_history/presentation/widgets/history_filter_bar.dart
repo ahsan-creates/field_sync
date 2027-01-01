@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
+import 'package:field_sync/core/theme/app_spacing.dart';
 
 class HistoryFilterBar extends StatelessWidget {
   const HistoryFilterBar({
@@ -18,7 +19,7 @@ class HistoryFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -27,21 +28,21 @@ class HistoryFilterBar extends StatelessWidget {
             isSelected: selectedStatus == null,
             onSelected: () => onStatusChanged(null),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           _FilterChip(
             label: 'Synced',
             isSelected: selectedStatus == ObservationStatus.synced,
             onSelected: () => onStatusChanged(ObservationStatus.synced),
             color: AppColors.success,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           _FilterChip(
             label: 'Pending',
             isSelected: selectedStatus == ObservationStatus.pending,
             onSelected: () => onStatusChanged(ObservationStatus.pending),
             color: AppColors.pending,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           _FilterChip(
             label: 'Failed',
             isSelected: selectedStatus == ObservationStatus.failed,
@@ -82,12 +83,12 @@ class _FilterChip extends StatelessWidget {
       selected: isSelected,
       onSelected: (_) => onSelected(),
       selectedColor: activeColor,
-      backgroundColor: Colors.grey.shade100,
+      backgroundColor: AppColors.fill,
       showCheckmark: false,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
       side: isSelected
           ? BorderSide.none
-          : BorderSide(color: Colors.grey.shade300),
+          : const BorderSide(color: AppColors.border),
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/projects_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
+import 'package:field_sync/core/theme/app_spacing.dart';
 
 class RecentActivityList extends ConsumerWidget {
   const RecentActivityList({super.key, this.itemCount = 3});
@@ -65,14 +66,14 @@ class _ActivityItem extends ConsumerWidget {
       children: [
         ListTile(
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 4,
+            horizontal: AppSpacing.xs,
             vertical: 2,
           ),
           leading: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppSpacing.radiusMd,
             ),
             child: const Icon(
               Icons.description_outlined,
@@ -91,7 +92,7 @@ class _ActivityItem extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
           ),
           subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4.0),
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(
               '$project • ${AppUtils.formatDateTime(observation.timestamp)}',
               maxLines: 1,

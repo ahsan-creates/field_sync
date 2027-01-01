@@ -40,7 +40,7 @@ class DashboardScreen extends ConsumerWidget {
               // Notification feature placeholder
             },
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
         ],
       ),
       body: statsAsync.when(
@@ -195,7 +195,7 @@ class DashboardScreen extends ConsumerWidget {
             onPressed: () => context.pushNamed('new_observation'),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
           child: _QuickActionButton(
             label: 'Force Sync',
@@ -262,7 +262,7 @@ class DashboardScreen extends ConsumerWidget {
     required VoidCallback onAction,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -310,7 +310,7 @@ class _QuickActionButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         foregroundColor: color,
         side: BorderSide(color: color.withValues(alpha: 0.5)),
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
         shape: const RoundedRectangleBorder(borderRadius: AppSpacing.radiusMd),
       ),
       icon: Icon(icon, size: 20),

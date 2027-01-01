@@ -125,6 +125,12 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-01: dead code and repeated values (C2)
+
+- Removed `AppConstants`, `AppButton`, unused date and mock-location helpers, and unused model members.
+- Spacing, corner radius and gray values that matched the scale now use `AppSpacing` and `AppColors`. The error icon uses the app's red, a slightly different shade.
+- Kept the stored theme setting for dark theme (C6), and `cupertino_icons`, which the iOS build still draws from.
+
 ### 2027-01-01: lint rules (C1)
 
 - `riverpod_lint` now runs, as an analyzer plugin set in `analysis_options.yaml`; it was installed before but never enabled.

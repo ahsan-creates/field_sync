@@ -32,7 +32,8 @@
 - [x] No mock data in production flows (B5)
 - [x] Database schema verified by test (B1); migration tests start with version 2
 - [x] Sample data removed (B5)
-- [ ] Android backup and database encryption decided
+- [x] Android backup and device transfer off
+- [ ] Database encryption decided
 
 ## Operations
 
@@ -45,7 +46,7 @@
 ## Quality
 
 - [ ] Tests for critical flows (A9 onward)
-- [ ] Run on physical Android and iOS devices
+- [ ] Run on physical Android and iOS devices (Android done on a Pixel 7 Pro; iOS not tried)
 - [x] Accessibility pass (C4), automated checks only; not yet tried with a screen reader
 
 ## Stores and privacy

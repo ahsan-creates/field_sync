@@ -128,13 +128,23 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 - **No background sync:** uploads happen while the app is open.
 - "Synced today" counts observations captured today, not uploaded today.
-- **Android backup is on by default,** so observations, positions and photos can be copied to the user's Google account. Backups are limited to 25 MB, so photos could stop the whole backup.
 - **Android may close the app while the camera is open** on a low-memory device. The unsaved form, including that photo, is then lost.
 - A form lost because the app was closed leaves its photo files behind.
 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2027-01-01: Android backup off
+
+- Android no longer backs up the app's data to the Google account or transfers it to a new phone: it holds positions and photos.
+- Entries not yet synced therefore stay on the old phone.
+- `allowBackup="false"` covers Android 11 and older; `data_extraction_rules.xml` covers Android 12 and newer, including device-to-device transfer.
+- Checked in the merged debug manifest; no backup or transfer was run.
+
+### 2027-01-01: tested on a Pixel 7 Pro
+
+- The app was run on a physical Pixel 7 Pro against a local server; the 12 manual checks and the new design worked. iOS is still untried.
 
 ### 2027-01-01: design system (tokens, hierarchy, glass, polish)
 

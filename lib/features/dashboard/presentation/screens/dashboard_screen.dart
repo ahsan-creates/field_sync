@@ -236,7 +236,7 @@ class DashboardScreen extends ConsumerWidget {
             label: context.l10n.statusPending,
             value: stats.pendingUploads.toString(),
             icon: Icons.cloud_upload_outlined,
-            color: context.colors.accent,
+            color: context.colors.pending,
           ),
         ),
         Expanded(

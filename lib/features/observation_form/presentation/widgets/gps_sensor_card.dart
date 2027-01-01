@@ -148,7 +148,7 @@ class _AccuracyChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = accuracy < _goodAccuracyMetres
         ? context.colors.success
-        : context.colors.accent;
+        : context.colors.pending;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),

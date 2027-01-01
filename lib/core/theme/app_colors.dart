@@ -11,10 +11,11 @@ class AppColors {
   static const Color accentText = Color(0xFFB34700);
 
   static const Color background = Color(0xFFF5F5F5);
-  static const Color error = Color(0xFFD32F2F);
+  static const Color error = Color(0xFFC62828);
 
+  // Text and status colors are dark enough for small text (4.5:1).
   static const Color textPrimary = Color(0xFF212121);
-  static const Color textSecondary = Color(0xFF757575);
+  static const Color textSecondary = Color(0xFF5F5F5F);
 
   // Neutral grays for fills, borders and placeholder icons.
   static const Color fillSubtle = Color(0xFFFAFAFA);
@@ -24,7 +25,7 @@ class AppColors {
   static const Color placeholder = Color(0xFFBDBDBD);
   static const Color muted = Color(0xFF9E9E9E);
 
-  static const Color success = Color(0xFF388E3C);
-  static const Color pending = Color(0xFFFF6D00);
-  static const Color failed = Color(0xFFD32F2F);
+  static const Color success = Color(0xFF1F6B23);
+  static const Color pending = Color(0xFF9E3F00);
+  static const Color failed = Color(0xFFB71C1C);
 }

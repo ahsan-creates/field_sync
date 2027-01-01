@@ -125,6 +125,12 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-01: text contrast
+
+- In the light theme, the synced, pending and failed colors and the gray secondary text are darker, so small text reaches 4.5:1. The synced and pending labels were well below it.
+- `test/core/contrast_test.dart` checks both themes from the color values.
+- The screen tests' pixel-sampling contrast check now runs on macOS only: on Linux (CI) it read near-black 12px text as gray.
+
 ### 2027-01-01: ready for translation (C7)
 
 - On-screen text is in `lib/l10n/app_en.arb`; widgets read it as `context.l10n`. Run `flutter gen-l10n` (or `flutter pub get`) after editing it. Counts use plural forms.

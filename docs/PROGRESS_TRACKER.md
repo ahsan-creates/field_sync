@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-B1 to B8 are in `main`; C1, C2 and C4 are done. All still need a check on a real phone. Next is C5.
+B1 to B8 are in `main`; C1, C2, C4 and C5 are done. All still need a check on a real phone. Next is C6.
 
 Branches start from `dev`.
 
@@ -34,7 +34,8 @@ Branches start from `dev`.
 | C2 | Dead code and magic values | Completed | Branch `chore/dead-code` |
 | C3 | Data providers out of widgets | Completed | Done as part of A4 |
 | C4 | Accessibility pass | Completed | Branch `feat/accessibility`; automated checks only, not yet tried with TalkBack or VoiceOver |
-| C5–C7 | Quality tasks | Pending | |
+| C5 | Bundle the font | Completed | Branch `feat/bundle-font` |
+| C6–C7 | Quality tasks | Pending | |
 | D1–D7 | New features | Requires Approval | |
 
 ## External blockers

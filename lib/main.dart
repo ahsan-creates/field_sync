@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:field_sync/app/router.dart';
 import 'package:field_sync/core/theme/app_theme.dart';
 import 'package:field_sync/shared/application/crash_providers.dart';
@@ -8,6 +10,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The bundled font's licence, shown with the others under Legal & Licenses.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks([
+      'Outfit',
+    ], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
 
   final reporter = await startCrashReporting();
   reportUnhandledErrors(reporter);

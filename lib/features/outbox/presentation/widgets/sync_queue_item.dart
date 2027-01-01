@@ -101,37 +101,36 @@ class SyncQueueItem extends ConsumerWidget {
                 context,
               ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Row(
-                  children: [
-                    TextButton.icon(
-                      onPressed: onRemove,
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        size: 16,
-                        color: AppColors.failed,
-                      ),
-                      label: const Text(
-                        'Discard',
-                        style: TextStyle(color: AppColors.failed),
-                      ),
-                      style: TextButton.styleFrom(),
+            // One above the other when large text leaves no room side by side.
+            Align(
+              alignment: Alignment.centerRight,
+              child: OverflowBar(
+                spacing: 1,
+                overflowAlignment: OverflowBarAlignment.end,
+                children: [
+                  TextButton.icon(
+                    onPressed: onRemove,
+                    icon: const Icon(
+                      Icons.delete_outline,
+                      size: 16,
+                      color: AppColors.failed,
                     ),
-                    const SizedBox(width: 1),
-                    ElevatedButton.icon(
-                      onPressed: onRetry,
-                      icon: const Icon(Icons.refresh_outlined, size: 16),
-                      label: const Text('Retry Now'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                      ),
+                    label: const Text(
+                      'Discard',
+                      style: TextStyle(color: AppColors.failed),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: onRetry,
+                    icon: const Icon(Icons.refresh_outlined, size: 16),
+                    label: const Text('Retry Now'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

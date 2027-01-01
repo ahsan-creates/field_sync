@@ -125,6 +125,12 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-01: bundled font (C5)
+
+- Outfit ships in `assets/fonts` (regular, medium, semi-bold, bold), from the [official repository](https://github.com/Outfitio/Outfit-Fonts) at commit `9027738`. Its licence is listed under Legal & Licenses.
+- Removed `google_fonts`, which downloaded the font at run time.
+- With the real font, the accessibility tests found the outbox buttons slightly too wide at double text size; they now stack when needed.
+
 ### 2027-01-01: accessibility (C4)
 
 - Screen readers now get names for the add, notifications and photo buttons and the health slider; settings switches are read with their titles.

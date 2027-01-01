@@ -1,3 +1,4 @@
+import 'package:field_sync/core/theme/app_lighting.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
 import 'package:field_sync/core/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +23,23 @@ void main() {
     test('$name: text colors can be read on every background', () {
       final data = theme();
       final colors = data.extension<AppPalette>()!;
+      final dark = data.brightness == Brightness.dark;
+      // The strongest the ambient light gets, at its source.
+      final lit = Color.alphaBlend(
+        colors.primary.withValues(
+          alpha: dark
+              ? AppLighting.glowOpacityDark
+              : AppLighting.glowOpacityLight,
+        ),
+        colors.background,
+      );
+      // Glass over the most unhelpful thing that could scroll behind it.
+      Color glassOver(Color behind) => Color.alphaBlend(
+        colors.surface.withValues(alpha: AppLighting.glassOpacity),
+        behind,
+      );
       final backgrounds = {
+        'lit background': lit,
         'background': colors.background,
         'scaffold': data.scaffoldBackgroundColor,
         'card': data.cardColor,
@@ -55,6 +72,15 @@ void main() {
             Color.alphaBlend(color.withValues(alpha: 0.12), behind),
           );
         }
+      }
+      // Bars, sheets and dialogs hold plain text and buttons, no status labels.
+      for (final behind in [const Color(0xFF000000), const Color(0xFFFFFFFF)]) {
+        final glass = glassOver(behind);
+        check('primary text on glass', colors.textPrimary, glass);
+        check('secondary text on glass', colors.textSecondary, glass);
+        check('small text on glass', data.textTheme.bodySmall!.color!, glass);
+        check('primary on glass', colors.primary, glass);
+        check('error on glass', colors.error, glass);
       }
       // Filled buttons and selected chips.
       for (final (fill, color) in [

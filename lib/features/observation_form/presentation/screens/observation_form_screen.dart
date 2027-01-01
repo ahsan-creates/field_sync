@@ -1,3 +1,6 @@
+import 'package:field_sync/shared/widgets/glass/glass_bottom_sheet.dart';
+import 'package:field_sync/shared/widgets/glass/glass_bottom_bar.dart';
+import 'package:field_sync/shared/widgets/app_scaffold.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -136,24 +139,24 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   }
 
   Future<void> _addPhoto() async {
-    final source = await showModalBottomSheet<PhotoSource>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(context.l10n.takePhoto),
-              onTap: () => Navigator.of(context).pop(PhotoSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(context.l10n.chooseFromGallery),
-              onTap: () => Navigator.of(context).pop(PhotoSource.gallery),
-            ),
-          ],
-        ),
+    final source = await showGlassBottomSheet<PhotoSource>(
+      context,
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: AppSpacing.sm),
+          ListTile(
+            leading: const Icon(Icons.photo_camera_outlined),
+            title: Text(context.l10n.takePhoto),
+            onTap: () => Navigator.of(context).pop(PhotoSource.camera),
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: Text(context.l10n.chooseFromGallery),
+            onTap: () => Navigator.of(context).pop(PhotoSource.gallery),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
       ),
     );
     if (source == null || !mounted || _isAddingPhoto) return;
@@ -242,8 +245,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       : context.l10n.captureObservation;
 
   Widget _buildWaitingScaffold(BuildContext context, Widget body) {
-    return Scaffold(
-      backgroundColor: context.colors.background,
+    return AppScaffold(
       appBar: AppBar(
         title: Text(_screenTitle),
         actions: [
@@ -259,8 +261,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   }
 
   Widget _buildForm(BuildContext context, Observation draft) {
-    return Scaffold(
-      backgroundColor: context.colors.background,
+    return AppScaffold(
       appBar: AppBar(
         title: Text(_screenTitle),
         actions: [
@@ -271,91 +272,100 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
           ),
         ],
       ),
-      body: AbsorbPointer(
-        absorbing: _isSubmitting,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            children: [
-              FormSection(
-                title: context.l10n.sectionLocation,
-                // An edit keeps where the observation was made, so the
-                // position is not read again.
-                child: _isEditing
-                    ? RecordedPosition(observation: draft)
-                    : GPSSensorCard(
-                        location: ref.watch(currentLocationProvider),
-                        onRefresh: () =>
-                            ref.invalidate(currentLocationProvider),
-                        onOpenSettings: (reason) => ref
-                            .read(locationServiceProvider)
-                            .openSettings(reason),
-                      ),
-              ),
-              FormSection(
-                title: context.l10n.sectionData,
-                child: AppCard(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Column(
-                    children: [
-                      AppTextField(
-                        label: context.l10n.titleLabel,
-                        hint: context.l10n.titleHint,
-                        controller: _titleController,
-                        maxLength: Observation.maxTitleLength,
-                        onChanged: (val) => ref
-                            .read(observationDraftProvider.notifier)
-                            .updateTitle(val),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      AppTextField(
-                        label: context.l10n.summaryFieldNotes,
-                        hint: context.l10n.summaryHint,
-                        maxLines: 4,
-                        controller: _summaryController,
-                        maxLength: Observation.maxTextLength,
-                        onChanged: (val) => ref
-                            .read(observationDraftProvider.notifier)
-                            .updateSummary(val),
-                      ),
-                    ],
+      bottomNavigationBar: GlassBottomBar(
+        child: AbsorbPointer(
+          absorbing: _isSubmitting,
+          child: _buildSubmitButton(context, ref),
+        ),
+      ),
+      // Below the scaffold, to know how much of the body the bar covers.
+      body: Builder(
+        builder: (context) => AbsorbPointer(
+          absorbing: _isSubmitting,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              MediaQuery.paddingOf(context).bottom,
+            ),
+            child: Column(
+              children: [
+                FormSection(
+                  title: context.l10n.sectionLocation,
+                  // An edit keeps where the observation was made, so the
+                  // position is not read again.
+                  child: _isEditing
+                      ? RecordedPosition(observation: draft)
+                      : GPSSensorCard(
+                          location: ref.watch(currentLocationProvider),
+                          onRefresh: () =>
+                              ref.invalidate(currentLocationProvider),
+                          onOpenSettings: (reason) => ref
+                              .read(locationServiceProvider)
+                              .openSettings(reason),
+                        ),
+                ),
+                FormSection(
+                  title: context.l10n.sectionData,
+                  child: AppCard(
+                    child: Column(
+                      children: [
+                        AppTextField(
+                          label: context.l10n.titleLabel,
+                          hint: context.l10n.titleHint,
+                          controller: _titleController,
+                          maxLength: Observation.maxTitleLength,
+                          onChanged: (val) => ref
+                              .read(observationDraftProvider.notifier)
+                              .updateTitle(val),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        AppTextField(
+                          label: context.l10n.summaryFieldNotes,
+                          hint: context.l10n.summaryHint,
+                          maxLines: 4,
+                          controller: _summaryController,
+                          maxLength: Observation.maxTextLength,
+                          onChanged: (val) => ref
+                              .read(observationDraftProvider.notifier)
+                              .updateSummary(val),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              FormSection(
-                title: context.l10n.sectionMetric,
-                trailing: Text(
-                  context.l10n.healthPercent(
-                    (draft.specimenHealth * 100).toInt(),
+                FormSection(
+                  title: context.l10n.sectionMetric,
+                  trailing: Text(
+                    context.l10n.healthPercent(
+                      (draft.specimenHealth * 100).toInt(),
+                    ),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: context.colors.primary,
+                    ),
                   ),
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.primary,
-                  ),
-                ),
-                child: _buildSpecimenHealthCard(context, draft.specimenHealth),
-              ),
-              FormSection(
-                title: context.l10n.sectionMedia,
-                trailing: Text(
-                  '${draft.photos.length}/$_maxPhotos',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
+                  child: _buildSpecimenHealthCard(
+                    context,
+                    draft.specimenHealth,
                   ),
                 ),
-                child: PhotoGrid(
-                  photos: draft.photos,
-                  maxPhotos: _maxPhotos,
-                  isAdding: _isAddingPhoto,
-                  onAdd: _addPhoto,
-                  onRemove: _removePhoto,
+                FormSection(
+                  title: context.l10n.sectionMedia,
+                  trailing: Text(
+                    '${draft.photos.length}/$_maxPhotos',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                  child: PhotoGrid(
+                    photos: draft.photos,
+                    maxPhotos: _maxPhotos,
+                    isAdding: _isAddingPhoto,
+                    onAdd: _addPhoto,
+                    onRemove: _removePhoto,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              _buildSubmitButton(context, ref),
-              const SizedBox(height: AppSpacing.xxl),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -373,19 +383,18 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     }
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         children: [
           Row(
             children: [
-              Icon(Icons.heart_broken_outlined, size: 18, color: trackColor),
+              Icon(Icons.heart_broken_outlined, size: 24, color: trackColor),
               Expanded(
                 child: SliderTheme(
                   data: SliderThemeData(
                     activeTrackColor: trackColor,
                     thumbColor: trackColor,
                     overlayColor: trackColor.withValues(alpha: 0.1),
-                    trackHeight: 6,
+                    trackHeight: 8,
                   ),
                   child: MergeSemantics(
                     child: Semantics(
@@ -404,11 +413,11 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                   ),
                 ),
               ),
-              Icon(Icons.favorite, size: 18, color: trackColor),
+              Icon(Icons.favorite, size: 24, color: trackColor),
             ],
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             child: SizedBox(
               width: double.infinity,
               child: Wrap(
@@ -436,20 +445,16 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   }
 
   Widget _buildSubmitButton(BuildContext context, WidgetRef ref) {
-    return SizedBox(
-      width: double.infinity,
-      height: 60,
+    return ConstrainedBox(
+      // Grows with large text.
+      constraints: const BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: 56,
+      ),
       child: FilledButton(
         onPressed: _isSubmitting || _isAddingPhoto
             ? null
             : () => _handleSubmit(context, ref),
-        style: FilledButton.styleFrom(
-          backgroundColor: context.colors.primary,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppSpacing.radiusMd,
-          ),
-          elevation: 4,
-        ),
         child: _isSubmitting
             ? const SizedBox.square(
                 dimension: 24,
@@ -457,11 +462,6 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
               )
             : Text(
                 _isEditing ? context.l10n.saveChanges : context.l10n.submitLog,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                  fontSize: 16,
-                ),
               ),
       ),
     );

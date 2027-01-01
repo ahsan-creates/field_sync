@@ -1,3 +1,4 @@
+import 'package:field_sync/shared/widgets/app_scaffold.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
 import 'package:field_sync/shared/domain/models/api_failure.dart';
@@ -44,8 +45,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      backgroundColor: context.colors.background,
+    return AppScaffold(
       // Only when opened over the app, to renew an ended session.
       appBar: context.canPop() ? AppBar() : null,
       body: SafeArea(
@@ -62,7 +62,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       context.l10n.appName,
                       textAlign: TextAlign.center,
                       style: textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
                         color: context.colors.primary,
                       ),
                     ),
@@ -99,7 +98,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       obscureText: true,
                     ),
                     if (_error case final error?) ...[
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.lg),
                       Text(
                         error,
                         textAlign: TextAlign.center,
@@ -111,7 +110,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                       onPressed: _isBusy ? null : _submit,
                       child: _isBusy
                           ? const SizedBox.square(
-                              dimension: 20,
+                              dimension: 24,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : Text(

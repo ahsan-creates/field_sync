@@ -1,3 +1,4 @@
+import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 
@@ -21,20 +22,12 @@ class SettingsSection extends StatelessWidget {
           child: Text(
             title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
               color: Theme.of(context).colorScheme.primary,
             ),
           ),
         ),
-        Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: AppSpacing.radiusMd,
-            side: BorderSide(
-              color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
+        AppCard(
+          padding: EdgeInsets.zero,
           child: Column(
             children: children.asMap().entries.map((entry) {
               final index = entry.key;
@@ -49,7 +42,7 @@ class SettingsSection extends StatelessWidget {
             }).toList(),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.lg),
       ],
     );
   }

@@ -14,8 +14,10 @@ lib/
     data/repositories/ abstract repositories and Drift implementations
     data/services/     server client, session storage, location, photos
     domain/models/     Freezed models
-    widgets/           reusable widgets
+    widgets/           reusable widgets, with glass/ for floating layers
 ```
+
+Design tokens are in `core/theme/`, and the rules for using them are in `WORKLOG.md`.
 
 ## Stack
 

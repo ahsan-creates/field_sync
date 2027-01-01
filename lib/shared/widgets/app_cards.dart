@@ -1,4 +1,6 @@
+import 'package:field_sync/core/theme/app_radius.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 
 class AppCard extends StatelessWidget {
@@ -21,10 +23,11 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 0,
-      color: color ?? Theme.of(context).cardColor,
+      color: color ?? context.colors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: AppSpacing.radiusMd,
-        side: borderSide ?? BorderSide.none,
+        borderRadius: AppRadius.md,
+        // An edge keeps cards apart from the background in bright light.
+        side: borderSide ?? BorderSide(color: context.colors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

@@ -22,17 +22,15 @@ class FormSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(
             left: AppSpacing.xs,
-            bottom: AppSpacing.md,
+            bottom: AppSpacing.sm,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Text(
-                  title.toUpperCase(),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
+                  title,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: context.colors.primary,
                   ),
                 ),

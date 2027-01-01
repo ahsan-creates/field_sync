@@ -1,3 +1,4 @@
+import 'package:field_sync/core/theme/app_radius.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/location_fix.dart';
@@ -22,20 +23,19 @@ class GPSSensorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
               color: context.colors.primary.withValues(alpha: 0.1),
-              borderRadius: AppSpacing.radiusMd,
+              borderRadius: AppRadius.md,
             ),
             child: Icon(
               Icons.gps_fixed,
               color: context.colors.primary,
-              size: 28,
+              size: 32,
             ),
           ),
           const SizedBox(width: AppSpacing.lg),
@@ -47,7 +47,6 @@ class GPSSensorCard extends StatelessWidget {
                   context.l10n.satellitePosition,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
-                    letterSpacing: 1.0,
                     color: context.colors.textSecondary,
                   ),
                 ),
@@ -108,9 +107,7 @@ class GPSSensorCard extends StatelessWidget {
         AppUtils.formatLocation(fix.latitude, fix.longitude),
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontFamily: 'monospace',
-          fontWeight: FontWeight.bold,
           color: context.colors.textPrimary,
-          fontSize: 18,
         ),
       ),
       Row(
@@ -154,15 +151,14 @@ class _AccuracyChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
-        borderRadius: AppSpacing.radiusSm,
+        borderRadius: AppRadius.sm,
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         '± ${accuracy.toStringAsFixed(1)}m',
-        style: TextStyle(
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
           color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

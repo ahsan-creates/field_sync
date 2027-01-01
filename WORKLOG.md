@@ -130,7 +130,7 @@ Newest first. Add an entry after each feature or fix.
 - Firebase Crashlytics, with separate development (debug) and production (release) projects. No Flutter flavors.
 - Uncaught errors, failing providers and unexpected sync errors are reported, by type and stack only.
 - Added `firebase_core` and `firebase_crashlytics`, and a "Firebase config" build phase on iOS.
-- Built for Android and iOS without the Firebase files and with made-up ones; without them it starts on an Android emulator. The Firebase projects are set up and Crashlytics starts on an Android emulator. No report has been received yet: that needs a test crash.
+- Built for Android and iOS without the Firebase files and with made-up ones; without them it starts on an Android emulator. The Firebase projects are set up and Crashlytics starts on an Android emulator. A test crash from an Android emulator arrived in the development project on 2027-01-01. iOS and production reports are not checked.
 
 ### 2026-12-31: sync in the app (B6)
 

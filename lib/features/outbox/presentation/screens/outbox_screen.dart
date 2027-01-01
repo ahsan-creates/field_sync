@@ -106,7 +106,7 @@ class OutboxScreen extends ConsumerWidget {
                       context,
                       context.l10n.pendingCaps,
                       pendingCount.toString(),
-                      context.colors.accent,
+                      context.colors.pending,
                     ),
                     const VerticalDivider(width: 32, thickness: 1),
                     _buildStat(

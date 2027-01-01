@@ -5,6 +5,7 @@ import 'package:field_sync/shared/domain/models/project.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class ActiveProjectCard extends StatelessWidget {
   const ActiveProjectCard({
@@ -34,7 +35,7 @@ class ActiveProjectCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Active Research Project',
+                  context.l10n.activeProject,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.colors.textPrimary,
@@ -45,7 +46,7 @@ class ActiveProjectCard extends StatelessWidget {
               if (onSwitch != null)
                 TextButton.icon(
                   onPressed: onSwitch,
-                  label: const Text('Switch'),
+                  label: Text(context.l10n.switchProject),
                   icon: const Icon(Icons.swap_horiz, size: 16),
                   style: TextButton.styleFrom(
                     foregroundColor: context.colors.primary,
@@ -118,7 +119,9 @@ class ActiveProjectCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
-                      'Last updated: ${AppUtils.formatDateTime(project.lastSyncTime)}',
+                      context.l10n.lastUpdated(
+                        AppUtils.formatDateTime(project.lastSyncTime),
+                      ),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: context.colors.textSecondary,
                       ),

@@ -8,6 +8,7 @@ import 'package:field_sync/shared/application/sync_controller.dart';
 import 'package:field_sync/shared/data/services/crash_reporter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,6 +59,8 @@ class _FieldSyncAppState extends ConsumerState<FieldSyncApp> {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'FieldSync',
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode:

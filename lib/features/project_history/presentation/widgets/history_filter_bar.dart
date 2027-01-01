@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class HistoryFilterBar extends StatelessWidget {
   const HistoryFilterBar({
@@ -24,27 +25,27 @@ class HistoryFilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         children: [
           _FilterChip(
-            label: 'All',
+            label: context.l10n.filterAll,
             isSelected: selectedStatus == null,
             onSelected: () => onStatusChanged(null),
           ),
           const SizedBox(width: AppSpacing.sm),
           _FilterChip(
-            label: 'Synced',
+            label: context.l10n.statusSynced,
             isSelected: selectedStatus == ObservationStatus.synced,
             onSelected: () => onStatusChanged(ObservationStatus.synced),
             color: context.colors.success,
           ),
           const SizedBox(width: AppSpacing.sm),
           _FilterChip(
-            label: 'Pending',
+            label: context.l10n.statusPending,
             isSelected: selectedStatus == ObservationStatus.pending,
             onSelected: () => onStatusChanged(ObservationStatus.pending),
             color: context.colors.pending,
           ),
           const SizedBox(width: AppSpacing.sm),
           _FilterChip(
-            label: 'Failed',
+            label: context.l10n.statusFailed,
             isSelected: selectedStatus == ObservationStatus.failed,
             onSelected: () => onStatusChanged(ObservationStatus.failed),
             color: context.colors.failed,

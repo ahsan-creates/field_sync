@@ -125,6 +125,12 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-01: ready for translation (C7)
+
+- On-screen text is in `lib/l10n/app_en.arb`; widgets read it as `context.l10n`. Run `flutter gen-l10n` (or `flutter pub get`) after editing it. Counts use plural forms.
+- Upload failures are stored as codes and translated when shown.
+- English only. Adding a language also needs: dates formatted for that language (`AppUtils`), translations for the built-in widgets from `material_ui`, and the languages listed in the iOS project. Project names and text researchers type are not translated.
+
 ### 2027-01-01: dark theme (C6)
 
 - Settings → Appearance → Theme: same as the phone (the default), light or dark.

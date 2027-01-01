@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class SyncQueueItem extends ConsumerWidget {
   const SyncQueueItem({
@@ -58,7 +59,7 @@ class SyncQueueItem extends ConsumerWidget {
                                   ),
                             ),
                             Text(
-                              title ?? 'Record: ${item.recordId}',
+                              title ?? context.l10n.recordId(item.recordId),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.titleSmall
@@ -86,7 +87,7 @@ class SyncQueueItem extends ConsumerWidget {
                   ),
                 ),
                 child: Text(
-                  item.errorMessage!,
+                  _errorText(context.l10n, item.errorMessage!),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: context.colors.failed,
                     fontWeight: FontWeight.w500,
@@ -96,7 +97,7 @@ class SyncQueueItem extends ConsumerWidget {
             ],
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'Created: ${AppUtils.formatDateTime(item.createdAt)}',
+              context.l10n.createdAt(AppUtils.formatDateTime(item.createdAt)),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: context.colors.textSecondary,
               ),
@@ -116,14 +117,14 @@ class SyncQueueItem extends ConsumerWidget {
                       color: context.colors.failed,
                     ),
                     label: Text(
-                      'Discard',
+                      context.l10n.discard,
                       style: TextStyle(color: context.colors.failed),
                     ),
                   ),
                   ElevatedButton.icon(
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh_outlined, size: 16),
-                    label: const Text('Retry Now'),
+                    label: Text(context.l10n.retryNow),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.colors.primary,
                       foregroundColor: context.colors.onPrimary,
@@ -137,6 +138,15 @@ class SyncQueueItem extends ConsumerWidget {
       ),
     );
   }
+
+  /// Rows saved by earlier versions hold the sentence itself.
+  String _errorText(AppLocalizations l10n, String code) => switch (code) {
+    SyncFailureCode.photoMissing => l10n.errorPhotoMissing,
+    SyncFailureCode.unknownProject => l10n.errorUnknownProject,
+    SyncFailureCode.photoTooLarge => l10n.errorPhotoTooLarge,
+    SyncFailureCode.rejected => l10n.errorRejected,
+    _ => code,
+  };
 
   Widget _getTypeIcon(BuildContext context, SyncItemType type) {
     switch (type) {

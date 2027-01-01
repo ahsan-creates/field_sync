@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 /// Signs in with a password, or sets one using an invite code.
 class SignInScreen extends ConsumerStatefulWidget {
@@ -58,7 +59,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'FieldSync',
+                      context.l10n.appName,
                       textAlign: TextAlign.center,
                       style: textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -68,29 +69,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       _hasCode
-                          ? 'Enter your invite code and choose a password.'
-                          : 'Sign in to continue.',
+                          ? context.l10n.enterCodePrompt
+                          : context.l10n.signInPrompt,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     AppTextField(
-                      label: 'Email',
+                      label: context.l10n.email,
                       controller: _email,
                       keyboardType: TextInputType.emailAddress,
                     ),
                     if (_hasCode) ...[
                       const SizedBox(height: AppSpacing.lg),
                       AppTextField(
-                        label: 'Invite code',
-                        hint: 'XXXX-XXXX-XXXX',
+                        label: context.l10n.inviteCode,
+                        hint: context.l10n.inviteCodeHint,
                         controller: _code,
                       ),
                     ],
                     const SizedBox(height: AppSpacing.lg),
                     AppTextField(
-                      label: _hasCode ? 'New password' : 'Password',
+                      label: _hasCode
+                          ? context.l10n.newPassword
+                          : context.l10n.password,
                       hint: _hasCode
-                          ? 'At least $_minPasswordLength characters'
+                          ? context.l10n.minPasswordHint(_minPasswordLength)
                           : null,
                       controller: _password,
                       obscureText: true,
@@ -111,7 +114,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               dimension: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(_hasCode ? 'Set password' : 'Sign in'),
+                          : Text(
+                              _hasCode
+                                  ? context.l10n.setPassword
+                                  : context.l10n.signIn,
+                            ),
                     ),
                     TextButton(
                       onPressed: _isBusy
@@ -123,8 +130,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             }),
                       child: Text(
                         _hasCode
-                            ? 'I already have a password'
-                            : 'I have an invite code',
+                            ? context.l10n.havePassword
+                            : context.l10n.haveCode,
                       ),
                     ),
                   ],
@@ -138,11 +145,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 
   String? _validate() {
-    if (!_email.text.contains('@')) return 'Enter your email address.';
-    if (_hasCode && _code.text.trim().isEmpty) return 'Enter the invite code.';
-    if (_password.text.isEmpty) return 'Enter a password.';
+    final l10n = context.l10n;
+    if (!_email.text.contains('@')) return l10n.needEmail;
+    if (_hasCode && _code.text.trim().isEmpty) return l10n.needCode;
+    if (_password.text.isEmpty) return l10n.needPassword;
     if (_hasCode && _password.text.length < _minPasswordLength) {
-      return 'Use at least $_minPasswordLength characters.';
+      return l10n.passwordTooShort(_minPasswordLength);
     }
     return null;
   }
@@ -160,6 +168,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     final session = ref.read(authSessionProvider.notifier);
     final email = _email.text.trim();
+    final l10n = context.l10n;
     String? error;
     try {
       if (_hasCode) {
@@ -177,9 +186,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         );
       }
     } on ApiFailure catch (failure) {
-      error = _message(failure);
+      error = _message(l10n, failure);
     } on Exception {
-      error = 'Could not sign in on this device. Try again.';
+      error = l10n.couldNotSignIn;
     }
 
     // Gone already if signing in moved on to the app.
@@ -197,23 +206,22 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     if (!mounted) return false;
     return confirmAction(
       context,
-      title: 'Delete the other account\'s data?',
-      message:
-          '$unsent entries from another account have not uploaded. '
-          'Signing in permanently deletes them.',
-      confirmLabel: 'Delete and sign in',
-      cancelLabel: 'Cancel',
+      title: context.l10n.deleteOtherTitle,
+      message: context.l10n.otherAccountUnsent(unsent),
+      confirmLabel: context.l10n.deleteAndSignIn,
+      cancelLabel: context.l10n.cancel,
       isDestructive: true,
     );
   }
 
-  String _message(ApiFailure failure) => switch (failure.code) {
-    'invalid_credentials' => 'The email or password is wrong.',
-    'invalid_invite' => 'The invite code cannot be used. Ask for a new one.',
-    'too_many_requests' => 'Too many attempts. Wait a minute.',
-    'validation_failed' => 'Check what you entered.',
-    ApiFailure.unreachable => 'Cannot reach the server. Check your connection.',
-    ApiFailure.notConfigured => 'This build has no server address.',
-    _ => 'Something went wrong. Try again.',
-  };
+  String _message(AppLocalizations l10n, ApiFailure failure) =>
+      switch (failure.code) {
+        'invalid_credentials' => l10n.wrongPassword,
+        'invalid_invite' => l10n.badInvite,
+        'too_many_requests' => l10n.tooManyAttempts,
+        'validation_failed' => l10n.checkInput,
+        ApiFailure.unreachable => l10n.unreachable,
+        ApiFailure.notConfigured => l10n.notConfigured,
+        _ => l10n.somethingWrong,
+      };
 }

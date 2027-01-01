@@ -2,6 +2,7 @@ import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/widgets/photo_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 /// Thumbnails of the chosen photos, then empty slots for more.
 class PhotoGrid extends StatelessWidget {
@@ -78,7 +79,7 @@ class _Thumbnail extends StatelessWidget {
           top: AppSpacing.xs,
           right: AppSpacing.xs,
           child: IconButton.filled(
-            tooltip: 'Remove photo',
+            tooltip: context.l10n.removePhoto,
             onPressed: onRemove,
             iconSize: 14,
             style: IconButton.styleFrom(
@@ -103,7 +104,7 @@ class _EmptySlot extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Add photo',
+      label: context.l10n.addPhoto,
       child: InkWell(
         onTap: onTap,
         borderRadius: AppSpacing.radiusMd,

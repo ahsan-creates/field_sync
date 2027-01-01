@@ -7,6 +7,7 @@ import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class HistoryListItem extends ConsumerWidget {
   const HistoryListItem({super.key, required this.observation, this.onTap});
@@ -45,7 +46,7 @@ class HistoryListItem extends ConsumerWidget {
             Row(
               children: [
                 Text(
-                  'PROJECT:',
+                  context.l10n.projectLabel,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.colors.textSecondary,

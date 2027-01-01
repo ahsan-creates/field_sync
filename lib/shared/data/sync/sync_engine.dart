@@ -92,7 +92,7 @@ class SyncEngine {
         await _fail(run, item, _reason(failure.code));
       } on _PhotoMissing {
         failed++;
-        await _fail(run, item, 'A photo file is missing from this phone.');
+        await _fail(run, item, SyncFailureCode.photoMissing);
       }
     }
     return failed;
@@ -167,9 +167,9 @@ class SyncEngine {
   }
 
   String _reason(String code) => switch (code) {
-    'unknown_project' => 'You are no longer a member of this project.',
-    'file_too_large' => 'A photo is too large to upload.',
-    _ => 'The server did not accept this entry.',
+    'unknown_project' => SyncFailureCode.unknownProject,
+    'file_too_large' => SyncFailureCode.photoTooLarge,
+    _ => SyncFailureCode.rejected,
   };
 
   Future<void> _download(SyncRun run, DateTime oldest) async {

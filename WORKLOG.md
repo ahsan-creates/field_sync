@@ -125,6 +125,11 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-01: lint rules (C1)
+
+- `riverpod_lint` now runs, as an analyzer plugin set in `analysis_options.yaml`; it was installed before but never enabled.
+- `flutter_lints` went from 4 to 6. The code had no new findings and was already formatted.
+
 ### 2026-12-31: crash reporting and environments (B8)
 
 - Firebase Crashlytics, with separate development (debug) and production (release) projects. No Flutter flavors.

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_spacing.dart';
 
 class SettingsTile extends StatelessWidget {
   final IconData icon;
@@ -22,11 +23,11 @@ class SettingsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
           color: (iconColor ?? Theme.of(context).colorScheme.primary)
               .withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: AppSpacing.radiusSm,
         ),
         child: Icon(
           icon,

@@ -12,7 +12,6 @@ part of 'dashboard_stats.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
-
 /// @nodoc
 mixin _$DashboardStats {
 
@@ -23,8 +22,6 @@ mixin _$DashboardStats {
 @pragma('vm:prefer-inline')
 $DashboardStatsCopyWith<DashboardStats> get copyWith => _$DashboardStatsCopyWithImpl<DashboardStats>(this as DashboardStats, _$identity);
 
-  /// Serializes this DashboardStats to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -33,7 +30,7 @@ bool operator ==(Object other) {
   return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardStats&&(identical(other.pendingUploads, _this.pendingUploads) || other.pendingUploads == _this.pendingUploads)&&(identical(other.syncedToday, _this.syncedToday) || other.syncedToday == _this.syncedToday)&&(identical(other.totalObservations, _this.totalObservations) || other.totalObservations == _this.totalObservations)&&(identical(other.syncHealthPercentage, _this.syncHealthPercentage) || other.syncHealthPercentage == _this.syncHealthPercentage));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
   final _this = this as DashboardStats;
@@ -215,11 +212,11 @@ return $default(_that.pendingUploads,_that.syncedToday,_that.totalObservations,_
 }
 
 /// @nodoc
-@JsonSerializable()
+
 
 class _DashboardStats implements DashboardStats {
   const _DashboardStats({required this.pendingUploads, required this.syncedToday, required this.totalObservations, required this.syncHealthPercentage});
-  factory _DashboardStats.fromJson(Map<String, dynamic> json) => _$DashboardStatsFromJson(json);
+  
 
 @override final  int pendingUploads;
 @override final  int syncedToday;
@@ -232,17 +229,14 @@ class _DashboardStats implements DashboardStats {
 @pragma('vm:prefer-inline')
 _$DashboardStatsCopyWith<_DashboardStats> get copyWith => __$DashboardStatsCopyWithImpl<_DashboardStats>(this, _$identity);
 
-@override
-Map<String, dynamic> toJson() {
-  return _$DashboardStatsToJson(this, );
-}
+
 
 @override
 bool operator ==(Object other) {
     return identical(this, other) || (other.runtimeType == runtimeType&&other is _DashboardStats&&(identical(other.pendingUploads, pendingUploads) || other.pendingUploads == pendingUploads)&&(identical(other.syncedToday, syncedToday) || other.syncedToday == syncedToday)&&(identical(other.totalObservations, totalObservations) || other.totalObservations == totalObservations)&&(identical(other.syncHealthPercentage, syncHealthPercentage) || other.syncHealthPercentage == syncHealthPercentage));
 }
 
-@JsonKey(includeFromJson: false, includeToJson: false)
+
 @override
 int get hashCode {
     return Object.hash(runtimeType,pendingUploads,syncedToday,totalObservations,syncHealthPercentage);

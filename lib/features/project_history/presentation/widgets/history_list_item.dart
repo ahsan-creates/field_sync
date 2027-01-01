@@ -6,6 +6,7 @@ import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
+import 'package:field_sync/core/theme/app_spacing.dart';
 
 class HistoryListItem extends ConsumerWidget {
   const HistoryListItem({super.key, required this.observation, this.onTap});
@@ -16,10 +17,10 @@ class HistoryListItem extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       child: AppCard(
         onTap: onTap,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -75,7 +76,7 @@ class HistoryListItem extends ConsumerWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

@@ -56,15 +56,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   onChanged: (value) => setState(() => _searchQuery = value),
                   leading: const Icon(Icons.search, size: 20),
                   elevation: WidgetStateProperty.all(0),
-                  backgroundColor: WidgetStateProperty.all(
-                    Colors.grey.shade100,
-                  ),
+                  backgroundColor: WidgetStateProperty.all(AppColors.fill),
                   padding: WidgetStateProperty.all(
-                    const EdgeInsets.symmetric(horizontal: 16),
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                   ),
                   shape: WidgetStateProperty.all(
-                    RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                    const RoundedRectangleBorder(
+                      borderRadius: AppSpacing.radiusMd,
                     ),
                   ),
                 ),
@@ -111,7 +109,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             onRefresh: () => ref.refresh(observationsProvider.future),
             color: AppColors.primary,
             child: ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               itemCount: filtered.length,
               itemBuilder: (context, index) {
                 final obs = filtered[index];

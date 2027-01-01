@@ -30,7 +30,7 @@ class SyncQueueItem extends ConsumerWidget {
         ?.title;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -43,7 +43,7 @@ class SyncQueueItem extends ConsumerWidget {
                   child: Row(
                     children: [
                       _getTypeIcon(item.type),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,13 +74,13 @@ class SyncQueueItem extends ConsumerWidget {
               ],
             ),
             if (item.errorMessage != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
                   color: AppColors.failed.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: AppSpacing.radiusSm,
                   border: Border.all(
                     color: AppColors.failed.withValues(alpha: 0.2),
                   ),
@@ -94,7 +94,7 @@ class SyncQueueItem extends ConsumerWidget {
                 ),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               'Created: ${AppUtils.formatDateTime(item.createdAt)}',
               style: Theme.of(

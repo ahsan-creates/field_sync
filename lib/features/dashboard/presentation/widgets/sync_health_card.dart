@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
+import 'package:field_sync/core/theme/app_spacing.dart';
 
 class SyncHealthCard extends StatelessWidget {
   const SyncHealthCard({super.key, required this.percentage, this.onTap});
@@ -32,7 +33,7 @@ class SyncHealthCard extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   statusMsg,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -42,7 +43,7 @@ class SyncHealthCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: AppSpacing.lg),
           Stack(
             alignment: Alignment.center,
             children: [

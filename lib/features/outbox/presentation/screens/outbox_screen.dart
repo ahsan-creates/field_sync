@@ -45,8 +45,8 @@ class OutboxScreen extends ConsumerWidget {
               Expanded(
                 child: ListView.builder(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.sm,
                   ),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
@@ -85,7 +85,7 @@ class OutboxScreen extends ConsumerWidget {
         .length;
 
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.md),
         borderSide: const BorderSide(color: AppColors.primary, width: 2),
@@ -112,8 +112,8 @@ class OutboxScreen extends ConsumerWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppSpacing.radiusSm,
                     ),
                   ),
                   child: const Text('RETRY ALL'),

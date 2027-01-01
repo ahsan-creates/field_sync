@@ -46,7 +46,7 @@
 
 - [ ] Tests for critical flows (A9 onward)
 - [ ] Run on physical Android and iOS devices
-- [ ] Accessibility pass (C4)
+- [x] Accessibility pass (C4), automated checks only; not yet tried with a screen reader
 
 ## Stores and privacy
 

@@ -183,6 +183,7 @@ class ScaffoldWithNavBar extends ConsumerWidget {
       floatingActionButton:
           navigationShell.currentIndex == 0 || navigationShell.currentIndex == 1
           ? FloatingActionButton(
+              tooltip: 'New observation',
               onPressed: () => context.pushNamed('new_observation'),
               child: const Icon(Icons.add),
             )

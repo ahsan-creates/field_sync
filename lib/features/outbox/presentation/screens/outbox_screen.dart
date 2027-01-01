@@ -89,23 +89,35 @@ class OutboxScreen extends ConsumerWidget {
       child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.md),
         borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        child: IntrinsicHeight(
-          child: Row(
+        // The button moves below the counts when large text leaves no room.
+        child: SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.md,
             children: [
-              _buildStat(
-                context,
-                'PENDING',
-                pendingCount.toString(),
-                AppColors.accent,
+              IntrinsicHeight(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildStat(
+                      context,
+                      'PENDING',
+                      pendingCount.toString(),
+                      AppColors.accent,
+                    ),
+                    const VerticalDivider(width: 32, thickness: 1),
+                    _buildStat(
+                      context,
+                      'FAILED',
+                      failedCount.toString(),
+                      AppColors.failed,
+                    ),
+                  ],
+                ),
               ),
-              const VerticalDivider(width: 32, thickness: 1),
-              _buildStat(
-                context,
-                'FAILED',
-                failedCount.toString(),
-                AppColors.failed,
-              ),
-              const Spacer(),
               if (failedCount > 0)
                 ElevatedButton(
                   onPressed: () => _handleRetryAll(context, ref),

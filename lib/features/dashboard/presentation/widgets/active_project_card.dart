@@ -32,12 +32,14 @@ class ActiveProjectCard extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Active Research Project',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Text(
+                  'Active Research Project',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
               if (onSwitch != null)
@@ -46,7 +48,6 @@ class ActiveProjectCard extends StatelessWidget {
                   label: const Text('Switch'),
                   icon: const Icon(Icons.swap_horiz, size: 16),
                   style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
                     foregroundColor: AppColors.primary,
                     textStyle: const TextStyle(
                       fontWeight: FontWeight.bold,
@@ -115,10 +116,12 @@ class ActiveProjectCard extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    'Last updated: ${AppUtils.formatDateTime(project.lastSyncTime)}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                  Expanded(
+                    child: Text(
+                      'Last updated: ${AppUtils.formatDateTime(project.lastSyncTime)}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   ),
                 ],

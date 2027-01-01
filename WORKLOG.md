@@ -125,6 +125,13 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-01: accessibility (C4)
+
+- Screen readers now get names for the add, notifications and photo buttons and the health slider; settings switches are read with their titles.
+- Buttons have at least a 48-pixel touch area. "Force Sync" uses a darker orange so it can be read.
+- Large text no longer overflows on the dashboard, outbox and observation form; the project picker scrolls.
+- `test/accessibility/screens_test.dart` checks labels, touch targets, contrast and double-size text on each screen. Add new screens to it.
+
 ### 2027-01-01: dead code and repeated values (C2)
 
 - Removed `AppConstants`, `AppButton`, unused date and mock-location helpers, and unused model members.

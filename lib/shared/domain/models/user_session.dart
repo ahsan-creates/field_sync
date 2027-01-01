@@ -9,7 +9,6 @@ abstract class UserSession with _$UserSession {
     required String id,
     required String email,
     required String name,
-    String? avatarUrl,
     @Default(false) bool isAuthenticated,
   }) = _UserSession;
 

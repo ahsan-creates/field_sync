@@ -1,4 +1,3 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/features/outbox/presentation/widgets/sync_queue_item.dart';
 import 'package:field_sync/shared/application/sync_controller.dart';
@@ -9,6 +8,8 @@ import 'package:field_sync/shared/widgets/confirm_dialog.dart';
 import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class OutboxScreen extends ConsumerWidget {
   const OutboxScreen({super.key});
@@ -18,13 +19,13 @@ class OutboxScreen extends ConsumerWidget {
     final syncQueueAsync = ref.watch(syncQueueProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Synchronization Manager'),
+        title: Text(context.l10n.outboxTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.sync),
-            tooltip: 'Sync now',
+            tooltip: context.l10n.syncNow,
             onPressed: () => _syncNow(context, ref),
           ),
         ],
@@ -32,9 +33,9 @@ class OutboxScreen extends ConsumerWidget {
       body: syncQueueAsync.when(
         data: (items) {
           if (items.isEmpty) {
-            return const EmptyStateView(
-              title: 'Outbox is empty',
-              message: 'There is nothing waiting to upload.',
+            return EmptyStateView(
+              title: context.l10n.outboxEmpty,
+              message: context.l10n.outboxEmptyHint,
               icon: Icons.cloud_done_outlined,
             );
           }
@@ -45,8 +46,8 @@ class OutboxScreen extends ConsumerWidget {
               Expanded(
                 child: ListView.builder(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.sm,
                   ),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
@@ -62,10 +63,9 @@ class OutboxScreen extends ConsumerWidget {
             ],
           );
         },
-        loading: () =>
-            const LoadingView(message: 'Accessing local research outbox...'),
+        loading: () => LoadingView(message: context.l10n.loadingOutbox),
         error: (err, _) => ErrorView(
-          message: 'Local sync queue unavailable.',
+          message: context.l10n.outboxUnavailable,
           onRetry: () => ref.refresh(syncQueueProvider),
         ),
       ),
@@ -85,38 +85,50 @@ class OutboxScreen extends ConsumerWidget {
         .length;
 
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.md),
-        borderSide: const BorderSide(color: AppColors.primary, width: 2),
-        child: IntrinsicHeight(
-          child: Row(
+        borderSide: BorderSide(color: context.colors.primary, width: 2),
+        // The button moves below the counts when large text leaves no room.
+        child: SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.md,
             children: [
-              _buildStat(
-                context,
-                'PENDING',
-                pendingCount.toString(),
-                AppColors.accent,
+              IntrinsicHeight(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildStat(
+                      context,
+                      context.l10n.pendingCaps,
+                      pendingCount.toString(),
+                      context.colors.pending,
+                    ),
+                    const VerticalDivider(width: 32, thickness: 1),
+                    _buildStat(
+                      context,
+                      context.l10n.failedCaps,
+                      failedCount.toString(),
+                      context.colors.failed,
+                    ),
+                  ],
+                ),
               ),
-              const VerticalDivider(width: 32, thickness: 1),
-              _buildStat(
-                context,
-                'FAILED',
-                failedCount.toString(),
-                AppColors.failed,
-              ),
-              const Spacer(),
               if (failedCount > 0)
                 ElevatedButton(
                   onPressed: () => _handleRetryAll(context, ref),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+                    backgroundColor: context.colors.primary,
+                    foregroundColor: context.colors.onPrimary,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppSpacing.radiusSm,
                     ),
                   ),
-                  child: const Text('RETRY ALL'),
+                  child: Text(context.l10n.retryAll),
                 ),
             ],
           ),
@@ -146,7 +158,7 @@ class OutboxScreen extends ConsumerWidget {
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            color: AppColors.textSecondary,
+            color: context.colors.textSecondary,
             letterSpacing: 0.5,
           ),
         ),
@@ -163,10 +175,11 @@ class OutboxScreen extends ConsumerWidget {
 
   Future<void> _syncNow(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final outcome = await ref
         .read(syncControllerProvider.notifier)
         .sync(manual: true);
-    messenger.showSnackBar(SnackBar(content: Text(syncMessage(outcome))));
+    messenger.showSnackBar(SnackBar(content: Text(syncMessage(l10n, outcome))));
   }
 
   Future<void> _retryThenSync(
@@ -175,17 +188,16 @@ class OutboxScreen extends ConsumerWidget {
     Future<void> retry,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final sync = ref.read(syncControllerProvider.notifier);
     try {
       await retry;
     } on Exception {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Could not retry. Try again.')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.couldNotRetry)));
       return;
     }
     final outcome = await sync.sync(manual: true);
-    messenger.showSnackBar(SnackBar(content: Text(syncMessage(outcome))));
+    messenger.showSnackBar(SnackBar(content: Text(syncMessage(l10n, outcome))));
   }
 
   Future<void> _handleRemove(
@@ -194,19 +206,19 @@ class OutboxScreen extends ConsumerWidget {
     String id,
   ) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     final queue = ref.read(syncQueueProvider.notifier);
     final confirmed = await confirmDiscard(
       context,
-      title: 'Discard upload?',
-      message:
-          'This record will not be uploaded. '
-          'The observation stays in History.',
+      title: l10n.discardUploadTitle,
+      message: l10n.discardUploadBody,
     );
     if (!confirmed) return;
     await _run(
       messenger,
       queue.remove(id),
-      done: 'Removed from the upload queue.',
+      done: l10n.removedFromQueue,
+      failed: l10n.couldNotUpdateOutbox,
     );
   }
 
@@ -222,6 +234,7 @@ class OutboxScreen extends ConsumerWidget {
     ScaffoldMessengerState messenger,
     Future<void> action, {
     required String done,
+    required String failed,
   }) async {
     void show(String message) =>
         messenger.showSnackBar(SnackBar(content: Text(message)));
@@ -229,7 +242,7 @@ class OutboxScreen extends ConsumerWidget {
     try {
       await action;
     } on Exception {
-      show('Could not update the outbox.');
+      show(failed);
       return;
     }
     show(done);

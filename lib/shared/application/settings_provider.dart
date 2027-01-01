@@ -18,11 +18,11 @@ class Settings extends _$Settings {
   Future<void> toggleWifiOnly(bool value) =>
       _save((settings) => settings.copyWith(syncOverWifiOnly: value));
 
-  Future<void> setThemeMode(ThemeMode mode) =>
-      _save((settings) => settings.copyWith(themeMode: mode));
-
   Future<void> toggleNotifications(bool value) =>
       _save((settings) => settings.copyWith(enableNotifications: value));
+
+  Future<void> setThemeMode(ThemeMode mode) =>
+      _save((settings) => settings.copyWith(themeMode: mode));
 
   Future<void> setRetentionDays(int value) =>
       _save((settings) => settings.copyWith(retentionDays: value));

@@ -11,7 +11,7 @@ _AppSettings _$AppSettingsFromJson(Map<String, dynamic> json) => _AppSettings(
   syncOverWifiOnly: json['syncOverWifiOnly'] as bool? ?? true,
   themeMode:
       $enumDecodeNullable(_$ThemeModeEnumMap, json['themeMode']) ??
-      ThemeMode.light,
+      ThemeMode.system,
   enableNotifications: json['enableNotifications'] as bool? ?? true,
   retentionDays: (json['retentionDays'] as num?)?.toInt() ?? 30,
 );

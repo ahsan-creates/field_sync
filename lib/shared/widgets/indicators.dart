@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
+import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 enum StatusType { synced, pending, failed }
 
@@ -16,24 +18,27 @@ class StatusBadge extends StatelessWidget {
 
     switch (type) {
       case StatusType.synced:
-        color = AppColors.success;
-        label = 'Synced';
+        color = context.colors.success;
+        label = context.l10n.statusSynced;
         icon = Icons.check_circle_outline;
         break;
       case StatusType.pending:
-        color = AppColors.pending;
-        label = 'Pending';
+        color = context.colors.pending;
+        label = context.l10n.statusPending;
         icon = Icons.access_time;
         break;
       case StatusType.failed:
-        color = AppColors.failed;
-        label = 'Failed';
+        color = context.colors.failed;
+        label = context.l10n.statusFailed;
         icon = Icons.error_outline;
         break;
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -43,7 +48,7 @@ class StatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           Text(
             label,
             style: TextStyle(
@@ -76,20 +81,20 @@ class StatBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Icon(icon, color: color ?? AppColors.primary, size: 28),
-        const SizedBox(height: 8),
+        Icon(icon, color: color ?? context.colors.primary, size: 28),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           value,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
+            color: context.colors.textPrimary,
           ),
         ),
         Text(
           label,
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ).textTheme.bodySmall?.copyWith(color: context.colors.textSecondary),
         ),
       ],
     );

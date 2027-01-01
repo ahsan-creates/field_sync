@@ -1,4 +1,3 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/projects_provider.dart';
@@ -11,6 +10,8 @@ import 'package:field_sync/shared/widgets/state_views.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 /// One observation, with a way to correct it.
 class ObservationDetailScreen extends ConsumerWidget {
@@ -30,27 +31,27 @@ class ObservationDetailScreen extends ConsumerWidget {
       body = _Details(observation: observation);
     } else if (observations.hasError) {
       body = ErrorView(
-        message: 'Could not load this observation.',
+        message: context.l10n.couldNotLoadObservation,
         onRetry: () => ref.invalidate(observationsProvider),
       );
     } else if (observations.isLoading) {
       body = const LoadingView();
     } else {
-      body = const EmptyStateView(
-        title: 'Not found',
-        message: 'This observation is no longer on the device.',
+      body = EmptyStateView(
+        title: context.l10n.notFound,
+        message: context.l10n.observationGone,
       );
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('Observation'),
+        title: Text(context.l10n.observationTitle),
         actions: [
           if (observation != null)
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Edit',
+              tooltip: context.l10n.edit,
               onPressed: () => context.pushNamed(
                 'edit_observation',
                 pathParameters: {'id': observationId},
@@ -100,12 +101,12 @@ class _Details extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         _field(
           context,
-          'Health',
+          context.l10n.health,
           '${(observation.specimenHealth * 100).toInt()}%',
         ),
-        _field(context, 'Summary / Field Notes', observation.summary),
-        _field(context, 'Weather', observation.weather),
-        _field(context, 'Additional notes', observation.notes),
+        _field(context, context.l10n.summaryFieldNotes, observation.summary),
+        _field(context, context.l10n.weather, observation.weather),
+        _field(context, context.l10n.additionalNotes, observation.notes),
         if (observation.photos.isNotEmpty) _photos(context),
       ],
     );
@@ -139,14 +140,18 @@ class _Details extends ConsumerWidget {
       crossAxisSpacing: AppSpacing.md,
       mainAxisSpacing: AppSpacing.md,
       children: [
-        for (final name in observation.photos)
-          InkWell(
-            onTap: () => _showPhoto(context, name),
-            child: ClipRRect(
-              borderRadius: AppSpacing.radiusMd,
-              child: PhotoImage(
-                name: name,
-                decodeWidth: PhotoImage.thumbnailWidth,
+        for (final (index, name) in observation.photos.indexed)
+          Semantics(
+            button: true,
+            label: context.l10n.viewPhoto(index + 1, observation.photos.length),
+            child: InkWell(
+              onTap: () => _showPhoto(context, name),
+              child: ClipRRect(
+                borderRadius: AppSpacing.radiusMd,
+                child: PhotoImage(
+                  name: name,
+                  decodeWidth: PhotoImage.thumbnailWidth,
+                ),
               ),
             ),
           ),
@@ -170,7 +175,7 @@ class _Details extends ConsumerWidget {
               Align(
                 alignment: Alignment.topRight,
                 child: IconButton(
-                  tooltip: 'Close photo',
+                  tooltip: context.l10n.closePhoto,
                   color: Colors.white,
                   icon: const Icon(Icons.close),
                   onPressed: () => Navigator.of(context).pop(),

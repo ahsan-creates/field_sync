@@ -1,4 +1,3 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/features/dashboard/presentation/widgets/active_project_card.dart';
 import 'package:field_sync/features/dashboard/presentation/widgets/recent_activity_list.dart';
@@ -18,6 +17,8 @@ import 'package:field_sync/shared/application/sync_queue_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
@@ -29,32 +30,34 @@ class DashboardScreen extends ConsumerWidget {
     final observations = ref.watch(observationsProvider).value ?? [];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        title: const Text('FieldSync Dashboard'),
+        title: Text(context.l10n.dashboardTitle),
         centerTitle: false,
         actions: [
           IconButton(
+            tooltip: context.l10n.notifications,
             icon: const Icon(Icons.notifications_none_outlined),
             onPressed: () {
               // Notification feature placeholder
             },
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
         ],
       ),
       body: statsAsync.when(
         data: (stats) => RefreshIndicator(
-          color: AppColors.primary,
+          color: context.colors.primary,
           onRefresh: () async {
             ref.invalidate(dashboardStatsProvider);
             ref.invalidate(activeProjectProvider);
             final messenger = ScaffoldMessenger.of(context);
+            final l10n = context.l10n;
             try {
               await ref.read(projectsProvider.notifier).refresh();
             } on ApiFailure {
               messenger.showSnackBar(
-                const SnackBar(content: Text('Could not reach the server.')),
+                SnackBar(content: Text(l10n.couldNotReachServer)),
               );
             }
           },
@@ -75,12 +78,9 @@ class DashboardScreen extends ConsumerWidget {
                               syncStatus: _syncStatus(observations, project.id),
                               onSwitch: () => _showProjectPicker(context, ref),
                             )
-                          : const AppCard(
-                              padding: EdgeInsets.all(AppSpacing.md),
-                              child: Text(
-                                'No projects yet. Ask to be added to one, '
-                                'then pull down to refresh.',
-                              ),
+                          : AppCard(
+                              padding: const EdgeInsets.all(AppSpacing.md),
+                              child: Text(context.l10n.noProjects),
                             ),
                       loading: () => const _ShimmerPlaceholder(height: 140),
                       error: (_, _) => const SizedBox.shrink(),
@@ -90,12 +90,12 @@ class DashboardScreen extends ConsumerWidget {
                     _buildQuickActions(context, ref),
                     const SizedBox(height: AppSpacing.xl),
 
-                    _buildStatsGrid(stats),
+                    _buildStatsGrid(context, stats),
                     const SizedBox(height: AppSpacing.xl),
 
                     _buildSectionHeader(
                       context,
-                      title: 'Recent Activity',
+                      title: context.l10n.recentActivity,
                       onAction: () => context.go('/history'),
                     ),
                     const RecentActivityList(itemCount: 4),
@@ -105,9 +105,9 @@ class DashboardScreen extends ConsumerWidget {
             ],
           ),
         ),
-        loading: () => const LoadingView(message: 'Loading research stats...'),
+        loading: () => LoadingView(message: context.l10n.loadingStats),
         error: (err, stack) => ErrorView(
-          message: 'Could not sync dashboard data.',
+          message: context.l10n.couldNotLoadDashboard,
           onRetry: () => ref.refresh(dashboardStatsProvider),
         ),
       ),
@@ -132,10 +132,13 @@ class DashboardScreen extends ConsumerWidget {
 
     showModalBottomSheet(
       context: context,
+      // As tall as its contents need, and scrollable when that is not enough.
+      isScrollControlled: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => Container(
+      builder: (context) => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(vertical: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -144,7 +147,7 @@ class DashboardScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Text(
-                'Select Active Project',
+                context.l10n.selectProject,
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
@@ -152,10 +155,7 @@ class DashboardScreen extends ConsumerWidget {
             ),
             ...projects.map(
               (project) => ListTile(
-                leading: const Icon(
-                  Icons.folder_open,
-                  color: AppColors.primary,
-                ),
+                leading: Icon(Icons.folder_open, color: context.colors.primary),
                 title: Text(
                   project.name,
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -163,15 +163,16 @@ class DashboardScreen extends ConsumerWidget {
                 subtitle: Text(project.location),
                 onTap: () async {
                   final messenger = ScaffoldMessenger.of(context);
+                  final l10n = context.l10n;
                   final saved = ref
                       .read(activeProjectProvider.notifier)
                       .selectProject(project);
                   Navigator.pop(context);
-                  var message = 'Switched to ${project.name}';
+                  var message = l10n.switchedTo(project.name);
                   try {
                     await saved;
                   } on Exception {
-                    message = 'Switched, but the choice could not be saved.';
+                    message = l10n.switchNotSaved;
                   }
                   messenger.showSnackBar(SnackBar(content: Text(message)));
                 },
@@ -189,25 +190,26 @@ class DashboardScreen extends ConsumerWidget {
       children: [
         Expanded(
           child: _QuickActionButton(
-            label: 'New Entry',
+            label: context.l10n.newEntry,
             icon: Icons.add_circle_outline,
-            color: AppColors.primary,
+            color: context.colors.primary,
             onPressed: () => context.pushNamed('new_observation'),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
           child: _QuickActionButton(
-            label: 'Force Sync',
+            label: context.l10n.forceSync,
             icon: Icons.sync,
-            color: AppColors.accent,
+            color: context.colors.accentText,
             onPressed: () async {
               final messenger = ScaffoldMessenger.of(context);
+              final l10n = context.l10n;
               try {
                 await ref.read(syncQueueProvider.notifier).retryAll();
               } on Exception {
                 messenger.showSnackBar(
-                  const SnackBar(content: Text('Sync failed. Try again.')),
+                  SnackBar(content: Text(l10n.syncFailed)),
                 );
                 return;
               }
@@ -217,7 +219,7 @@ class DashboardScreen extends ConsumerWidget {
                   .read(syncControllerProvider.notifier)
                   .sync(manual: true);
               messenger.showSnackBar(
-                SnackBar(content: Text(syncMessage(outcome))),
+                SnackBar(content: Text(syncMessage(l10n, outcome))),
               );
             },
           ),
@@ -226,28 +228,28 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatsGrid(dynamic stats) {
+  Widget _buildStatsGrid(BuildContext context, dynamic stats) {
     return Row(
       children: [
         Expanded(
           child: StatBlock(
-            label: 'Pending',
+            label: context.l10n.statusPending,
             value: stats.pendingUploads.toString(),
             icon: Icons.cloud_upload_outlined,
-            color: AppColors.accent,
+            color: context.colors.pending,
           ),
         ),
         Expanded(
           child: StatBlock(
-            label: 'Synced',
+            label: context.l10n.statusSynced,
             value: stats.syncedToday.toString(),
             icon: Icons.check_circle_outline,
-            color: AppColors.success,
+            color: context.colors.success,
           ),
         ),
         Expanded(
           child: StatBlock(
-            label: 'Total Observations',
+            label: context.l10n.totalObservations,
             value: stats.totalObservations.toString(),
             icon: Icons.analytics_outlined,
           ),
@@ -262,27 +264,29 @@ class DashboardScreen extends ConsumerWidget {
     required VoidCallback onAction,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: context.colors.textPrimary,
+              ),
             ),
           ),
           TextButton(
             onPressed: onAction,
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
+              foregroundColor: context.colors.primary,
               textStyle: const TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
               ),
             ),
-            child: const Text('View All'),
+            child: Text(context.l10n.viewAll),
           ),
         ],
       ),
@@ -310,7 +314,7 @@ class _QuickActionButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         foregroundColor: color,
         side: BorderSide(color: color.withValues(alpha: 0.5)),
-        padding: const EdgeInsets.symmetric(vertical: 16),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
         shape: const RoundedRectangleBorder(borderRadius: AppSpacing.radiusMd),
       ),
       icon: Icon(icon, size: 20),
@@ -333,7 +337,7 @@ class _ShimmerPlaceholder extends StatelessWidget {
       height: height,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.colors.surface,
         borderRadius: AppSpacing.radiusMd,
         boxShadow: [
           BoxShadow(

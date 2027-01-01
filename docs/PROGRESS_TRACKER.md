@@ -4,7 +4,7 @@ Statuses: Pending, In Progress, Completed, Blocked, Requires Approval.
 
 ## Next step
 
-B1 to B4 are in `main`; B5 to B8 are done and in `dev`. All still need a check on a real phone. Next is C1.
+B1 to B8 are in `main`; C1 to C7 are done. All still need a check on a real phone. The new features (D1 to D7) each need approval.
 
 Branches start from `dev`.
 
@@ -30,7 +30,13 @@ Branches start from `dev`.
 | B6 | Sync engine | Completed | Branch `feat/sync` here; server endpoints merged; checked against a local server, not yet on a device |
 | B7 | Release identity | Completed | Branch `feat/app-identity`; signing put off; not yet on a device |
 | B8 | Crash reporting and environments | Completed | Branch `feat/crash-reporting`; test crash received from an Android emulator in the development project on 2027-01-01 |
-| C1–C7 | Quality tasks | Pending | C3 (data providers out of widgets) was done as part of A4 |
+| C1 | Format, `riverpod_lint`, newer lints | Completed | Branch `chore/lint-rules` |
+| C2 | Dead code and magic values | Completed | Branch `chore/dead-code` |
+| C3 | Data providers out of widgets | Completed | Done as part of A4 |
+| C4 | Accessibility pass | Completed | Branch `feat/accessibility`; automated checks only, not yet tried with TalkBack or VoiceOver |
+| C5 | Bundle the font | Completed | Branch `feat/bundle-font` |
+| C6 | Dark theme | Completed | Branch `feat/dark-theme`; checked in tests and rendered images, not yet on a phone |
+| C7 | Localization readiness | Completed | Branch `chore/localization`; English only |
 | D1–D7 | New features | Requires Approval | |
 
 ## External blockers

@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/projects_provider.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
+import 'package:field_sync/core/theme/app_spacing.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class RecentActivityList extends ConsumerWidget {
   const RecentActivityList({super.key, this.itemCount = 3});
@@ -19,12 +21,12 @@ class RecentActivityList extends ConsumerWidget {
     return observationsAsync.when(
       data: (observations) {
         if (observations.isEmpty) {
-          return const Center(
+          return Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
+              padding: const EdgeInsets.symmetric(vertical: 20),
               child: Text(
-                'No recent research activities.',
-                style: TextStyle(color: AppColors.textSecondary),
+                context.l10n.noRecentActivity,
+                style: TextStyle(color: context.colors.textSecondary),
               ),
             ),
           );
@@ -43,10 +45,10 @@ class RecentActivityList extends ConsumerWidget {
           child: CircularProgressIndicator(),
         ),
       ),
-      error: (_, _) => const Center(
+      error: (_, _) => Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
-          child: Text('Failed to load recent activity.'),
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Text(context.l10n.recentActivityFailed),
         ),
       ),
     );
@@ -65,40 +67,40 @@ class _ActivityItem extends ConsumerWidget {
       children: [
         ListTile(
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 4,
+            horizontal: AppSpacing.xs,
             vertical: 2,
           ),
           leading: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              color: context.colors.primary.withValues(alpha: 0.1),
+              borderRadius: AppSpacing.radiusMd,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.description_outlined,
-              color: AppColors.primary,
+              color: context.colors.primary,
               size: 24,
             ),
           ),
           title: Text(
             observation.title,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 15,
-              color: AppColors.textPrimary,
+              color: context.colors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
           subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4.0),
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(
               '$project • ${AppUtils.formatDateTime(observation.timestamp)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.colors.textSecondary,
+              ),
             ),
           ),
           trailing: _StatusIndicator(status: observation.status),
@@ -123,13 +125,13 @@ class _StatusIndicator extends StatelessWidget {
     Color color;
     switch (status) {
       case ObservationStatus.synced:
-        color = AppColors.success;
+        color = context.colors.success;
         break;
       case ObservationStatus.pending:
-        color = AppColors.pending;
+        color = context.colors.pending;
         break;
       case ObservationStatus.failed:
-        color = AppColors.failed;
+        color = context.colors.failed;
         break;
     }
 

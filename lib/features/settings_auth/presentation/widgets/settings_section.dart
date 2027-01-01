@@ -29,7 +29,7 @@ class SettingsSection extends StatelessWidget {
         Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppSpacing.radiusMd,
             side: BorderSide(
               color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
             ),

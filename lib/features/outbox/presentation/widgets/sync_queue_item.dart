@@ -1,4 +1,3 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
@@ -7,6 +6,8 @@ import 'package:field_sync/shared/widgets/indicators.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class SyncQueueItem extends ConsumerWidget {
   const SyncQueueItem({
@@ -30,7 +31,7 @@ class SyncQueueItem extends ConsumerWidget {
         ?.title;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
@@ -42,8 +43,8 @@ class SyncQueueItem extends ConsumerWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      _getTypeIcon(item.type),
-                      const SizedBox(width: 12),
+                      _getTypeIcon(context, item.type),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,11 +55,11 @@ class SyncQueueItem extends ConsumerWidget {
                                   ?.copyWith(
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.5,
-                                    color: AppColors.textSecondary,
+                                    color: context.colors.textSecondary,
                                   ),
                             ),
                             Text(
-                              title ?? 'Record: ${item.recordId}',
+                              title ?? context.l10n.recordId(item.recordId),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.titleSmall
@@ -74,67 +75,63 @@ class SyncQueueItem extends ConsumerWidget {
               ],
             ),
             if (item.errorMessage != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppSpacing.sm),
                 decoration: BoxDecoration(
-                  color: AppColors.failed.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: context.colors.failed.withValues(alpha: 0.1),
+                  borderRadius: AppSpacing.radiusSm,
                   border: Border.all(
-                    color: AppColors.failed.withValues(alpha: 0.2),
+                    color: context.colors.failed.withValues(alpha: 0.2),
                   ),
                 ),
                 child: Text(
-                  item.errorMessage!,
+                  _errorText(context.l10n, item.errorMessage!),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.failed,
+                    color: context.colors.failed,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             Text(
-              'Created: ${AppUtils.formatDateTime(item.createdAt)}',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              context.l10n.createdAt(AppUtils.formatDateTime(item.createdAt)),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: context.colors.textSecondary,
+              ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Row(
-                  children: [
-                    TextButton.icon(
-                      onPressed: onRemove,
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        size: 16,
-                        color: AppColors.failed,
-                      ),
-                      label: const Text(
-                        'Discard',
-                        style: TextStyle(color: AppColors.failed),
-                      ),
-                      style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                      ),
+            // One above the other when large text leaves no room side by side.
+            Align(
+              alignment: Alignment.centerRight,
+              child: OverflowBar(
+                spacing: 1,
+                overflowAlignment: OverflowBarAlignment.end,
+                children: [
+                  TextButton.icon(
+                    onPressed: onRemove,
+                    icon: Icon(
+                      Icons.delete_outline,
+                      size: 16,
+                      color: context.colors.failed,
                     ),
-                    const SizedBox(width: 1),
-                    ElevatedButton.icon(
-                      onPressed: onRetry,
-                      icon: const Icon(Icons.refresh_outlined, size: 16),
-                      label: const Text('Retry Now'),
-                      style: ElevatedButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                      ),
+                    label: Text(
+                      context.l10n.discard,
+                      style: TextStyle(color: context.colors.failed),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: onRetry,
+                    icon: const Icon(Icons.refresh_outlined, size: 16),
+                    label: Text(context.l10n.retryNow),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: context.colors.primary,
+                      foregroundColor: context.colors.onPrimary,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -142,19 +139,28 @@ class SyncQueueItem extends ConsumerWidget {
     );
   }
 
-  Widget _getTypeIcon(SyncItemType type) {
+  /// Rows saved by earlier versions hold the sentence itself.
+  String _errorText(AppLocalizations l10n, String code) => switch (code) {
+    SyncFailureCode.photoMissing => l10n.errorPhotoMissing,
+    SyncFailureCode.unknownProject => l10n.errorUnknownProject,
+    SyncFailureCode.photoTooLarge => l10n.errorPhotoTooLarge,
+    SyncFailureCode.rejected => l10n.errorRejected,
+    _ => code,
+  };
+
+  Widget _getTypeIcon(BuildContext context, SyncItemType type) {
     switch (type) {
       case SyncItemType.observation:
-        return const Icon(Icons.description_outlined, color: AppColors.primary);
+        return Icon(Icons.description_outlined, color: context.colors.primary);
       case SyncItemType.photo:
-        return const Icon(
+        return Icon(
           Icons.photo_library_outlined,
-          color: AppColors.primary,
+          color: context.colors.primary,
         );
       case SyncItemType.projectUpdate:
-        return const Icon(
+        return Icon(
           Icons.folder_shared_outlined,
-          color: AppColors.primary,
+          color: context.colors.primary,
         );
     }
   }

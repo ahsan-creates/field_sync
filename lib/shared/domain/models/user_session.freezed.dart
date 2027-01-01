@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserSession {
 
- String get id; String get email; String get name; String? get avatarUrl; bool get isAuthenticated;
+ String get id; String get email; String get name; bool get isAuthenticated;
 /// Create a copy of UserSession
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $UserSessionCopyWith<UserSession> get copyWith => _$UserSessionCopyWithImpl<User
 @override
 bool operator ==(Object other) {
   final _this = this as UserSession;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserSession&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.avatarUrl, _this.avatarUrl) || other.avatarUrl == _this.avatarUrl)&&(identical(other.isAuthenticated, _this.isAuthenticated) || other.isAuthenticated == _this.isAuthenticated));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserSession&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.isAuthenticated, _this.isAuthenticated) || other.isAuthenticated == _this.isAuthenticated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UserSession;
-  return Object.hash(runtimeType,_this.id,_this.email,_this.name,_this.avatarUrl,_this.isAuthenticated);
+  return Object.hash(runtimeType,_this.id,_this.email,_this.name,_this.isAuthenticated);
 }
 
 @override
 String toString() {
   final _this = this as UserSession;
-  return 'UserSession(id: ${_this.id}, email: ${_this.email}, name: ${_this.name}, avatarUrl: ${_this.avatarUrl}, isAuthenticated: ${_this.isAuthenticated})';
+  return 'UserSession(id: ${_this.id}, email: ${_this.email}, name: ${_this.name}, isAuthenticated: ${_this.isAuthenticated})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $UserSessionCopyWith<$Res>  {
   factory $UserSessionCopyWith(UserSession value, $Res Function(UserSession) _then) = _$UserSessionCopyWithImpl;
 @useResult
 $Res call({
- String id, String email, String name, String? avatarUrl, bool isAuthenticated
+ String id, String email, String name, bool isAuthenticated
 });
 
 
@@ -71,13 +71,12 @@ class _$UserSessionCopyWithImpl<$Res>
 
 /// Create a copy of UserSession
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? name = null,Object? avatarUrl = freezed,Object? isAuthenticated = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? name = null,Object? isAuthenticated = null,}) {
   return _then(UserSession(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
-as String?,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable
+as String,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -163,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email,  String name,  String? avatarUrl,  bool isAuthenticated)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email,  String name,  bool isAuthenticated)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserSession() when $default != null:
-return $default(_that.id,_that.email,_that.name,_that.avatarUrl,_that.isAuthenticated);case _:
+return $default(_that.id,_that.email,_that.name,_that.isAuthenticated);case _:
   return orElse();
 
 }
@@ -184,10 +183,10 @@ return $default(_that.id,_that.email,_that.name,_that.avatarUrl,_that.isAuthenti
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email,  String name,  String? avatarUrl,  bool isAuthenticated)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email,  String name,  bool isAuthenticated)  $default,) {final _that = this;
 switch (_that) {
 case _UserSession():
-return $default(_that.id,_that.email,_that.name,_that.avatarUrl,_that.isAuthenticated);case _:
+return $default(_that.id,_that.email,_that.name,_that.isAuthenticated);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +203,10 @@ return $default(_that.id,_that.email,_that.name,_that.avatarUrl,_that.isAuthenti
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email,  String name,  String? avatarUrl,  bool isAuthenticated)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email,  String name,  bool isAuthenticated)?  $default,) {final _that = this;
 switch (_that) {
 case _UserSession() when $default != null:
-return $default(_that.id,_that.email,_that.name,_that.avatarUrl,_that.isAuthenticated);case _:
+return $default(_that.id,_that.email,_that.name,_that.isAuthenticated);case _:
   return null;
 
 }
@@ -219,13 +218,12 @@ return $default(_that.id,_that.email,_that.name,_that.avatarUrl,_that.isAuthenti
 @JsonSerializable()
 
 class _UserSession implements UserSession {
-  const _UserSession({required this.id, required this.email, required this.name, this.avatarUrl, this.isAuthenticated = false});
+  const _UserSession({required this.id, required this.email, required this.name, this.isAuthenticated = false});
   factory _UserSession.fromJson(Map<String, dynamic> json) => _$UserSessionFromJson(json);
 
 @override final  String id;
 @override final  String email;
 @override final  String name;
-@override final  String? avatarUrl;
 @override@JsonKey() final  bool isAuthenticated;
 
 /// Create a copy of UserSession
@@ -241,18 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserSession&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.isAuthenticated, isAuthenticated) || other.isAuthenticated == isAuthenticated));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserSession&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.isAuthenticated, isAuthenticated) || other.isAuthenticated == isAuthenticated));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,email,name,avatarUrl,isAuthenticated);
+    return Object.hash(runtimeType,id,email,name,isAuthenticated);
 }
 
 @override
 String toString() {
-    return 'UserSession(id: $id, email: $email, name: $name, avatarUrl: $avatarUrl, isAuthenticated: $isAuthenticated)';
+    return 'UserSession(id: $id, email: $email, name: $name, isAuthenticated: $isAuthenticated)';
 }
 
 
@@ -263,7 +261,7 @@ abstract mixin class _$UserSessionCopyWith<$Res> implements $UserSessionCopyWith
   factory _$UserSessionCopyWith(_UserSession value, $Res Function(_UserSession) _then) = __$UserSessionCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String email, String name, String? avatarUrl, bool isAuthenticated
+ String id, String email, String name, bool isAuthenticated
 });
 
 
@@ -280,13 +278,12 @@ class __$UserSessionCopyWithImpl<$Res>
 
 /// Create a copy of UserSession
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? name = null,Object? avatarUrl = freezed,Object? isAuthenticated = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? name = null,Object? isAuthenticated = null,}) {
   return _then(_UserSession(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
-as String?,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable
+as String,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

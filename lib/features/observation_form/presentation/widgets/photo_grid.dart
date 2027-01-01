@@ -1,6 +1,8 @@
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/widgets/photo_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 /// Thumbnails of the chosen photos, then empty slots for more.
 class PhotoGrid extends StatelessWidget {
@@ -66,7 +68,7 @@ class _Thumbnail extends StatelessWidget {
         ClipRRect(
           borderRadius: AppSpacing.radiusMd,
           child: ColoredBox(
-            color: Colors.grey.shade200,
+            color: context.colors.fillStrong,
             child: PhotoImage(
               name: name,
               decodeWidth: PhotoImage.thumbnailWidth,
@@ -77,10 +79,9 @@ class _Thumbnail extends StatelessWidget {
           top: AppSpacing.xs,
           right: AppSpacing.xs,
           child: IconButton.filled(
-            tooltip: 'Remove photo',
+            tooltip: context.l10n.removePhoto,
             onPressed: onRemove,
             iconSize: 14,
-            visualDensity: VisualDensity.compact,
             style: IconButton.styleFrom(
               backgroundColor: Colors.black54,
               foregroundColor: Colors.white,
@@ -103,21 +104,21 @@ class _EmptySlot extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Add photo',
+      label: context.l10n.addPhoto,
       child: InkWell(
         onTap: onTap,
         borderRadius: AppSpacing.radiusMd,
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.grey.shade50,
+            color: context.colors.fillSubtle,
             borderRadius: AppSpacing.radiusMd,
-            border: Border.all(color: Colors.grey.shade300),
+            border: Border.all(color: context.colors.border),
           ),
           child: isLoading
               ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
               : Icon(
                   Icons.add_a_photo_outlined,
-                  color: Colors.grey.shade400,
+                  color: context.colors.placeholder,
                   size: 28,
                 ),
         ),

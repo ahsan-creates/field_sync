@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/project.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/indicators.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class ActiveProjectCard extends StatelessWidget {
   const ActiveProjectCard({
@@ -28,26 +29,27 @@ class ActiveProjectCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Active Research Project',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Text(
+                  context.l10n.activeProject,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: context.colors.textPrimary,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
               if (onSwitch != null)
                 TextButton.icon(
                   onPressed: onSwitch,
-                  label: const Text('Switch'),
+                  label: Text(context.l10n.switchProject),
                   icon: const Icon(Icons.swap_horiz, size: 16),
                   style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: AppColors.primary,
+                    foregroundColor: context.colors.primary,
                     textStyle: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -57,7 +59,7 @@ class ActiveProjectCard extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         AppCard(
           onTap: onTap,
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -76,7 +78,7 @@ class ActiveProjectCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
+                                color: context.colors.textPrimary,
                               ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -90,35 +92,39 @@ class ActiveProjectCard extends StatelessWidget {
               const Divider(height: 24, thickness: 1),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_on_outlined,
                     size: 16,
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       project.location,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textPrimary,
+                        color: context.colors.textPrimary,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.update_outlined,
                     size: 16,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Last updated: ${AppUtils.formatDateTime(project.lastSyncTime)}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textSecondary,
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      context.l10n.lastUpdated(
+                        AppUtils.formatDateTime(project.lastSyncTime),
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.colors.textSecondary,
+                      ),
                     ),
                   ),
                 ],

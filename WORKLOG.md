@@ -125,6 +125,49 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-01: text contrast
+
+- In the light theme, the synced, pending and failed colors and the gray secondary text are darker, so small text reaches 4.5:1. The synced and pending labels were well below it.
+- `test/core/contrast_test.dart` checks both themes from the color values.
+- The screen tests' pixel-sampling contrast check now runs on macOS only: on Linux (CI) it read near-black 12px text as gray.
+
+### 2027-01-01: ready for translation (C7)
+
+- On-screen text is in `lib/l10n/app_en.arb`; widgets read it as `context.l10n`. Run `flutter gen-l10n` (or `flutter pub get`) after editing it. Counts use plural forms.
+- Upload failures are stored as codes and translated when shown.
+- English only. Adding a language also needs: dates formatted for that language (`AppUtils`), translations for the built-in widgets from `material_ui`, and the languages listed in the iOS project. Project names and text researchers type are not translated.
+
+### 2027-01-01: dark theme (C6)
+
+- Settings → Appearance → Theme: same as the phone (the default), light or dark.
+- Colors that change between themes are in `AppPalette`; widgets read them as `context.colors`, not `AppColors`.
+- Fixed switches that showed no knob when on.
+- The accessibility tests now check both themes.
+
+### 2027-01-01: bundled font (C5)
+
+- Outfit ships in `assets/fonts` (regular, medium, semi-bold, bold), from the [official repository](https://github.com/Outfitio/Outfit-Fonts) at commit `9027738`. Its licence is listed under Legal & Licenses.
+- Removed `google_fonts`, which downloaded the font at run time.
+- With the real font, the accessibility tests found the outbox buttons slightly too wide at double text size; they now stack when needed.
+
+### 2027-01-01: accessibility (C4)
+
+- Screen readers now get names for the add, notifications and photo buttons and the health slider; settings switches are read with their titles.
+- Buttons have at least a 48-pixel touch area. "Force Sync" uses a darker orange so it can be read.
+- Large text no longer overflows on the dashboard, outbox and observation form; the project picker scrolls.
+- `test/accessibility/screens_test.dart` checks labels, touch targets, contrast and double-size text on each screen. Add new screens to it.
+
+### 2027-01-01: dead code and repeated values (C2)
+
+- Removed `AppConstants`, `AppButton`, unused date and mock-location helpers, and unused model members.
+- Spacing, corner radius and gray values that matched the scale now use `AppSpacing` and `AppColors`. The error icon uses the app's red, a slightly different shade.
+- Kept the stored theme setting for dark theme (C6), and `cupertino_icons`, which the iOS build still draws from.
+
+### 2027-01-01: lint rules (C1)
+
+- `riverpod_lint` now runs, as an analyzer plugin set in `analysis_options.yaml`; it was installed before but never enabled.
+- `flutter_lints` went from 4 to 6. The code had no new findings and was already formatted.
+
 ### 2026-12-31: crash reporting and environments (B8)
 
 - Firebase Crashlytics, with separate development (debug) and production (release) projects. No Flutter flavors.

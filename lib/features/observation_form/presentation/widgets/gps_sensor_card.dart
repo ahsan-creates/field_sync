@@ -1,10 +1,11 @@
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/location_fix.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class GPSSensorCard extends StatelessWidget {
   const GPSSensorCard({
@@ -28,12 +29,12 @@ class GPSSensorCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
+              color: context.colors.primary.withValues(alpha: 0.1),
               borderRadius: AppSpacing.radiusMd,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.gps_fixed,
-              color: AppColors.primary,
+              color: context.colors.primary,
               size: 28,
             ),
           ),
@@ -43,11 +44,11 @@ class GPSSensorCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'SATELLITE POSITION',
+                  context.l10n.satellitePosition,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.0,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -63,15 +64,15 @@ class GPSSensorCard extends StatelessWidget {
   List<Widget> _content(BuildContext context) {
     // While reading again, show progress rather than the previous result.
     if (location.isLoading) {
-      return const [
+      return [
         Row(
           children: [
-            SizedBox.square(
+            const SizedBox.square(
               dimension: 16,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            SizedBox(width: AppSpacing.sm),
-            Flexible(child: Text('Finding your position...')),
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(child: Text(context.l10n.findingPosition)),
           ],
         ),
       ];
@@ -83,15 +84,18 @@ class GPSSensorCard extends StatelessWidget {
           ? error.reason
           : LocationFailureReason.unavailable;
       return [
-        Text(_message(reason)),
+        Text(_message(context.l10n, reason)),
         Wrap(
           spacing: AppSpacing.sm,
           children: [
-            TextButton(onPressed: onRefresh, child: const Text('Try again')),
+            TextButton(
+              onPressed: onRefresh,
+              child: Text(context.l10n.tryAgain),
+            ),
             if (reason != LocationFailureReason.unavailable)
               TextButton(
                 onPressed: () => onOpenSettings(reason),
-                child: const Text('Open settings'),
+                child: Text(context.l10n.openSettings),
               ),
           ],
         ),
@@ -105,7 +109,7 @@ class GPSSensorCard extends StatelessWidget {
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
           fontFamily: 'monospace',
           fontWeight: FontWeight.bold,
-          color: AppColors.textPrimary,
+          color: context.colors.textPrimary,
           fontSize: 18,
         ),
       ),
@@ -115,7 +119,7 @@ class GPSSensorCard extends StatelessWidget {
           const Spacer(),
           IconButton(
             onPressed: onRefresh,
-            tooltip: 'Update position',
+            tooltip: context.l10n.updatePosition,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -123,15 +127,13 @@ class GPSSensorCard extends StatelessWidget {
     ];
   }
 
-  String _message(LocationFailureReason reason) => switch (reason) {
-    LocationFailureReason.serviceDisabled => 'Location is turned off.',
-    LocationFailureReason.permissionDenied =>
-      'Location permission was not given.',
-    LocationFailureReason.permissionDeniedForever =>
-      'Location permission is blocked. Allow it in settings.',
-    LocationFailureReason.unavailable =>
-      'Could not find your position. Try again in the open.',
-  };
+  String _message(AppLocalizations l10n, LocationFailureReason reason) =>
+      switch (reason) {
+        LocationFailureReason.serviceDisabled => l10n.locationOff,
+        LocationFailureReason.permissionDenied => l10n.locationDenied,
+        LocationFailureReason.permissionDeniedForever => l10n.locationBlocked,
+        LocationFailureReason.unavailable => l10n.positionFailed,
+      };
 }
 
 class _AccuracyChip extends StatelessWidget {
@@ -145,8 +147,8 @@ class _AccuracyChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = accuracy < _goodAccuracyMetres
-        ? AppColors.success
-        : AppColors.accent;
+        ? context.colors.success
+        : context.colors.pending;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),

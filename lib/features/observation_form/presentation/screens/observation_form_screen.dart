@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/location_provider.dart';
@@ -20,6 +19,8 @@ import 'package:field_sync/features/observation_form/presentation/widgets/form_s
 import 'package:field_sync/features/observation_form/presentation/widgets/gps_sensor_card.dart';
 import 'package:field_sync/features/observation_form/presentation/widgets/photo_grid.dart';
 import 'package:field_sync/shared/widgets/recorded_position.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 /// Records a new observation, or edits the one with [observationId].
 class ObservationFormScreen extends ConsumerStatefulWidget {
@@ -117,10 +118,12 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   Future<void> _confirmLeave() async {
     final confirmed = await confirmDiscard(
       context,
-      title: _isEditing ? 'Discard changes?' : 'Discard observation?',
+      title: _isEditing
+          ? context.l10n.discardChangesTitle
+          : context.l10n.discardObservationTitle,
       message: _isEditing
-          ? 'The observation will stay as it was.'
-          : 'What you entered will be lost.',
+          ? context.l10n.keptAsItWas
+          : context.l10n.inputWillBeLost,
     );
     if (!confirmed || !mounted) return;
 
@@ -141,12 +144,12 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Take photo'),
+              title: Text(context.l10n.takePhoto),
               onTap: () => Navigator.of(context).pop(PhotoSource.camera),
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
+              title: Text(context.l10n.chooseFromGallery),
               onTap: () => Navigator.of(context).pop(PhotoSource.gallery),
             ),
           ],
@@ -157,6 +160,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
     final store = ref.read(photoStoreProvider);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     setState(() => _isAddingPhoto = true);
     try {
       final name = await store.add(source);
@@ -172,13 +176,10 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(switch (failure.reason) {
-            PhotoFailureReason.cameraDenied =>
-              'Camera access was not given. Allow it in system settings.',
-            PhotoFailureReason.galleryDenied =>
-              'Photo access was not given. Allow it in system settings.',
-            PhotoFailureReason.unsupported =>
-              'This kind of picture cannot be attached.',
-            PhotoFailureReason.unavailable => 'Could not add the photo.',
+            PhotoFailureReason.cameraDenied => l10n.cameraDenied,
+            PhotoFailureReason.galleryDenied => l10n.galleryDenied,
+            PhotoFailureReason.unsupported => l10n.unsupportedPicture,
+            PhotoFailureReason.unavailable => l10n.couldNotAddPhoto,
           }),
         ),
       );
@@ -201,16 +202,16 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     final Widget body;
     if (project.hasError && !project.hasValue) {
       body = ErrorView(
-        message: 'Could not load your projects.',
+        message: context.l10n.couldNotLoadProjects,
         onRetry: () => ref.invalidate(activeProjectProvider),
       );
     } else if (project.hasValue && project.value == null) {
-      body = const EmptyStateView(
-        title: 'No project',
-        message: 'You need a project before recording an observation.',
+      body = EmptyStateView(
+        title: context.l10n.noProject,
+        message: context.l10n.needProject,
       );
     } else {
-      body = const LoadingView(message: 'Loading your project...');
+      body = LoadingView(message: context.l10n.loadingProject);
     }
 
     return _buildWaitingScaffold(context, body);
@@ -222,13 +223,13 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     final Widget body;
     if (observations.hasError && !observations.hasValue) {
       body = ErrorView(
-        message: 'Could not load this observation.',
+        message: context.l10n.couldNotLoadObservation,
         onRetry: () => ref.invalidate(observationsProvider),
       );
     } else if (observations.hasValue && _find(observations.value) == null) {
-      body = const EmptyStateView(
-        title: 'Not found',
-        message: 'This observation is no longer on the device.',
+      body = EmptyStateView(
+        title: context.l10n.notFound,
+        message: context.l10n.observationGone,
       );
     } else {
       body = const LoadingView();
@@ -236,17 +237,18 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     return _buildWaitingScaffold(context, body);
   }
 
-  String get _screenTitle =>
-      _isEditing ? 'Edit Observation' : 'Capture Observation';
+  String get _screenTitle => _isEditing
+      ? context.l10n.editObservation
+      : context.l10n.captureObservation;
 
   Widget _buildWaitingScaffold(BuildContext context, Widget body) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: Text(_screenTitle),
         actions: [
           IconButton(
-            tooltip: 'Close',
+            tooltip: context.l10n.close,
             icon: const Icon(Icons.close),
             onPressed: () => _handleCancel(context),
           ),
@@ -258,13 +260,13 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
   Widget _buildForm(BuildContext context, Observation draft) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         title: Text(_screenTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
-            tooltip: 'Close',
+            tooltip: context.l10n.close,
             onPressed: _isSubmitting ? null : () => _handleCancel(context),
           ),
         ],
@@ -276,7 +278,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
           child: Column(
             children: [
               FormSection(
-                title: 'Location & Timing',
+                title: context.l10n.sectionLocation,
                 // An edit keeps where the observation was made, so the
                 // position is not read again.
                 child: _isEditing
@@ -291,14 +293,14 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                       ),
               ),
               FormSection(
-                title: 'Primary Data',
+                title: context.l10n.sectionData,
                 child: AppCard(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     children: [
                       AppTextField(
-                        label: 'Observation Title',
-                        hint: 'e.g. Unusual Water Sample',
+                        label: context.l10n.titleLabel,
+                        hint: context.l10n.titleHint,
                         controller: _titleController,
                         maxLength: Observation.maxTitleLength,
                         onChanged: (val) => ref
@@ -307,8 +309,8 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       AppTextField(
-                        label: 'Summary / Field Notes',
-                        hint: 'Describe the observation details...',
+                        label: context.l10n.summaryFieldNotes,
+                        hint: context.l10n.summaryHint,
                         maxLines: 4,
                         controller: _summaryController,
                         maxLength: Observation.maxTextLength,
@@ -321,18 +323,20 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                 ),
               ),
               FormSection(
-                title: 'Metric Classification',
+                title: context.l10n.sectionMetric,
                 trailing: Text(
-                  '${(draft.specimenHealth * 100).toInt()}% Health',
-                  style: const TextStyle(
+                  context.l10n.healthPercent(
+                    (draft.specimenHealth * 100).toInt(),
+                  ),
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                   ),
                 ),
                 child: _buildSpecimenHealthCard(context, draft.specimenHealth),
               ),
               FormSection(
-                title: 'Media Attachments',
+                title: context.l10n.sectionMedia,
                 trailing: Text(
                   '${draft.photos.length}/$_maxPhotos',
                   style: const TextStyle(
@@ -361,11 +365,11 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   Widget _buildSpecimenHealthCard(BuildContext context, double value) {
     Color trackColor;
     if (value > 0.7) {
-      trackColor = AppColors.success;
+      trackColor = context.colors.success;
     } else if (value < 0.4) {
-      trackColor = AppColors.failed;
+      trackColor = context.colors.failed;
     } else {
-      trackColor = AppColors.primary;
+      trackColor = context.colors.primary;
     }
 
     return AppCard(
@@ -383,13 +387,20 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                     overlayColor: trackColor.withValues(alpha: 0.1),
                     trackHeight: 6,
                   ),
-                  child: Slider(
-                    value: value,
-                    min: 0.0,
-                    max: 1.0,
-                    onChanged: (val) => ref
-                        .read(observationDraftProvider.notifier)
-                        .updateHealth(val),
+                  child: MergeSemantics(
+                    child: Semantics(
+                      label: context.l10n.specimenHealth,
+                      child: Slider(
+                        value: value,
+                        min: 0.0,
+                        max: 1.0,
+                        semanticFormatterCallback: (val) =>
+                            context.l10n.percentSpoken((val * 100).round()),
+                        onChanged: (val) => ref
+                            .read(observationDraftProvider.notifier)
+                            .updateHealth(val),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -398,28 +409,25 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'CRITICAL',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  'STABLE',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  'PRISTINE',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final label in [
+                    context.l10n.healthCritical,
+                    context.l10n.healthStable,
+                    context.l10n.healthPristine,
+                  ])
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],
@@ -436,7 +444,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
             ? null
             : () => _handleSubmit(context, ref),
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: context.colors.primary,
           shape: const RoundedRectangleBorder(
             borderRadius: AppSpacing.radiusMd,
           ),
@@ -448,7 +456,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Text(
-                _isEditing ? 'SAVE CHANGES' : 'SUBMIT RESEARCH LOG',
+                _isEditing ? context.l10n.saveChanges : context.l10n.submitLog,
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.2,
@@ -462,11 +470,9 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   Future<void> _handleSubmit(BuildContext context, WidgetRef ref) async {
     final draft = ref.read(observationDraftProvider);
     if (draft == null || draft.title.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Error: Observations require at least a title.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.needTitle)));
       return;
     }
 
@@ -481,12 +487,12 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       if (fix == null) {
         final submitAnyway = await confirmAction(
           context,
-          title: 'Submit without a position?',
+          title: context.l10n.submitNoPositionTitle,
           message: location.isLoading
-              ? 'Your position has not been found yet.'
-              : 'No position could be recorded for this observation.',
-          confirmLabel: 'Submit anyway',
-          cancelLabel: 'Go back',
+              ? context.l10n.positionNotFoundYet
+              : context.l10n.positionNotRecorded,
+          confirmLabel: context.l10n.submitAnyway,
+          cancelLabel: context.l10n.goBack,
         );
         if (!submitAnyway || !context.mounted) return;
       }
@@ -498,6 +504,9 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     }
 
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    // Read now: the context may be gone once saving has finished.
+    final snackColor = context.colors.primary;
     setState(() => _isSubmitting = true);
     final store = ref.read(photoStoreProvider);
     final removedPhotos = [
@@ -509,11 +518,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     } on Exception {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Could not submit the observation. Try again.'),
-        ),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.couldNotSubmit)));
       return;
     }
     // Only now does nothing refer to them.
@@ -523,12 +528,8 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
     messenger.showSnackBar(
       SnackBar(
-        content: Text(
-          _isEditing
-              ? 'Changes saved and queued for synchronization.'
-              : 'Observation queued for synchronization.',
-        ),
-        backgroundColor: AppColors.primary,
+        content: Text(_isEditing ? l10n.changesQueued : l10n.observationQueued),
+        backgroundColor: snackColor,
       ),
     );
     // The draft is disposed with the screen; resetting it here would replace

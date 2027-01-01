@@ -5,6 +5,10 @@ analyzer:
     - ios/**
 include: package:flutter_lints/flutter.yaml
 
+# Riverpod's own checks. Shown by `dart analyze`.
+plugins:
+  riverpod_lint: ^3.2.0
+
 linter:
   rules:
     # Correctness & safety

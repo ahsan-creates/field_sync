@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:field_sync/shared/application/crash_providers.dart';
 import 'package:field_sync/core/config/api_config.dart';
-import 'package:field_sync/core/theme/app_colors.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/app_version_provider.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
@@ -12,6 +11,8 @@ import 'package:field_sync/shared/widgets/confirm_dialog.dart';
 import 'package:field_sync/shared/domain/models/app_settings.dart';
 import 'package:field_sync/features/settings_auth/presentation/widgets/settings_section.dart';
 import 'package:field_sync/features/settings_auth/presentation/widgets/settings_tile.dart';
+import 'package:field_sync/core/theme/app_palette.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -22,7 +23,7 @@ class SettingsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider).value ?? const AppSettings();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings'), centerTitle: true),
+      appBar: AppBar(title: Text(context.l10n.settings), centerTitle: true),
       body: user == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -32,15 +33,14 @@ class SettingsScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.lg),
 
                 SettingsSection(
-                  title: 'Synchronization',
+                  title: context.l10n.synchronization,
                   children: [
                     SettingsTile(
                       icon: Icons.wifi_off_rounded,
-                      title: 'Offline Mode',
-                      subtitle: 'Force manual synchronization only',
+                      title: context.l10n.offlineMode,
+                      subtitle: context.l10n.offlineModeHint,
                       trailing: Switch.adaptive(
                         value: settings.isOfflineMode,
-                        activeThumbColor: AppColors.primary,
                         onChanged: (val) => ref
                             .read(settingsProvider.notifier)
                             .toggleOfflineMode(val),
@@ -48,11 +48,10 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     SettingsTile(
                       icon: Icons.wifi_rounded,
-                      title: 'Sync Over Wi-Fi Only',
-                      subtitle: 'Save cellular data bandwidth',
+                      title: context.l10n.wifiOnly,
+                      subtitle: context.l10n.wifiOnlyHint,
                       trailing: Switch.adaptive(
                         value: settings.syncOverWifiOnly,
-                        activeThumbColor: AppColors.primary,
                         onChanged: (val) => ref
                             .read(settingsProvider.notifier)
                             .toggleWifiOnly(val),
@@ -60,9 +59,10 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     SettingsTile(
                       icon: Icons.history_rounded,
-                      title: 'Data Retention',
-                      subtitle:
-                          'Keep uploaded records for ${settings.retentionDays} days',
+                      title: context.l10n.dataRetention,
+                      subtitle: context.l10n.retentionSummary(
+                        settings.retentionDays,
+                      ),
                       onTap: () => _showRetentionDialog(
                         context,
                         ref,
@@ -73,15 +73,27 @@ class SettingsScreen extends ConsumerWidget {
                 ),
 
                 SettingsSection(
-                  title: 'Notifications',
+                  title: context.l10n.appearance,
+                  children: [
+                    SettingsTile(
+                      icon: Icons.dark_mode_outlined,
+                      title: context.l10n.theme,
+                      subtitle: _themeName(context.l10n, settings.themeMode),
+                      onTap: () =>
+                          _showThemeDialog(context, ref, settings.themeMode),
+                    ),
+                  ],
+                ),
+
+                SettingsSection(
+                  title: context.l10n.notifications,
                   children: [
                     SettingsTile(
                       icon: Icons.notifications_active_rounded,
-                      title: 'Enable Notifications',
-                      subtitle: 'Sync alerts and project updates',
+                      title: context.l10n.enableNotifications,
+                      subtitle: context.l10n.enableNotificationsHint,
                       trailing: Switch.adaptive(
                         value: settings.enableNotifications,
-                        activeThumbColor: AppColors.primary,
                         onChanged: (val) => ref
                             .read(settingsProvider.notifier)
                             .toggleNotifications(val),
@@ -91,33 +103,33 @@ class SettingsScreen extends ConsumerWidget {
                 ),
 
                 SettingsSection(
-                  title: 'App Details',
+                  title: context.l10n.appDetails,
                   children: [
                     SettingsTile(
                       icon: Icons.dns_outlined,
-                      title: 'Server',
+                      title: context.l10n.server,
                       subtitle: ApiConfig.baseUrl.isEmpty
-                          ? 'Not set in this build'
+                          ? context.l10n.serverNotSet
                           : ApiConfig.baseUrl,
                     ),
                     SettingsTile(
                       icon: Icons.code_rounded,
-                      title: 'App Version',
+                      title: context.l10n.appVersion,
                       trailing: Text(ref.watch(appVersionProvider).value ?? ''),
                     ),
                     // Only in builds made to check crash reporting.
                     if (const bool.fromEnvironment('CRASH_TEST'))
                       SettingsTile(
                         icon: Icons.bug_report_outlined,
-                        title: 'Send test crash',
+                        title: context.l10n.testCrash,
                         subtitle: ref.watch(crashReporterProvider).isEnabled
-                            ? 'Closes the app; reopen it to send'
-                            : 'Crash reporting is not set up in this build',
+                            ? context.l10n.testCrashReady
+                            : context.l10n.testCrashOff,
                         onTap: () => ref.read(crashReporterProvider).crash(),
                       ),
                     SettingsTile(
                       icon: Icons.description_outlined,
-                      title: 'Legal & Licenses',
+                      title: context.l10n.licenses,
                       onTap: () => showLicensePage(context: context),
                     ),
                   ],
@@ -134,10 +146,10 @@ class SettingsScreen extends ConsumerWidget {
   Widget _buildProfileCard(BuildContext context, UserSession user) {
     return Card(
       elevation: 0,
-      color: AppColors.primary.withValues(alpha: 0.05),
+      color: context.colors.primary.withValues(alpha: 0.05),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.primary.withValues(alpha: 0.1)),
+        borderRadius: AppSpacing.radiusLg,
+        side: BorderSide(color: context.colors.primary.withValues(alpha: 0.1)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -146,15 +158,15 @@ class SettingsScreen extends ConsumerWidget {
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primary, width: 2),
+                border: Border.all(color: context.colors.primary, width: 2),
               ),
               child: CircleAvatar(
                 radius: 32,
-                backgroundColor: Colors.white,
+                backgroundColor: context.colors.surface,
                 child: Text(
                   user.name[0],
-                  style: const TextStyle(
-                    color: AppColors.primary,
+                  style: TextStyle(
+                    color: context.colors.primary,
                     fontWeight: FontWeight.bold,
                     fontSize: 28,
                   ),
@@ -175,7 +187,7 @@ class SettingsScreen extends ConsumerWidget {
                   Text(
                     user.email,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],
@@ -193,16 +205,16 @@ class SettingsScreen extends ConsumerWidget {
       child: FilledButton.icon(
         onPressed: () => _signOut(context, ref),
         icon: const Icon(Icons.logout_rounded),
-        label: const Text(
-          'Sign Out',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        label: Text(
+          context.l10n.signOutTitleCase,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.failed,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+          backgroundColor: context.colors.failed,
+          foregroundColor: context.colors.onPrimary,
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppSpacing.radiusMd,
           ),
         ),
       ),
@@ -212,26 +224,63 @@ class SettingsScreen extends ConsumerWidget {
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     final session = ref.read(authSessionProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     try {
       final unsent = await session.unsentCount();
       if (!context.mounted) return;
       final confirmed = await confirmAction(
         context,
-        title: 'Sign out?',
-        message: unsent == 0
-            ? 'This account\'s data will be removed from this phone.'
-            : '$unsent entries have not uploaded. Signing out permanently '
-                  'deletes them.',
-        confirmLabel: unsent == 0 ? 'Sign out' : 'Delete and sign out',
-        cancelLabel: 'Cancel',
+        title: l10n.signOutQuestion,
+        message: unsent == 0 ? l10n.signOutBody : l10n.signOutUnsent(unsent),
+        confirmLabel: unsent == 0 ? l10n.signOut : l10n.deleteAndSignOut,
+        cancelLabel: l10n.cancel,
         isDestructive: true,
       );
       if (confirmed) await session.signOut();
     } on Exception {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Could not sign out. Try again.')),
-      );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.couldNotSignOut)));
     }
+  }
+
+  static String _themeName(AppLocalizations l10n, ThemeMode mode) =>
+      switch (mode) {
+        ThemeMode.system => l10n.themeSystem,
+        ThemeMode.light => l10n.themeLight,
+        ThemeMode.dark => l10n.themeDark,
+      };
+
+  void _showThemeDialog(
+    BuildContext context,
+    WidgetRef ref,
+    ThemeMode current,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(context.l10n.theme),
+        children: [
+          RadioGroup<ThemeMode>(
+            groupValue: current,
+            onChanged: (mode) {
+              if (mode != null) {
+                ref.read(settingsProvider.notifier).setThemeMode(mode);
+                Navigator.pop(context);
+              }
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final mode in ThemeMode.values)
+                  RadioListTile<ThemeMode>(
+                    title: Text(_themeName(context.l10n, mode)),
+                    value: mode,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showRetentionDialog(
@@ -242,11 +291,11 @@ class SettingsScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Data Retention'),
+        title: Text(context.l10n.dataRetention),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Keep field records on device for:'),
+            Text(context.l10n.retentionPrompt),
             const SizedBox(height: AppSpacing.md),
             RadioGroup<int>(
               groupValue: currentDays,
@@ -261,7 +310,7 @@ class SettingsScreen extends ConsumerWidget {
                 children: [
                   ...[7, 30, 90, 180].map(
                     (days) => RadioListTile<int>(
-                      title: Text('$days days'),
+                      title: Text(context.l10n.dayCount(days)),
                       value: days,
                     ),
                   ),

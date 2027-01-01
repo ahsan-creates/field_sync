@@ -3,6 +3,7 @@ import 'package:field_sync/core/utils/app_utils.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:field_sync/l10n/l10n.dart';
 
 /// When and where an observation was made. Neither can be edited.
 class RecordedPosition extends StatelessWidget {
@@ -17,7 +18,7 @@ class RecordedPosition extends StatelessWidget {
     final accuracy = observation.accuracy;
     final String position;
     if (latitude == null || longitude == null) {
-      position = 'No position recorded';
+      position = context.l10n.noPosition;
     } else {
       position = [
         AppUtils.formatLocation(latitude, longitude),

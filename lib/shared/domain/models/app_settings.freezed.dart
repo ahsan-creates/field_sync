@@ -219,7 +219,7 @@ return $default(_that.isOfflineMode,_that.syncOverWifiOnly,_that.themeMode,_that
 @JsonSerializable()
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({this.isOfflineMode = false, this.syncOverWifiOnly = true, this.themeMode = ThemeMode.light, this.enableNotifications = true, this.retentionDays = 30});
+  const _AppSettings({this.isOfflineMode = false, this.syncOverWifiOnly = true, this.themeMode = ThemeMode.system, this.enableNotifications = true, this.retentionDays = 30});
   factory _AppSettings.fromJson(Map<String, dynamic> json) => _$AppSettingsFromJson(json);
 
 @override@JsonKey() final  bool isOfflineMode;

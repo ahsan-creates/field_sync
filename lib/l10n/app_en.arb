@@ -1,0 +1,294 @@
+{
+  "@@locale": "en",
+  "signInAgainBanner": "Sign in again to keep syncing.",
+  "signIn": "Sign in",
+  "navDashboard": "Dashboard",
+  "navHistory": "History",
+  "navOutbox": "Outbox",
+  "settings": "Settings",
+  "newObservation": "New observation",
+  "couldNotLoadObservation": "Could not load this observation.",
+  "notFound": "Not found",
+  "observationGone": "This observation is no longer on the device.",
+  "observationTitle": "Observation",
+  "edit": "Edit",
+  "health": "Health",
+  "summaryFieldNotes": "Summary / Field Notes",
+  "weather": "Weather",
+  "additionalNotes": "Additional notes",
+  "closePhoto": "Close photo",
+  "viewPhoto": "View photo {number} of {total}",
+  "@viewPhoto": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "recordId": "Record: {id}",
+  "@recordId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "createdAt": "Created: {date}",
+  "@createdAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "discard": "Discard",
+  "retryNow": "Retry Now",
+  "historyTitle": "Research History",
+  "searchHint": "Search Observations...",
+  "noResults": "No results matched",
+  "noResultsHint": "Try adjusting your filters or search keywords.",
+  "loadingHistory": "Querying historical research data...",
+  "couldNotLoadHistory": "Could not load research archives.",
+  "filterAll": "All",
+  "statusSynced": "Synced",
+  "statusPending": "Pending",
+  "statusFailed": "Failed",
+  "projectLabel": "PROJECT:",
+  "outboxTitle": "Synchronization Manager",
+  "syncNow": "Sync now",
+  "outboxEmpty": "Outbox is empty",
+  "outboxEmptyHint": "There is nothing waiting to upload.",
+  "loadingOutbox": "Accessing local research outbox...",
+  "outboxUnavailable": "Local sync queue unavailable.",
+  "pendingCaps": "PENDING",
+  "failedCaps": "FAILED",
+  "retryAll": "RETRY ALL",
+  "discardUploadTitle": "Discard upload?",
+  "removedFromQueue": "Removed from the upload queue.",
+  "couldNotRetry": "Could not retry. Try again.",
+  "couldNotUpdateOutbox": "Could not update the outbox.",
+  "discardUploadBody": "This record will not be uploaded. The observation stays in History.",
+  "dashboardTitle": "FieldSync Dashboard",
+  "notifications": "Notifications",
+  "couldNotReachServer": "Could not reach the server.",
+  "recentActivity": "Recent Activity",
+  "loadingStats": "Loading research stats...",
+  "couldNotLoadDashboard": "Could not sync dashboard data.",
+  "selectProject": "Select Active Project",
+  "newEntry": "New Entry",
+  "forceSync": "Force Sync",
+  "syncFailed": "Sync failed. Try again.",
+  "totalObservations": "Total Observations",
+  "viewAll": "View All",
+  "noProjects": "No projects yet. Ask to be added to one, then pull down to refresh.",
+  "switchedTo": "Switched to {project}",
+  "@switchedTo": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
+  "switchNotSaved": "Switched, but the choice could not be saved.",
+  "noRecentActivity": "No recent research activities.",
+  "recentActivityFailed": "Failed to load recent activity.",
+  "activeProject": "Active Research Project",
+  "switchProject": "Switch",
+  "lastUpdated": "Last updated: {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "allSynced": "All observations are marked as synced.",
+  "someUnsynced": "Some observations are not synced yet.",
+  "syncHealth": "Sync Health",
+  "synchronization": "Synchronization",
+  "offlineMode": "Offline Mode",
+  "offlineModeHint": "Force manual synchronization only",
+  "wifiOnly": "Sync Over Wi-Fi Only",
+  "wifiOnlyHint": "Save cellular data bandwidth",
+  "dataRetention": "Data Retention",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "enableNotifications": "Enable Notifications",
+  "enableNotificationsHint": "Sync alerts and project updates",
+  "appDetails": "App Details",
+  "server": "Server",
+  "serverNotSet": "Not set in this build",
+  "appVersion": "App Version",
+  "testCrash": "Send test crash",
+  "testCrashReady": "Closes the app; reopen it to send",
+  "testCrashOff": "Crash reporting is not set up in this build",
+  "licenses": "Legal & Licenses",
+  "signOutTitleCase": "Sign Out",
+  "signOutQuestion": "Sign out?",
+  "signOut": "Sign out",
+  "deleteAndSignOut": "Delete and sign out",
+  "cancel": "Cancel",
+  "retentionPrompt": "Keep field records on device for:",
+  "couldNotSignOut": "Could not sign out. Try again.",
+  "retentionSummary": "{days, plural, =1{Keep uploaded records for 1 day} other{Keep uploaded records for {days} days}}",
+  "@retentionSummary": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "dayCount": "{days, plural, =1{1 day} other{{days} days}}",
+  "@dayCount": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "signOutBody": "This account's data will be removed from this phone.",
+  "signOutUnsent": "{count, plural, =1{1 entry has not uploaded. Signing out permanently deletes it.} other{{count} entries have not uploaded. Signing out permanently deletes them.}}",
+  "@signOutUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "themeSystem": "Same as the phone",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "appName": "FieldSync",
+  "enterCodePrompt": "Enter your invite code and choose a password.",
+  "signInPrompt": "Sign in to continue.",
+  "email": "Email",
+  "inviteCode": "Invite code",
+  "inviteCodeHint": "XXXX-XXXX-XXXX",
+  "newPassword": "New password",
+  "password": "Password",
+  "setPassword": "Set password",
+  "havePassword": "I already have a password",
+  "haveCode": "I have an invite code",
+  "deleteOtherTitle": "Delete the other account's data?",
+  "deleteAndSignIn": "Delete and sign in",
+  "minPasswordHint": "At least {count} characters",
+  "@minPasswordHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "needEmail": "Enter your email address.",
+  "needCode": "Enter the invite code.",
+  "needPassword": "Enter a password.",
+  "couldNotSignIn": "Could not sign in on this device. Try again.",
+  "passwordTooShort": "Use at least {count} characters.",
+  "@passwordTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "otherAccountUnsent": "{count, plural, =1{1 entry from another account has not uploaded. Signing in permanently deletes it.} other{{count} entries from another account have not uploaded. Signing in permanently deletes them.}}",
+  "@otherAccountUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wrongPassword": "The email or password is wrong.",
+  "badInvite": "The invite code cannot be used. Ask for a new one.",
+  "tooManyAttempts": "Too many attempts. Wait a minute.",
+  "checkInput": "Check what you entered.",
+  "unreachable": "Cannot reach the server. Check your connection.",
+  "notConfigured": "This build has no server address.",
+  "somethingWrong": "Something went wrong. Try again.",
+  "discardChangesTitle": "Discard changes?",
+  "discardObservationTitle": "Discard observation?",
+  "keptAsItWas": "The observation will stay as it was.",
+  "inputWillBeLost": "What you entered will be lost.",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "couldNotLoadProjects": "Could not load your projects.",
+  "noProject": "No project",
+  "needProject": "You need a project before recording an observation.",
+  "loadingProject": "Loading your project...",
+  "editObservation": "Edit Observation",
+  "captureObservation": "Capture Observation",
+  "close": "Close",
+  "sectionLocation": "Location & Timing",
+  "sectionData": "Primary Data",
+  "titleLabel": "Observation Title",
+  "titleHint": "e.g. Unusual Water Sample",
+  "summaryHint": "Describe the observation details...",
+  "sectionMetric": "Metric Classification",
+  "sectionMedia": "Media Attachments",
+  "specimenHealth": "Specimen health",
+  "saveChanges": "SAVE CHANGES",
+  "submitLog": "SUBMIT RESEARCH LOG",
+  "cameraDenied": "Camera access was not given. Allow it in system settings.",
+  "galleryDenied": "Photo access was not given. Allow it in system settings.",
+  "unsupportedPicture": "This kind of picture cannot be attached.",
+  "couldNotAddPhoto": "Could not add the photo.",
+  "needTitle": "Error: Observations require at least a title.",
+  "submitNoPositionTitle": "Submit without a position?",
+  "positionNotFoundYet": "Your position has not been found yet.",
+  "positionNotRecorded": "No position could be recorded for this observation.",
+  "submitAnyway": "Submit anyway",
+  "goBack": "Go back",
+  "couldNotSubmit": "Could not submit the observation. Try again.",
+  "changesQueued": "Changes saved and queued for synchronization.",
+  "observationQueued": "Observation queued for synchronization.",
+  "healthPercent": "{percent}% Health",
+  "@healthPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "percentSpoken": "{percent} percent",
+  "@percentSpoken": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "healthCritical": "CRITICAL",
+  "healthStable": "STABLE",
+  "healthPristine": "PRISTINE",
+  "satellitePosition": "SATELLITE POSITION",
+  "findingPosition": "Finding your position...",
+  "tryAgain": "Try again",
+  "openSettings": "Open settings",
+  "updatePosition": "Update position",
+  "locationOff": "Location is turned off.",
+  "locationDenied": "Location permission was not given.",
+  "locationBlocked": "Location permission is blocked. Allow it in settings.",
+  "positionFailed": "Could not find your position. Try again in the open.",
+  "removePhoto": "Remove photo",
+  "addPhoto": "Add photo",
+  "attachedPhoto": "Attached photo",
+  "errorTitle": "Oops! Something went wrong",
+  "tryAgainTitleCase": "Try Again",
+  "noPosition": "No position recorded",
+  "keep": "Keep",
+  "syncDone": "Everything is up to date.",
+  "syncSomeFailed": "Some entries could not be uploaded. See the Outbox.",
+  "syncOffline": "No connection. Entries stay in the outbox.",
+  "syncWaitingForWifi": "Waiting for Wi-Fi. Change this in Settings.",
+  "syncSignInNeeded": "Sign in again to sync.",
+  "syncUnreachable": "Cannot reach the server. It will be tried again.",
+  "syncTurnedOff": "Automatic sync is off.",
+  "errorPhotoMissing": "A photo file is missing from this phone.",
+  "errorUnknownProject": "You are no longer a member of this project.",
+  "errorPhotoTooLarge": "A photo is too large to upload.",
+  "errorRejected": "The server did not accept this entry."
+}

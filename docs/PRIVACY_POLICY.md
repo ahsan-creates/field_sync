@@ -29,7 +29,7 @@ Location is read only while you are using the app, never in the background. The 
 
 **Backups:** the server is backed up, encrypted, and the publisher keeps copies on their own computer.
 
-**Phone backups:** on Android, FieldSync's data is left out of Android's backup and device transfer. On iPhone, it may be included in your iCloud or computer backup, under your own settings.
+**Phone backups:** your observations and photos are left out of Android's backup and device transfer, and out of iPhone's iCloud and computer backups. On iPhone, your sign-in details may be included in a backup. Observations that have not synced exist only on your phone.
 
 ## Who can see it
 

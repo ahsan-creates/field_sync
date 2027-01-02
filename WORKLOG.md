@@ -135,6 +135,15 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-02: iPhone data left out of backups
+
+- `ios/Runner/AppDelegate.swift` marks the Documents folder and each item in it as excluded from iCloud and computer backups, at launch and when the app goes to the background. The database and photos are there.
+- Checked on an iPhone simulator, including a file added after launch. No backup was run, and it was not tried on a real iPhone.
+- The sign-in token is in the Keychain and can still be part of a backup.
+- Observations that have not synced are now lost if the phone is lost. The privacy policy says so.
+- `flutter build ios --simulator` failed here because the host of the Intel SQLite library did not resolve; `flutter run` on the simulator works.
+- The server's account deletion and backup clean-up that the policy needs are done and released. The publisher name and date are still to fill in.
+
 ### 2027-01-02: privacy policy draft
 
 - Added [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md), written from what the app and server do. Not legal advice.

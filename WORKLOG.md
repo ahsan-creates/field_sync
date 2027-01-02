@@ -135,6 +135,13 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-02: iPhone crash reports and their symbols
+
+- A test crash from a release build on an iPhone arrived in `fieldsync-prod`. It could not be read: its symbol file had not been uploaded.
+- Uploading by hand (`ios/Pods/FirebaseCrashlytics/upload-symbols -gsp ios/firebase/production/GoogleService-Info.plist -p ios build/ios/Release-iphoneos`) worked, and the crash then showed its file and line.
+- `copy_config.sh` now uploads release symbols in the foreground as well, and warns without failing the build. Why Crashlytics' background upload did not deliver them was not confirmed.
+- A release build with the change uploaded 24 symbol files, the app's among them. No new crash was sent from that build.
+
 ### 2027-01-02: publisher name in the privacy policy
 
 - The publisher is Ahsan Creates. The policy stays a draft, with no effective date, until it has a public web address.

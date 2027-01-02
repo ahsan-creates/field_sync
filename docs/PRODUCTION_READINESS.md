@@ -40,7 +40,7 @@
 - [x] CI for format, analyze and test (A9)
 - [ ] Release builds are checked by hand before each release (not in CI)
 - [x] Development and production environments (B8)
-- [x] Crash reporting (B8); a test crash arrived from Android. Not checked on iOS or in production
+- [x] Crash reporting (B8); test crashes arrived from an Android emulator (development) and an iPhone (production, readable after a symbol upload)
 - [ ] Analytics, if wanted (no decision yet)
 
 ## Quality

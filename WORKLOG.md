@@ -135,6 +135,12 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-02: privacy policy draft
+
+- Added [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md), written from what the app and server do. Not legal advice.
+- Do not publish until: the publisher name and date are filled in, the server can delete an account, and deleted photos leave the backups (the deletion section promises both).
+- On iPhone the app's data is not yet excluded from iCloud backup; the policy says so.
+
 ### 2027-01-02: tested on an iPhone
 
 - Against a local server: sign-in, sync, camera, gallery, location and draft autosave work. This is the first run on a physical iOS device.

@@ -135,6 +135,10 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-02: publisher name in the privacy policy
+
+- The publisher is Ahsan Creates. The policy stays a draft, with no effective date, until it has a public web address.
+
 ### 2027-01-02: iPhone data left out of backups
 
 - `ios/Runner/AppDelegate.swift` marks the Documents folder and each item in it as excluded from iCloud and computer backups, at launch and when the app goes to the background. The database and photos are there.

@@ -24,6 +24,8 @@ flutter run --dart-define=API_URL=http://<this computer's IP>:3000
 
 Release builds need `--dart-define=API_URL=https://...`; unencrypted addresses are refused.
 
+**iPhone stuck on a white screen in debug mode** (Xcode 27.3, iOS 27.3, Flutter 3.50.3): this is [flutter#198588](https://github.com/flutter/flutter/issues/198588). The local workaround is to add `await _lldbProcess?.stdinWriteln('script lldb.debugger.CreateTarget("")');` after `_addSymbolSearchPaths(deviceSupport)` in the Flutter SDK's `packages/flutter_tools/lib/src/ios/lldb.dart`, then delete `bin/cache/flutter_tools.snapshot` and `flutter_tools.stamp`. It is per machine; revert it before `flutter upgrade`.
+
 ## Crash reporting (Firebase)
 
 Debug builds report to the development project and release builds to the production one. Profile builds report nothing on Android and use development on iOS. A build without the files below runs normally and reports nothing.
@@ -128,12 +130,19 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 - **No background sync:** uploads happen while the app is open.
 - "Synced today" counts observations captured today, not uploaded today.
-- **Android may close the app while the camera is open** on a low-memory device. The unsaved form, including that photo, is then lost.
-- A form lost because the app was closed leaves its photo files behind.
 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2027-01-02: draft autosave (D1)
+
+- A new observation is saved on the phone as it is written, and comes back the next time the form opens. Submitting, discarding or signing out removes it.
+- A restored draft keeps the time and position it was started with, and stays in its project. If it had no position yet, the position is read when it is reopened.
+- On Android, a photo taken while the system had closed the app is recovered.
+- Edits to saved observations are not autosaved.
+- Stored in the existing preferences table, so there is no migration or new package.
+- Covered by tests; not yet tried on a phone.
 
 ### 2027-01-01: Android backup off
 

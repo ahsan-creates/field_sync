@@ -29,6 +29,10 @@ abstract class PhotoStore {
   /// backed out. Throws [PhotoFailure].
   Future<String?> add(PhotoSource source);
 
+  /// Photos taken or chosen while Android had closed the app to save memory,
+  /// which [add] therefore never returned.
+  Future<List<String>> recoverLost();
+
   Future<void> delete(String name);
 
   Future<void> deleteAll();
@@ -70,18 +74,7 @@ class DevicePhotoStore implements PhotoStore {
         // Full metadata would need access to the whole photo library on iOS.
         requestFullMetadata: false,
       );
-      if (picked == null) return null;
-
-      // Named by what the file is, not what it was called: the server takes
-      // only these two.
-      final extension = _extensionFor(await picked.readAsBytes());
-      if (extension == null) {
-        throw const PhotoFailure(PhotoFailureReason.unsupported);
-      }
-      final folder = await directory();
-      final name = '${AppUtils.generateId()}$extension';
-      await picked.saveTo('${folder.path}/$name');
-      return name;
+      return picked == null ? null : await _keep(picked);
     } on PlatformException catch (error) {
       throw PhotoFailure(switch (error.code) {
         'camera_access_denied' => PhotoFailureReason.cameraDenied,
@@ -91,6 +84,40 @@ class DevicePhotoStore implements PhotoStore {
     } on FileSystemException {
       throw const PhotoFailure(PhotoFailureReason.unavailable);
     }
+  }
+
+  @override
+  Future<List<String>> recoverLost() async {
+    // Only Android closes the app behind the camera.
+    if (!Platform.isAndroid) return const [];
+    final names = <String>[];
+    try {
+      final lost = await _picker.retrieveLostData();
+      for (final file in lost.files ?? const <XFile>[]) {
+        names.add(await _keep(file));
+      }
+    } on PlatformException {
+      // Nothing can be recovered; the user can take the photo again.
+    } on FileSystemException {
+      // The same.
+    } on PhotoFailure {
+      // The same.
+    }
+    return names;
+  }
+
+  /// Copies [picked] into the app's folder and returns its new name.
+  Future<String> _keep(XFile picked) async {
+    // Named by what the file is, not what it was called: the server takes
+    // only these two.
+    final extension = _extensionFor(await picked.readAsBytes());
+    if (extension == null) {
+      throw const PhotoFailure(PhotoFailureReason.unsupported);
+    }
+    final folder = await directory();
+    final name = '${AppUtils.generateId()}$extension';
+    await picked.saveTo('${folder.path}/$name');
+    return name;
   }
 
   @override

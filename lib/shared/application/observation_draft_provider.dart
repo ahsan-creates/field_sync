@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:field_sync/shared/domain/models/location_fix.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/core/utils/app_utils.dart';
 
@@ -22,6 +23,14 @@ class ObservationDraft extends _$ObservationDraft {
   /// Starts a draft from a saved observation, to edit it.
   void load(Observation observation) {
     state = observation;
+  }
+
+  void updatePosition(LocationFix? fix) {
+    state = state?.copyWith(
+      latitude: fix?.latitude,
+      longitude: fix?.longitude,
+      accuracy: fix?.accuracy,
+    );
   }
 
   void updateTitle(String title) {

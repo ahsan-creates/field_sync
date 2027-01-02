@@ -8,12 +8,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
+import 'package:field_sync/shared/application/crash_providers.dart';
 import 'package:field_sync/shared/application/location_provider.dart';
 import 'package:field_sync/shared/application/observation_draft_provider.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/photo_providers.dart';
+import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/data/services/photo_store.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
+import 'package:field_sync/shared/domain/models/project.dart';
 import 'package:field_sync/shared/widgets/app_cards.dart';
 import 'package:field_sync/shared/widgets/confirm_dialog.dart';
 import 'package:field_sync/shared/widgets/inputs.dart';
@@ -44,8 +47,12 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   bool _isSubmitting = false;
   bool _isAddingPhoto = false;
 
-  /// The draft as it was when the form opened. Null until there is one.
+  /// The draft as it was before anything was entered: as saved when editing,
+  /// blank when new. Null until there is one.
   Observation? _initial;
+
+  /// Whether the draft came back with the position it was started at.
+  bool _keepsPosition = false;
 
   bool get _isEditing => widget.observationId != null;
 
@@ -79,12 +86,90 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       return;
     }
 
+    unawaited(_startNewDraft());
+  }
+
+  /// Continues the observation that was left unsaved, or starts a blank one.
+  Future<void> _startNewDraft() async {
+    final saved = await _readSavedDraft();
+    if (!mounted) return;
+
+    var started = false;
     ref.listenManual(activeProjectProvider, (_, next) {
       final project = next.value;
       // Only once: a later project change must not wipe what was typed.
-      if (project == null || _initial != null) return;
-      draft.init(project.id);
+      if (project == null || started) return;
+      started = true;
+      if (saved != null) {
+        unawaited(_restore(saved, project));
+        return;
+      }
+      ref.read(observationDraftProvider.notifier).init(project.id);
       _initial = ref.read(observationDraftProvider);
+      _keepSaved();
+    }, fireImmediately: true);
+  }
+
+  /// A draft that cannot be read must not block new observations.
+  Future<Observation?> _readSavedDraft() async {
+    try {
+      return await ref.read(draftRepositoryProvider).read();
+    } catch (error, stack) {
+      unawaited(ref.read(crashReporterProvider).record(error, stack));
+      return null;
+    }
+  }
+
+  Future<void> _restore(Observation saved, Project current) async {
+    final projects = await ref.read(projectRepositoryProvider).getProjects();
+    final lost = await ref.read(photoStoreProvider).recoverLost();
+    if (!mounted) return;
+    // It stays in the project it was written for, while that one exists.
+    final project =
+        projects.where((p) => p.id == saved.projectId).firstOrNull ?? current;
+    final draft = saved.copyWith(
+      projectId: project.id,
+      photos: [...saved.photos, ...lost].take(_maxPhotos).toList(),
+    );
+
+    _titleController.text = draft.title;
+    _summaryController.text = draft.summary;
+    _keepsPosition = draft.latitude != null;
+    _initial = Observation(
+      id: draft.id,
+      projectId: draft.projectId,
+      title: '',
+      summary: '',
+      timestamp: draft.timestamp,
+    );
+    ref.read(observationDraftProvider.notifier).load(draft);
+    _keepSaved();
+    if (!_hasInput(draft)) return;
+
+    unawaited(ref.read(draftRepositoryProvider).save(draft));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.draftRestored(project.name))),
+    );
+  }
+
+  /// Saves every change to a new observation as it is made.
+  void _keepSaved() {
+    ref.listenManual(observationDraftProvider, (_, next) {
+      if (next == null || _isSubmitting) return;
+      final repository = ref.read(draftRepositoryProvider);
+      if (_hasInput(next)) {
+        unawaited(repository.save(next));
+      } else if (!_isAddingPhoto) {
+        // Not while the camera is open: see _addPhoto.
+        unawaited(repository.clear());
+      }
+    });
+    if (_keepsPosition) return;
+    ref.listenManual(currentLocationProvider, (_, next) {
+      // A value kept from before a failed or unfinished reading is not used.
+      ref
+          .read(observationDraftProvider.notifier)
+          .updatePosition(next.isLoading || next.hasError ? null : next.value);
     }, fireImmediately: true);
   }
 
@@ -116,7 +201,14 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     );
   }
 
-  bool _hasInput(Observation draft) => _initial != null && draft != _initial;
+  bool _hasInput(Observation draft) {
+    if (_initial == null) return false;
+    // The position is read by the app, not entered.
+    final entered = _isEditing
+        ? draft
+        : draft.copyWith(latitude: null, longitude: null, accuracy: null);
+    return entered != _initial;
+  }
 
   Future<void> _confirmLeave() async {
     final confirmed = await confirmDiscard(
@@ -130,6 +222,8 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     );
     if (!confirmed || !mounted) return;
 
+    if (!_isEditing) await ref.read(draftRepositoryProvider).clear();
+    if (!mounted) return;
     final store = ref.read(photoStoreProvider);
     for (final name in ref.read(observationDraftProvider)?.photos ?? const []) {
       if (!_savedPhotos.contains(name)) unawaited(store.delete(name));
@@ -166,6 +260,12 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
     final l10n = context.l10n;
     setState(() => _isAddingPhoto = true);
     try {
+      // Saved even if untouched, so that a photo taken while Android has
+      // closed the app has a draft to go back to.
+      final draft = ref.read(observationDraftProvider);
+      if (!_isEditing && draft != null) {
+        await ref.read(draftRepositoryProvider).save(draft);
+      }
       final name = await store.add(source);
       if (name != null) {
         if (mounted) {
@@ -187,7 +287,13 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _isAddingPhoto = false);
+      if (mounted) {
+        setState(() => _isAddingPhoto = false);
+        final draft = ref.read(observationDraftProvider);
+        if (!_isEditing && draft != null && !_hasInput(draft)) {
+          unawaited(ref.read(draftRepositoryProvider).clear());
+        }
+      }
     }
   }
 
@@ -295,7 +401,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                   title: context.l10n.sectionLocation,
                   // An edit keeps where the observation was made, so the
                   // position is not read again.
-                  child: _isEditing
+                  child: _isEditing || _keepsPosition
                       ? RecordedPosition(observation: draft)
                       : GPSSensorCard(
                           location: ref.watch(currentLocationProvider),
@@ -478,7 +584,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
     // An edit goes back into the queue whatever its status was.
     var observation = draft.copyWith(status: ObservationStatus.pending);
-    if (!_isEditing) {
+    if (!_isEditing && !_keepsPosition) {
       final location = ref.read(currentLocationProvider);
       // A value kept from before a failed or unfinished reading is not used.
       final fix = location.isLoading || location.hasError
@@ -521,6 +627,7 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.couldNotSubmit)));
       return;
     }
+    if (!_isEditing) await ref.read(draftRepositoryProvider).clear();
     // Only now does nothing refer to them.
     for (final name in removedPhotos) {
       unawaited(store.delete(name));

@@ -889,6 +889,12 @@ abstract class AppLocalizations {
   /// **'What you entered will be lost.'**
   String get inputWillBeLost;
 
+  /// No description provided for @draftRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored your unsaved observation for {project}.'**
+  String draftRestored(String project);
+
   /// No description provided for @takePhoto.
   ///
   /// In en, this message translates to:

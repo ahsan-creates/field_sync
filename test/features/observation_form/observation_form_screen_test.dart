@@ -5,6 +5,8 @@ import 'package:field_sync/shared/application/photo_providers.dart';
 import 'package:field_sync/shared/data/services/photo_store.dart';
 import 'package:field_sync/shared/domain/models/location_fix.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
+import 'package:field_sync/shared/data/local/app_database.dart';
+import 'package:field_sync/shared/data/repositories/draft_repository.dart';
 import 'package:field_sync/shared/data/repositories/observation_repository.dart';
 import 'package:field_sync/shared/domain/models/observation.dart';
 import 'package:field_sync/shared/domain/models/sync_item.dart';
@@ -38,11 +40,13 @@ class _RecordingRepository extends DriftObservationRepository {
 void main() {
   Future<_RecordingRepository> openForm(
     WidgetTester tester, {
+    AppDatabase? existing,
+    bool type = true,
     bool fails = false,
     FakeLocationService? location,
     FakePhotoStore? photos,
   }) async {
-    final database = testDatabase();
+    final database = existing ?? testDatabase();
     final repository = _RecordingRepository(database, fails: fails);
     // Tall enough for the whole form, so Submit is on screen.
     tester.view.physicalSize = const Size(800, 1800);
@@ -78,8 +82,10 @@ void main() {
     );
     router.push('/new');
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'Orchid');
-    await tester.pump();
+    if (type) {
+      await tester.enterText(find.byType(TextField).first, 'Orchid');
+      await tester.pump();
+    }
     return repository;
   }
 
@@ -266,5 +272,104 @@ void main() {
     );
     expect(find.text('0/6'), findsOneWidget);
     await finish(tester);
+  });
+
+  /// The app is closed with the form open, then the form is opened again.
+  Future<_RecordingRepository> reopen(
+    WidgetTester tester,
+    AppDatabase database, {
+    FakeLocationService? location,
+    FakePhotoStore? photos,
+  }) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    return openForm(
+      tester,
+      existing: database,
+      type: false,
+      location: location,
+      photos: photos,
+    );
+  }
+
+  testWidgets('input survives the app being closed', (tester) async {
+    final database = testDatabase();
+    final first = await openForm(tester, existing: database);
+    await addPhoto(tester, 'Take photo');
+    final started = (await DraftRepository(database).read())!;
+
+    final elsewhere = FakeLocationService(
+      failure: LocationFailureReason.permissionDenied,
+    );
+    final repository = await reopen(tester, database, location: elsewhere);
+
+    expect(find.text('Orchid'), findsOneWidget);
+    expect(find.text('1/6'), findsOneWidget);
+    expect(
+      find.textContaining('Restored your unsaved observation'),
+      findsOneWidget,
+    );
+    // Where it was started, not where it was reopened.
+    expect(find.textContaining('-3.1190, -60.0217'), findsOneWidget);
+    expect(first.saves, 0);
+
+    await tester.tap(find.byType(FilledButton));
+    await finish(tester);
+
+    expect(repository.saved?.id, started.id);
+    expect(repository.saved?.timestamp, started.timestamp);
+    expect(repository.saved?.latitude, -3.119);
+    expect(repository.saved?.photos, ['photo_1.jpg']);
+    expect(await DraftRepository(database).read(), isNull);
+  });
+
+  testWidgets('a discarded draft does not come back', (tester) async {
+    final database = testDatabase();
+    await openForm(tester, existing: database);
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+
+    expect(await DraftRepository(database).read(), isNull);
+  });
+
+  testWidgets('nothing is kept from an untouched form', (tester) async {
+    final database = testDatabase();
+    await openForm(tester, existing: database, type: false);
+
+    expect(await DraftRepository(database).read(), isNull);
+  });
+
+  testWidgets('a photo taken while the app was closed is kept', (tester) async {
+    final database = testDatabase();
+    await openForm(tester, existing: database);
+
+    await reopen(
+      tester,
+      database,
+      photos: FakePhotoStore()..lost = ['lost.jpg'],
+    );
+
+    expect(find.text('1/6'), findsOneWidget);
+    expect((await DraftRepository(database).read())?.photos, ['lost.jpg']);
+  });
+
+  testWidgets('an unreadable draft does not block a new one', (tester) async {
+    final database = testDatabase();
+    await database
+        .into(database.preferences)
+        .insert(
+          PreferencesCompanion.insert(
+            key: 'observation_draft',
+            value: 'not json',
+          ),
+        );
+
+    await openForm(tester, existing: database);
+
+    expect(find.text('Orchid'), findsOneWidget);
+    expect((await DraftRepository(database).read())?.title, 'Orchid');
   });
 }

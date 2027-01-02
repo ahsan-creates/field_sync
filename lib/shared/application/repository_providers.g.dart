@@ -356,3 +356,45 @@ final class SettingsRepositoryProvider
 
 String _$settingsRepositoryHash() =>
     r'a69d11b66dc0d826953593045b4f011044931d9e';
+
+@ProviderFor(draftRepository)
+final draftRepositoryProvider = DraftRepositoryProvider._();
+
+final class DraftRepositoryProvider
+    extends
+        $FunctionalProvider<DraftRepository, DraftRepository, DraftRepository>
+    with $Provider<DraftRepository> {
+  DraftRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'draftRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$draftRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<DraftRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DraftRepository create(Ref ref) {
+    return draftRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DraftRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DraftRepository>(value),
+    );
+  }
+}
+
+String _$draftRepositoryHash() => r'39d2c1d9f885b67d1e3d1dd6ab7ba0793315f7b3';

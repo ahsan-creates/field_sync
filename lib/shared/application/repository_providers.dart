@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:field_sync/core/config/api_config.dart';
 import 'package:field_sync/shared/data/local/app_database.dart';
 import 'package:field_sync/shared/data/repositories/auth_repository.dart';
+import 'package:field_sync/shared/data/repositories/draft_repository.dart';
 import 'package:field_sync/shared/data/repositories/observation_repository.dart';
 import 'package:field_sync/shared/data/repositories/project_repository.dart';
 import 'package:field_sync/shared/data/repositories/settings_repository.dart';
@@ -58,4 +59,9 @@ SyncRepository syncRepository(Ref ref) {
 @Riverpod(keepAlive: true)
 SettingsRepository settingsRepository(Ref ref) {
   return DriftSettingsRepository(ref.watch(appDatabaseProvider));
+}
+
+@Riverpod(keepAlive: true)
+DraftRepository draftRepository(Ref ref) {
+  return DraftRepository(ref.watch(appDatabaseProvider));
 }

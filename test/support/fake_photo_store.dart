@@ -17,6 +17,16 @@ class FakePhotoStore implements PhotoStore {
     return 'photo_${++_count}.jpg';
   }
 
+  /// What was taken while the app was closed.
+  List<String> lost = [];
+
+  @override
+  Future<List<String>> recoverLost() async {
+    final names = lost;
+    lost = [];
+    return names;
+  }
+
   @override
   Future<void> delete(String name) async => deleted.add(name);
 

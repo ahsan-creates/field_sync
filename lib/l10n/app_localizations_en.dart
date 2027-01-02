@@ -460,6 +460,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inputWillBeLost => 'What you entered will be lost.';
 
   @override
+  String draftRestored(String project) {
+    return 'Restored your unsaved observation for $project.';
+  }
+
+  @override
   String get takePhoto => 'Take photo';
 
   @override

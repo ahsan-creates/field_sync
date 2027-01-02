@@ -24,6 +24,8 @@ flutter run --dart-define=API_URL=http://<this computer's IP>:3000
 
 Release builds need `--dart-define=API_URL=https://...`; unencrypted addresses are refused.
 
+**iPhone stuck on a white screen in debug mode** (Xcode 27.3, iOS 27.3, Flutter 3.50.3): this is [flutter#198588](https://github.com/flutter/flutter/issues/198588). The local workaround is to add `await _lldbProcess?.stdinWriteln('script lldb.debugger.CreateTarget("")');` after `_addSymbolSearchPaths(deviceSupport)` in the Flutter SDK's `packages/flutter_tools/lib/src/ios/lldb.dart`, then delete `bin/cache/flutter_tools.snapshot` and `flutter_tools.stamp`. It is per machine; revert it before `flutter upgrade`.
+
 ## Crash reporting (Firebase)
 
 Debug builds report to the development project and release builds to the production one. Profile builds report nothing on Android and use development on iOS. A build without the files below runs normally and reports nothing.
@@ -128,13 +130,50 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 - **No background sync:** uploads happen while the app is open.
 - "Synced today" counts observations captured today, not uploaded today.
-- **Android backup is on by default,** so observations, positions and photos can be copied to the user's Google account. Backups are limited to 25 MB, so photos could stop the whole backup.
-- **Android may close the app while the camera is open** on a low-memory device. The unsaved form, including that photo, is then lost.
-- A form lost because the app was closed leaves its photo files behind.
 
 ## Work log
 
 Newest first. Add an entry after each feature or fix.
+
+### 2027-01-02: iPhone data left out of backups
+
+- `ios/Runner/AppDelegate.swift` marks the Documents folder and each item in it as excluded from iCloud and computer backups, at launch and when the app goes to the background. The database and photos are there.
+- Checked on an iPhone simulator, including a file added after launch. No backup was run, and it was not tried on a real iPhone.
+- The sign-in token is in the Keychain and can still be part of a backup.
+- Observations that have not synced are now lost if the phone is lost. The privacy policy says so.
+- `flutter build ios --simulator` failed here because the host of the Intel SQLite library did not resolve; `flutter run` on the simulator works.
+- The server's account deletion and backup clean-up that the policy needs are done and released. The publisher name and date are still to fill in.
+
+### 2027-01-02: privacy policy draft
+
+- Added [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md), written from what the app and server do. Not legal advice.
+- Do not publish until: the publisher name and date are filled in, the server can delete an account, and deleted photos leave the backups (the deletion section promises both).
+- On iPhone the app's data is not yet excluded from iCloud backup; the policy says so.
+
+### 2027-01-02: tested on an iPhone
+
+- Against a local server: sign-in, sync, camera, gallery, location and draft autosave work. This is the first run on a physical iOS device.
+- Not checked on iOS: dark mode and layout, refused permissions, crash reporting, and a release build.
+
+### 2027-01-02: draft autosave (D1)
+
+- A new observation is saved on the phone as it is written, and comes back the next time the form opens. Submitting, discarding or signing out removes it.
+- A restored draft keeps the time and position it was started with, and stays in its project. If it had no position yet, the position is read when it is reopened.
+- On Android, a photo taken while the system had closed the app is recovered.
+- Edits to saved observations are not autosaved.
+- Stored in the existing preferences table, so there is no migration or new package.
+- Covered by tests, and works on an iPhone. Recovering a photo is Android only and has not been tried on a device.
+
+### 2027-01-01: Android backup off
+
+- Android no longer backs up the app's data to the Google account or transfers it to a new phone: it holds positions and photos.
+- Entries not yet synced therefore stay on the old phone.
+- `allowBackup="false"` covers Android 11 and older; `data_extraction_rules.xml` covers Android 12 and newer, including device-to-device transfer.
+- Checked in the merged debug manifest; no backup or transfer was run.
+
+### 2027-01-01: tested on a Pixel 7 Pro
+
+- The app was run on a physical Pixel 7 Pro against a local server; the 12 manual checks and the new design worked. iOS is still untried.
 
 ### 2027-01-01: design system (tokens, hierarchy, glass, polish)
 

@@ -213,6 +213,14 @@
   "discardObservationTitle": "Discard observation?",
   "keptAsItWas": "The observation will stay as it was.",
   "inputWillBeLost": "What you entered will be lost.",
+  "draftRestored": "Restored your unsaved observation for {project}.",
+  "@draftRestored": {
+    "placeholders": {
+      "project": {
+        "type": "String"
+      }
+    }
+  },
   "takePhoto": "Take photo",
   "chooseFromGallery": "Choose from gallery",
   "couldNotLoadProjects": "Could not load your projects.",

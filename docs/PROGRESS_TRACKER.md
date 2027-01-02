@@ -37,8 +37,13 @@ Branches start from `dev`.
 | C5 | Bundle the font | Completed | Branch `feat/bundle-font` |
 | C6 | Dark theme | Completed | Branch `feat/dark-theme`; checked in tests and rendered images, not yet on a phone |
 | C7 | Localization readiness | Completed | Branch `chore/localization`; English only |
-| E1–E4 | Design system: tokens, action hierarchy, glass and lighting, screen polish | Completed | Branch `feat/design-tokens`; not yet tried on a phone |
-| D1–D7 | New features | Requires Approval | |
+| E1–E4 | Design system: tokens, action hierarchy, glass and lighting, screen polish | Completed | Branch `feat/design-tokens`; checked on a Pixel 7 Pro |
+| F1 | Android backup off | Completed | Branch `chore/android-backup`; checked in the merged manifest, not by running a backup |
+| D1 | Draft autosave | Completed | Branch `feat/draft-autosave`; new observations only; tried on an iPhone |
+| F2 | iPhone backup off | Completed | Branch `fix/ios-backup`; flags checked on a simulator, not by running a backup |
+| D2–D7 | New features | Requires Approval | |
+
+"Not yet on a device" in the rows above was true when each task finished. The app has since been tested on a Pixel 7 Pro and an iPhone.
 
 ## External blockers
 
@@ -46,7 +51,7 @@ Branches start from `dev`.
 
 ## Follow-ups noticed
 
-- Decide on Android backup and database encryption before release: the database holds positions.
+- Decide on database encryption before release: the database holds positions.
 - Sync runs only while the app is open; background sync is not planned in B6.
 - There is no way to delete an observation. If one is added, it must delete the photo files too.
 - "Synced today" counts observations captured today, because there is no sync time to use. B6 did not add one, so this is still open.

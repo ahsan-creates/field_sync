@@ -40,6 +40,7 @@ Branches start from `dev`.
 | E1–E4 | Design system: tokens, action hierarchy, glass and lighting, screen polish | Completed | Branch `feat/design-tokens`; checked on a Pixel 7 Pro |
 | F1 | Android backup off | Completed | Branch `chore/android-backup`; checked in the merged manifest, not by running a backup |
 | D1 | Draft autosave | Completed | Branch `feat/draft-autosave`; new observations only; tried on an iPhone |
+| F2 | iPhone backup off | Completed | Branch `fix/ios-backup`; flags checked on a simulator, not by running a backup |
 | D2–D7 | New features | Requires Approval | |
 
 "Not yet on a device" in the rows above was true when each task finished. The app has since been tested on a Pixel 7 Pro and an iPhone.

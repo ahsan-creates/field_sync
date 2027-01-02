@@ -135,6 +135,11 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-02: tested on an iPhone
+
+- Against a local server: sign-in, sync, camera, gallery, location and draft autosave work. This is the first run on a physical iOS device.
+- Not checked on iOS: dark mode and layout, refused permissions, crash reporting, and a release build.
+
 ### 2027-01-02: draft autosave (D1)
 
 - A new observation is saved on the phone as it is written, and comes back the next time the form opens. Submitting, discarding or signing out removes it.
@@ -142,7 +147,7 @@ Newest first. Add an entry after each feature or fix.
 - On Android, a photo taken while the system had closed the app is recovered.
 - Edits to saved observations are not autosaved.
 - Stored in the existing preferences table, so there is no migration or new package.
-- Covered by tests; not yet tried on a phone.
+- Covered by tests, and works on an iPhone. Recovering a photo is Android only and has not been tried on a device.
 
 ### 2027-01-01: Android backup off
 

@@ -5,7 +5,7 @@
 ## Build and identity
 
 - [x] Android release builds (A1; still signed with debug keys)
-- [x] iOS release build compiles (B7; unsigned, not run on a device)
+- [x] iOS release build compiles (B7; unsigned). The app runs on an iPhone
 - [x] Real app ID, `com.ahsan.creates.fieldsync` (B7)
 - [x] App icon (B7)
 - [ ] Launch screen in place of the plain default
@@ -25,8 +25,8 @@
 
 - [x] No data loss on submit while the app is open (A4)
 - [x] No data loss on restart (B1; tested on the host)
-- [x] Real GPS (B2; not yet on a physical device)
-- [x] Real photos (B3; not yet on a device)
+- [x] Real GPS (B2)
+- [x] Real photos (B3)
 - [x] Real authentication (B5; server not deployed)
 - [x] Sync (B6), server not deployed
 - [x] No mock data in production flows (B5)
@@ -46,7 +46,7 @@
 ## Quality
 
 - [ ] Tests for critical flows (A9 onward)
-- [ ] Run on physical Android and iOS devices (Android done on a Pixel 7 Pro; iOS not tried)
+- [x] Run on physical Android and iOS devices (Pixel 7 Pro and an iPhone, against a local server)
 - [x] Accessibility pass (C4), automated checks only; not yet tried with a screen reader
 
 ## Stores and privacy

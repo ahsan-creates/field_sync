@@ -26,10 +26,27 @@ class DriftSyncRepository implements SyncRepository {
   }
 
   @override
-  Future<void> removeSyncItem(String id) async {
-    await (_database.delete(
-      _database.syncItems,
-    )..where((row) => row.id.equals(id))).go();
+  Future<void> removeSyncItem(String id) {
+    return _database.transaction(() async {
+      final query = _database.select(_database.syncItems)
+        ..where((row) => row.id.equals(id));
+      final item = await query.getSingleOrNull();
+      if (item == null) return;
+      await (_database.delete(
+        _database.syncItems,
+      )..where((row) => row.id.equals(id))).go();
+      // No longer waiting for anything, and must not look as if it were.
+      await (_database.update(_database.observations)..where(
+            (row) =>
+                row.id.equals(item.recordId) &
+                row.status.equalsValue(ObservationStatus.synced).not(),
+          ))
+          .write(
+            const ObservationsCompanion(
+              status: Value(ObservationStatus.notUploaded),
+            ),
+          );
+    });
   }
 
   @override

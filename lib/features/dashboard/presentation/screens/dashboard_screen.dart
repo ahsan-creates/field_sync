@@ -115,6 +115,9 @@ class DashboardScreen extends ConsumerWidget {
     if (statuses.isEmpty) return null;
     if (statuses.contains(ObservationStatus.failed)) return StatusType.failed;
     if (statuses.contains(ObservationStatus.pending)) return StatusType.pending;
+    if (statuses.contains(ObservationStatus.notUploaded)) {
+      return StatusType.notUploaded;
+    }
     return StatusType.synced;
   }
 

@@ -3,13 +3,21 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'observation.freezed.dart';
 part 'observation.g.dart';
 
-enum ObservationStatus { synced, pending, failed }
+enum ObservationStatus {
+  synced,
+  pending,
+  failed,
+
+  /// Taken out of the outbox, so it is not sent unless asked for again.
+  notUploaded,
+}
 
 @freezed
 abstract class Observation with _$Observation {
   /// The server refuses anything longer.
   static const int maxTitleLength = 200;
   static const int maxTextLength = 10000;
+  static const int maxWeatherLength = 200;
 
   const factory Observation({
     required String id,

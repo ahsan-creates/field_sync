@@ -4,7 +4,7 @@ import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/core/theme/app_palette.dart';
 import 'package:field_sync/l10n/l10n.dart';
 
-enum StatusType { synced, pending, failed }
+enum StatusType { synced, pending, failed, notUploaded }
 
 class StatusBadge extends StatelessWidget {
   const StatusBadge({super.key, required this.type});
@@ -32,6 +32,11 @@ class StatusBadge extends StatelessWidget {
         color = context.colors.failed;
         label = context.l10n.statusFailed;
         icon = Icons.error_outline;
+        break;
+      case StatusType.notUploaded:
+        color = context.colors.textSecondary;
+        label = context.l10n.statusNotUploaded;
+        icon = Icons.cloud_off_outlined;
         break;
     }
 

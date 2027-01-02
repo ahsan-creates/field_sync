@@ -41,6 +41,7 @@ dependencies:
   firebase_crashlytics: ^6.2.0
   flutter_localizations:
     sdk: flutter
+  flutter_local_notifications: ^23.2.0
 
 dev_dependencies:
   flutter_test:

@@ -77,22 +77,27 @@ class HistoryListItem extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.event_note_outlined,
-                      size: 16,
-                      color: context.colors.textSecondary,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      AppUtils.formatDateTime(observation.timestamp),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.event_note_outlined,
+                        size: 16,
                         color: context.colors.textSecondary,
-                        fontWeight: FontWeight.w500,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: AppSpacing.sm),
+                      Flexible(
+                        child: Text(
+                          AppUtils.formatDateTime(observation.timestamp),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: context.colors.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 Icon(
                   Icons.arrow_forward_ios,
@@ -115,6 +120,8 @@ class HistoryListItem extends ConsumerWidget {
         return StatusType.pending;
       case ObservationStatus.failed:
         return StatusType.failed;
+      case ObservationStatus.notUploaded:
+        return StatusType.notUploaded;
     }
   }
 }

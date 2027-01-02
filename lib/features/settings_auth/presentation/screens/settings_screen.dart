@@ -8,6 +8,7 @@ import 'package:field_sync/core/config/api_config.dart';
 import 'package:field_sync/core/theme/app_spacing.dart';
 import 'package:field_sync/shared/application/app_version_provider.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
+import 'package:field_sync/shared/application/notices_provider.dart';
 import 'package:field_sync/shared/application/settings_provider.dart';
 import 'package:field_sync/shared/domain/models/user_session.dart';
 import 'package:field_sync/shared/widgets/confirm_dialog.dart';
@@ -102,9 +103,8 @@ class SettingsScreen extends ConsumerWidget {
                       subtitle: context.l10n.enableNotificationsHint,
                       trailing: Switch.adaptive(
                         value: settings.enableNotifications,
-                        onChanged: (val) => ref
-                            .read(settingsProvider.notifier)
-                            .toggleNotifications(val),
+                        onChanged: (val) =>
+                            _toggleNotifications(context, ref, val),
                       ),
                     ),
                   ],
@@ -148,6 +148,22 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
     );
+  }
+
+  Future<void> _toggleNotifications(
+    BuildContext context,
+    WidgetRef ref,
+    bool value,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final notifier = ref.read(notifierProvider);
+    await ref.read(settingsProvider.notifier).toggleNotifications(value);
+    if (value && !await notifier.requestPermission()) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.notificationsBlocked)),
+      );
+    }
   }
 
   Widget _buildProfileCard(BuildContext context, UserSession user) {

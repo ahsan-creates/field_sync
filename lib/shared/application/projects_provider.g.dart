@@ -36,7 +36,7 @@ final class ProjectsProvider
   Projects create() => Projects();
 }
 
-String _$projectsHash() => r'5f022f551e1d36061956269e69c3c28c5d18528c';
+String _$projectsHash() => r'acaa1cd779731fe590c91410c9405f70bfdcbc7c';
 
 /// The researcher's projects, as stored on this device.
 

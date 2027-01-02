@@ -41,6 +41,14 @@ class ObservationDraft extends _$ObservationDraft {
     state = state?.copyWith(summary: summary);
   }
 
+  void updateWeather(String weather) {
+    state = state?.copyWith(weather: weather);
+  }
+
+  void updateNotes(String notes) {
+    state = state?.copyWith(notes: notes);
+  }
+
   void updateHealth(double health) {
     state = state?.copyWith(specimenHealth: health);
   }

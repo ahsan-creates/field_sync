@@ -104,6 +104,16 @@ class AppDatabase extends _$AppDatabase {
       await migrator.createAll();
       await seed?.call(this);
     },
+    // Entries discarded by earlier versions were left looking as if they were
+    // still waiting.
+    beforeOpen: (_) async {
+      await customUpdate(
+        "UPDATE observations SET status = 'notUploaded' "
+        "WHERE status IN ('pending', 'failed') "
+        'AND id NOT IN (SELECT record_id FROM sync_items)',
+        updates: {observations},
+      );
+    },
     onUpgrade: stepByStep(
       // Adds accuracy and lets an observation have no position. Rebuilding the
       // table keeps every row.

@@ -44,6 +44,8 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _summaryController = TextEditingController();
+  final TextEditingController _weatherController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
   bool _isSubmitting = false;
   bool _isAddingPhoto = false;
 
@@ -81,6 +83,8 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
         draft.load(observation);
         _titleController.text = observation.title;
         _summaryController.text = observation.summary;
+        _weatherController.text = observation.weather;
+        _notesController.text = observation.notes;
         _initial = observation;
       }, fireImmediately: true);
       return;
@@ -134,6 +138,8 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
 
     _titleController.text = draft.title;
     _summaryController.text = draft.summary;
+    _weatherController.text = draft.weather;
+    _notesController.text = draft.notes;
     _keepsPosition = draft.latitude != null;
     _initial = Observation(
       id: draft.id,
@@ -180,6 +186,8 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
   void dispose() {
     _titleController.dispose();
     _summaryController.dispose();
+    _weatherController.dispose();
+    _notesController.dispose();
     super.dispose();
   }
 
@@ -436,6 +444,27 @@ class _ObservationFormScreenState extends ConsumerState<ObservationFormScreen> {
                           onChanged: (val) => ref
                               .read(observationDraftProvider.notifier)
                               .updateSummary(val),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        AppTextField(
+                          label: context.l10n.weather,
+                          hint: context.l10n.weatherHint,
+                          controller: _weatherController,
+                          maxLength: Observation.maxWeatherLength,
+                          onChanged: (val) => ref
+                              .read(observationDraftProvider.notifier)
+                              .updateWeather(val),
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        AppTextField(
+                          label: context.l10n.additionalNotes,
+                          hint: context.l10n.notesHint,
+                          maxLines: 3,
+                          controller: _notesController,
+                          maxLength: Observation.maxTextLength,
+                          onChanged: (val) => ref
+                              .read(observationDraftProvider.notifier)
+                              .updateNotes(val),
                         ),
                       ],
                     ),

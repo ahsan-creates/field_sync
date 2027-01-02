@@ -93,6 +93,61 @@ Observation _observation({
 }
 
 void main() {
+  test('counts uploads that had been waiting', () async {
+    final phone = _Phone(FakeServer());
+    await phone.observations.saveAndQueue(
+      Observation(
+        id: 'old',
+        projectId: 'server-project',
+        title: 'Orchid',
+        summary: '',
+        timestamp: DateTime.now(),
+      ),
+      SyncItem(
+        id: 'q-old',
+        recordId: 'old',
+        type: SyncItemType.observation,
+        status: SyncStatus.pending,
+        createdAt: DateTime.now().subtract(const Duration(hours: 1)),
+      ),
+    );
+    final run = SyncRun();
+
+    await phone.engine.run(run, retentionDays: 30);
+
+    expect(run.delayedUploads, 1);
+  });
+
+  test('a discarded upload is marked, and can be sent again', () async {
+    final server = FakeServer();
+    final phone = _Phone(server);
+    final edited = DateTime.now().subtract(const Duration(days: 1));
+    await phone.save(
+      Observation(
+        id: 'a',
+        projectId: 'server-project',
+        title: 'Orchid',
+        summary: '',
+        timestamp: edited,
+        editedAt: edited,
+      ),
+    );
+
+    await phone.queue.removeSyncItem('q-a');
+    await phone.sync();
+
+    expect((await phone.get('a')).status, ObservationStatus.notUploaded);
+    expect(server.observations, isEmpty);
+
+    await phone.save(
+      (await phone.get('a')).copyWith(status: ObservationStatus.pending),
+    );
+    await phone.sync();
+
+    expect((await phone.get('a')).status, ObservationStatus.synced);
+    expect(server.observations.keys, ['a']);
+  });
+
   late FakeServer server;
   late _Phone phone;
 

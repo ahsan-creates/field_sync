@@ -37,6 +37,28 @@ SyncItem _item(String id) => SyncItem(
 );
 
 void main() {
+  test('entries discarded earlier stop looking as if they wait', () async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final folder = await Directory.systemTemp.createTemp('field_sync_test');
+    addTearDown(() => folder.delete(recursive: true));
+    final file = File('${folder.path}/db.sqlite');
+
+    final first = AppDatabase(NativeDatabase(file));
+    final repository = DriftObservationRepository(first);
+    await repository.saveAndQueue(_observation, _item('q1'));
+    // What an earlier version did on discard: only the queue item went.
+    await first.delete(first.syncItems).go();
+    await first.close();
+
+    final second = AppDatabase(NativeDatabase(file));
+    addTearDown(second.close);
+    final observation = (await DriftObservationRepository(
+      second,
+    ).getObservations()).single;
+
+    expect(observation.status, ObservationStatus.notUploaded);
+  });
+
   test('data, settings and selection survive a restart', () async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     final folder = await Directory.systemTemp.createTemp('field_sync_test');

@@ -39,7 +39,7 @@ final class ObservationsProvider
   Observations create() => Observations();
 }
 
-String _$observationsHash() => r'd79375a2c2a8019eb7d04372c7c005840ac81723';
+String _$observationsHash() => r'cfcce00f2eb0022e442e3287e0e598329f555932';
 
 /// All observations, newest first.
 // Kept alive so that a submission can finish after the form is closed.

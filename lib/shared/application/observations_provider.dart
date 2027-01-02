@@ -20,10 +20,18 @@ class Observations extends _$Observations {
 
   /// Saves [observation] and queues it for upload. Throws if it cannot;
   /// submitting the same observation again does not duplicate it.
-  Future<void> submit(Observation observation) async {
+  Future<void> submit(Observation observation) =>
+      _queue(observation.copyWith(editedAt: DateTime.now()));
+
+  /// Puts an observation that was taken out of the outbox back in it. It is not
+  /// counted as a new edit, so a later one made elsewhere still wins.
+  Future<void> requeue(Observation observation) =>
+      _queue(observation.copyWith(status: ObservationStatus.pending));
+
+  Future<void> _queue(Observation observation) async {
     final repository = ref.read(observationRepositoryProvider);
     await repository.saveAndQueue(
-      observation.copyWith(editedAt: DateTime.now()),
+      observation,
       SyncItem(
         id: AppUtils.generateId(),
         recordId: observation.id,

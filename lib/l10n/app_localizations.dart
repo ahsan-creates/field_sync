@@ -370,7 +370,7 @@ abstract class AppLocalizations {
   /// No description provided for @discardUploadBody.
   ///
   /// In en, this message translates to:
-  /// **'This record will not be uploaded. The observation stays in History.'**
+  /// **'This record will not be uploaded. The observation stays in History, where you can upload it later.'**
   String get discardUploadBody;
 
   /// No description provided for @dashboardTitle.
@@ -1278,6 +1278,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server did not accept this entry.'**
   String get errorRejected;
+
+  /// No description provided for @statusNotUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not uploaded'**
+  String get statusNotUploaded;
+
+  /// No description provided for @upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get upload;
+
+  /// No description provided for @couldNotQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add it to the outbox. Try again.'**
+  String get couldNotQueue;
+
+  /// No description provided for @addedToOutbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the outbox.'**
+  String get addedToOutbox;
+
+  /// No description provided for @weatherHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Light rain, 24 °C'**
+  String get weatherHint;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else worth recording'**
+  String get notesHint;
+
+  /// No description provided for @notificationsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications for FieldSync in your phone settings.'**
+  String get notificationsBlocked;
+
+  /// No description provided for @notificationChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync and projects'**
+  String get notificationChannel;
+
+  /// No description provided for @noticeFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload problem'**
+  String get noticeFailedTitle;
+
+  /// No description provided for @noticeFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry could not be uploaded. Open the outbox.} other{{count} entries could not be uploaded. Open the outbox.}}'**
+  String noticeFailedBody(int count);
+
+  /// No description provided for @noticeUploadedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload finished'**
+  String get noticeUploadedTitle;
+
+  /// No description provided for @noticeUploadedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 waiting entry was uploaded.} other{{count} waiting entries were uploaded.}}'**
+  String noticeUploadedBody(int count);
+
+  /// No description provided for @noticeProjectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New project'**
+  String get noticeProjectTitle;
+
+  /// No description provided for @noticeProjectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You were added to {names}.'**
+  String noticeProjectBody(String names);
 }
 
 class _AppLocalizationsDelegate

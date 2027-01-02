@@ -135,6 +135,17 @@ The full audit is in [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md). These have 
 
 Newest first. Add an entry after each feature or fix.
 
+### 2027-01-02: gaps between the screens and what they do
+
+- The Notifications switch now works, with `flutter_local_notifications` (approved). Notifications are made on the phone: an upload that failed, waiting entries that were sent, and a new project. Nothing notifies while the app is closed; that needs background sync.
+- Projects are now fetched after each sync, so a new one appears without restarting.
+- The form has Weather and Additional notes fields.
+- Dates show the year.
+- A discarded upload is marked "Not uploaded", has its own History filter and can be uploaded from the observation. Entries discarded earlier are marked when the database opens.
+- Android now compiles against SDK 37 with core library desugaring, both needed by the notification package.
+- 141 tests pass; the Android release APK builds; the app starts on an iPhone simulator and asks for permission. The owner received the new-project notification on a phone; the two upload notifications have not been seen on one.
+- Approved features, in order: export, delete an observation, background sync, change password, map, form templates.
+
 ### 2027-01-02: iPhone crash reports and their symbols
 
 - A test crash from a release build on an iPhone arrived in `fieldsync-prod`. It could not be read: its symbol file had not been uploaded.

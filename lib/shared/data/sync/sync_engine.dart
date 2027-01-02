@@ -18,6 +18,9 @@ class SyncCancelled implements Exception {}
 class SyncRun {
   bool isCancelled = false;
 
+  /// How many entries this run uploaded after they had been waiting a while.
+  int delayedUploads = 0;
+
   void check() {
     if (isCancelled) throw SyncCancelled();
   }
@@ -34,6 +37,9 @@ class SyncRuns {
 
 /// One photo of a queued observation is not on the phone.
 class _PhotoMissing implements Exception {}
+
+/// Long enough that the researcher has stopped watching for it.
+const Duration _waitingAWhile = Duration(minutes: 2);
 
 /// Failures that are about the connection or the session, not one entry.
 const Set<String> _stopsTheRun = {
@@ -82,6 +88,9 @@ class SyncEngine {
       try {
         await _send(run, observation);
         await _finish(run, item);
+        if (DateTime.now().difference(item.createdAt) > _waitingAWhile) {
+          run.delayedUploads++;
+        }
       } on ApiFailure catch (failure) {
         if (_stopsTheRun.contains(failure.code)) {
           run.check();

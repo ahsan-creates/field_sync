@@ -26,6 +26,9 @@ class FakeServer implements HttpClientAdapter {
 
   int _changes = 0;
 
+  /// Names of projects added since the first one.
+  final List<String> addedProjects = [];
+
   /// An observation saved by another device.
   void put(String id, Map<String, Object?> body) =>
       observations[id] = {...body, 'id': id, 'change': ++_changes};
@@ -148,6 +151,8 @@ class FakeServer implements HttpClientAdapter {
           'location': 'Manaus',
           'status': 'active',
         },
+        for (final name in addedProjects)
+          {'id': name, 'name': name, 'location': 'Belem', 'status': 'active'},
       ]),
       _ => _error(404, 'not_found'),
     };

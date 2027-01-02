@@ -2,7 +2,7 @@
 
 **Draft: not yet published.** Effective date: [to be set on publication]
 
-FieldSync is an app for researchers to record field observations. It is published by [publisher name], who is responsible for your data. Contact: ahsancreates.dev@gmail.com.
+FieldSync is an app for researchers to record field observations. It is published by Ahsan Creates, who is responsible for your data. Contact: ahsancreates.dev@gmail.com.
 
 Accounts are by invitation. FieldSync has no advertising and no usage analytics, and your data is not sold.
 

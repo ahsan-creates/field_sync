@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:field_sync/shared/application/notices_provider.dart';
 import 'package:field_sync/shared/application/active_project_provider.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/domain/models/project.dart';
@@ -21,6 +24,7 @@ class Projects extends _$Projects {
     final repository = ref.read(projectRepositoryProvider);
     final json = (await client.get('/projects'))! as List<dynamic>;
     final fetched = DateTime.now();
+    final known = {for (final p in await repository.getProjects()) p.id};
     await repository.replaceProjects([
       for (final item in json.cast<Map<String, dynamic>>())
         Project(
@@ -31,7 +35,16 @@ class Projects extends _$Projects {
           lastSyncTime: fetched,
         ),
     ]);
-    state = AsyncData(await repository.getProjects());
+    final projects = await repository.getProjects();
+    state = AsyncData(projects);
+    // Nothing known means a first sign-in, where every project would be "new".
+    final added = [
+      for (final project in projects)
+        if (!known.contains(project.id)) project.name,
+    ];
+    if (known.isNotEmpty && added.isNotEmpty) {
+      unawaited(ref.read(noticesProvider).addedToProjects(added));
+    }
     ref.invalidate(activeProjectProvider);
   }
 }

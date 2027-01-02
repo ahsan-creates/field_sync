@@ -70,7 +70,7 @@
   "removedFromQueue": "Removed from the upload queue.",
   "couldNotRetry": "Could not retry. Try again.",
   "couldNotUpdateOutbox": "Could not update the outbox.",
-  "discardUploadBody": "This record will not be uploaded. The observation stays in History.",
+  "discardUploadBody": "This record will not be uploaded. The observation stays in History, where you can upload it later.",
   "dashboardTitle": "FieldSync Dashboard",
   "notifications": "Notifications",
   "couldNotReachServer": "Could not reach the server.",
@@ -298,5 +298,34 @@
   "errorPhotoMissing": "A photo file is missing from this phone.",
   "errorUnknownProject": "You are no longer a member of this project.",
   "errorPhotoTooLarge": "A photo is too large to upload.",
-  "errorRejected": "The server did not accept this entry."
+  "errorRejected": "The server did not accept this entry.",
+  "statusNotUploaded": "Not uploaded",
+  "upload": "Upload",
+  "couldNotQueue": "Could not add it to the outbox. Try again.",
+  "addedToOutbox": "Added to the outbox.",
+  "weatherHint": "e.g. Light rain, 24 °C",
+  "notesHint": "Anything else worth recording",
+  "notificationsBlocked": "Allow notifications for FieldSync in your phone settings.",
+  "notificationChannel": "Sync and projects",
+  "noticeFailedTitle": "Upload problem",
+  "noticeFailedBody": "{count, plural, =1{1 entry could not be uploaded. Open the outbox.} other{{count} entries could not be uploaded. Open the outbox.}}",
+  "@noticeFailedBody": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noticeUploadedTitle": "Upload finished",
+  "noticeUploadedBody": "{count, plural, =1{1 waiting entry was uploaded.} other{{count} waiting entries were uploaded.}}",
+  "@noticeUploadedBody": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "noticeProjectTitle": "New project",
+  "noticeProjectBody": "You were added to {names}.",
+  "@noticeProjectBody": {
+    "placeholders": {
+      "names": { "type": "String" }
+    }
+  }
 }

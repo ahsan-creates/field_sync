@@ -154,7 +154,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discardUploadBody =>
-      'This record will not be uploaded. The observation stays in History.';
+      'This record will not be uploaded. The observation stays in History, where you can upload it later.';
 
   @override
   String get dashboardTitle => 'FieldSync Dashboard';
@@ -669,4 +669,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorRejected => 'The server did not accept this entry.';
+
+  @override
+  String get statusNotUploaded => 'Not uploaded';
+
+  @override
+  String get upload => 'Upload';
+
+  @override
+  String get couldNotQueue => 'Could not add it to the outbox. Try again.';
+
+  @override
+  String get addedToOutbox => 'Added to the outbox.';
+
+  @override
+  String get weatherHint => 'e.g. Light rain, 24 °C';
+
+  @override
+  String get notesHint => 'Anything else worth recording';
+
+  @override
+  String get notificationsBlocked =>
+      'Allow notifications for FieldSync in your phone settings.';
+
+  @override
+  String get notificationChannel => 'Sync and projects';
+
+  @override
+  String get noticeFailedTitle => 'Upload problem';
+
+  @override
+  String noticeFailedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries could not be uploaded. Open the outbox.',
+      one: '1 entry could not be uploaded. Open the outbox.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeUploadedTitle => 'Upload finished';
+
+  @override
+  String noticeUploadedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waiting entries were uploaded.',
+      one: '1 waiting entry was uploaded.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noticeProjectTitle => 'New project';
+
+  @override
+  String noticeProjectBody(String names) {
+    return 'You were added to $names.';
+  }
 }

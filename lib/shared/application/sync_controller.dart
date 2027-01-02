@@ -4,6 +4,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:field_sync/shared/application/auth_session_provider.dart';
 import 'package:field_sync/shared/application/crash_providers.dart';
 import 'package:field_sync/shared/application/dashboard_stats_provider.dart';
+import 'package:field_sync/shared/application/notices_provider.dart';
+import 'package:field_sync/shared/application/projects_provider.dart';
 import 'package:field_sync/shared/application/observations_provider.dart';
 import 'package:field_sync/shared/application/photo_providers.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
@@ -67,7 +69,10 @@ class SyncController extends _$SyncController {
     ref.listen(authSessionProvider, (previous, next) {
       final signedIn = next.value?.isAuthenticated ?? false;
       final wasSignedIn = previous?.value?.isAuthenticated ?? false;
-      if (signedIn && !wasSignedIn) unawaited(Future(sync));
+      if (signedIn && !wasSignedIn) {
+        unawaited(Future(sync));
+        unawaited(Future(() => ref.read(noticesProvider).askPermission()));
+      }
     }, fireImmediately: true);
 
     // A new or retried entry in the queue is sent without being asked.
@@ -132,6 +137,11 @@ class SyncController extends _$SyncController {
         retentionDays: settings.retentionDays,
       );
       _failures = 0;
+      // Someone who asked for the sync is told on screen.
+      if (!manual && failed > 0) {
+        unawaited(ref.read(noticesProvider).uploadsFailed(failed));
+      }
+      await _refreshProjects(run);
       return failed == 0 ? SyncOutcome.done : SyncOutcome.someFailed;
     } on ApiFailure catch (failure) {
       if (failure.code == ApiFailure.invalidSession) {
@@ -149,10 +159,23 @@ class SyncController extends _$SyncController {
     } finally {
       state = false;
       if (!run.isCancelled) {
+        if (!manual && run.delayedUploads > 0) {
+          unawaited(ref.read(noticesProvider).uploaded(run.delayedUploads));
+        }
         ref.invalidate(observationsProvider);
         ref.invalidate(syncQueueProvider);
         ref.invalidate(dashboardStatsProvider);
       }
+    }
+  }
+
+  /// So that a project added meanwhile appears without restarting the app.
+  Future<void> _refreshProjects(SyncRun run) async {
+    if (run.isCancelled) return;
+    try {
+      await ref.read(projectsProvider.notifier).refresh();
+    } on ApiFailure {
+      // The stored list serves until next time.
     }
   }
 

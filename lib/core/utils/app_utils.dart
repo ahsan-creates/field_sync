@@ -9,7 +9,7 @@ class AppUtils {
   static String generateId() => _uuid.v4();
 
   static String formatDateTime(DateTime date) {
-    return DateFormat('MMM dd, hh:mm a').format(date);
+    return DateFormat('MMM dd, yyyy, hh:mm a').format(date);
   }
 
   static String formatLocation(double lat, double lng) {

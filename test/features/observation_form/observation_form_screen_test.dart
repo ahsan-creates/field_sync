@@ -96,6 +96,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('saves the weather and additional notes', (tester) async {
+    final repository = await openForm(tester);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'e.g. Light rain, 24 °C'),
+      'Dry',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Anything else worth recording'),
+      'Near the path',
+    );
+    await tester.pump();
+
+    await tester.tap(find.byType(FilledButton));
+    await finish(tester);
+
+    expect(repository.saved?.weather, 'Dry');
+    expect(repository.saved?.notes, 'Near the path');
+  });
+
   testWidgets('saves once, then closes', (tester) async {
     final repository = await openForm(tester);
 

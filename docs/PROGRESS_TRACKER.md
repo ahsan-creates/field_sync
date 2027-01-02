@@ -41,7 +41,14 @@ Branches start from `dev`.
 | F1 | Android backup off | Completed | Branch `chore/android-backup`; checked in the merged manifest, not by running a backup |
 | D1 | Draft autosave | Completed | Branch `feat/draft-autosave`; new observations only; tried on an iPhone |
 | F2 | iPhone backup off | Completed | Branch `fix/ios-backup`; flags checked on a simulator, not by running a backup |
-| D2–D7 | New features | Requires Approval | |
+| G1 | Gaps from the 2027-01-02 review | Completed | Branch `fix/feature-gaps`; new-project notification seen on a phone |
+| D3 | CSV or GeoJSON export | Pending | Approved 2027-01-02, first in order |
+| D8 | Delete an observation | Pending | Approved, second; needs a server endpoint |
+| D2 | Background sync | Pending | Approved, third |
+| D9 | Change password in Settings | Pending | Approved, fourth; needs a server endpoint |
+| D4 | Map of observations | Pending | Approved, fifth |
+| D5 | Project-specific form templates | Pending | Approved, sixth |
+| D6, D7 | Voice notes, team roles | Requires Approval | Wait until researchers ask |
 
 "Not yet on a device" in the rows above was true when each task finished. The app has since been tested on a Pixel 7 Pro and an iPhone.
 

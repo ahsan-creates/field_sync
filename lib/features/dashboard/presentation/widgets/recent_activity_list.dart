@@ -132,6 +132,9 @@ class _StatusIndicator extends StatelessWidget {
       case ObservationStatus.failed:
         color = context.colors.failed;
         break;
+      case ObservationStatus.notUploaded:
+        color = context.colors.textSecondary;
+        break;
     }
 
     return Container(

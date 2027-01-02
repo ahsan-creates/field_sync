@@ -1,3 +1,4 @@
+import 'package:field_sync/shared/application/notices_provider.dart';
 import 'package:field_sync/shared/application/repository_providers.dart';
 import 'package:field_sync/shared/application/sync_providers.dart';
 import 'package:field_sync/shared/data/services/api_client.dart';
@@ -7,6 +8,7 @@ import 'package:field_sync/shared/data/services/session_store.dart';
 import 'package:flutter_riverpod/misc.dart';
 
 import 'fake_network.dart';
+import 'fake_notifier.dart';
 import 'fake_server.dart';
 
 const signedInUser = UserSession(
@@ -28,9 +30,11 @@ List<Override> serverOverrides(
   FakeServer server,
   FakeSessionStore store, {
   FakeNetwork? network,
+  FakeNotifier? notifier,
 }) => [
   sessionStoreProvider.overrideWithValue(store),
   networkProvider.overrideWithValue(network ?? FakeNetwork()),
+  notifierProvider.overrideWithValue(notifier ?? FakeNotifier()),
   apiClientProvider.overrideWithValue(
     ApiClient(baseUrl: 'http://server', store: store, adapter: server),
   ),

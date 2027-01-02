@@ -92,6 +92,14 @@ class _Details extends ConsumerWidget {
           ref.watch(projectNameProvider(observation.projectId)),
           style: textTheme.bodySmall,
         ),
+        if (observation.status == ObservationStatus.notUploaded) ...[
+          const SizedBox(height: AppSpacing.sm),
+          OutlinedButton.icon(
+            onPressed: () => _upload(context, ref),
+            icon: const Icon(Icons.cloud_upload_outlined),
+            label: Text(context.l10n.upload),
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         RecordedPosition(observation: observation),
         const SizedBox(height: AppSpacing.lg),
@@ -106,6 +114,18 @@ class _Details extends ConsumerWidget {
         if (observation.photos.isNotEmpty) _photos(context),
       ],
     );
+  }
+
+  Future<void> _upload(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    var message = l10n.addedToOutbox;
+    try {
+      await ref.read(observationsProvider.notifier).requeue(observation);
+    } on Exception {
+      message = l10n.couldNotQueue;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// A labelled value, left out when there is nothing to show.
@@ -187,5 +207,6 @@ class _Details extends ConsumerWidget {
     ObservationStatus.synced => StatusType.synced,
     ObservationStatus.pending => StatusType.pending,
     ObservationStatus.failed => StatusType.failed,
+    ObservationStatus.notUploaded => StatusType.notUploaded,
   };
 }

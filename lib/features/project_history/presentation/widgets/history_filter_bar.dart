@@ -50,6 +50,13 @@ class HistoryFilterBar extends StatelessWidget {
             onSelected: () => onStatusChanged(ObservationStatus.failed),
             color: context.colors.failed,
           ),
+          const SizedBox(width: AppSpacing.sm),
+          _FilterChip(
+            label: context.l10n.statusNotUploaded,
+            isSelected: selectedStatus == ObservationStatus.notUploaded,
+            onSelected: () => onStatusChanged(ObservationStatus.notUploaded),
+            color: context.colors.textSecondary,
+          ),
         ],
       ),
     );

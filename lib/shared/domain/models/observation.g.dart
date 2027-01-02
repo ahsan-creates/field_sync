@@ -51,4 +51,5 @@ const _$ObservationStatusEnumMap = {
   ObservationStatus.synced: 'synced',
   ObservationStatus.pending: 'pending',
   ObservationStatus.failed: 'failed',
+  ObservationStatus.notUploaded: 'notUploaded',
 };
